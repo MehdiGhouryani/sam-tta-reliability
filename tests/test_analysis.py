@@ -62,6 +62,14 @@ class AnalyzeRowsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Source-only HD95 must be identical"):
             analyze_rows(rows)
 
+    def test_mixed_metric_basis_rejected(self):
+        rows = [
+            {"case_id": "x", "seed": "0", "dice_source": "80", "dice_tta": "81", "metric_basis": "native_2d"},
+            {"case_id": "x", "seed": "1", "dice_source": "80", "dice_tta": "82", "metric_basis": "padded_1024"},
+        ]
+        with self.assertRaisesRegex(ValueError, "Cannot mix metric_basis"):
+            analyze_rows(rows)
+
     def test_duplicate_case_seed_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate case_id/seed"):
             analyze_rows(self.rows + [self.rows[0]])
