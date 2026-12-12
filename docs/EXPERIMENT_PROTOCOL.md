@@ -80,6 +80,8 @@ Minimum arms for the first feasibility comparison:
 6. **No-update / rollback control:** explicitly deploy the source state.
 7. **PATS prompt refinement:** include only in Track A, using the same shared initial boxes and seeds; report its prompt-selection / adaptation effects separately from a pure reliability router.
 
+For the COQR comparison, report the actual deployed medical fixed-depth-per-bucket behavior, not the vacuous medical stop-condition branch noted in its supplement. Match rollback / update quotas and include random matched-quota selection. Report harmful accepted area (HA) only as an offline, ground-truth-dependent metric; never use it as a feature or online decision.
+
 Only after these comparisons should an additional evidence-sufficiency gate be tested. The original five-arm design (Evidence-only, Benefit-prediction-only, Full method) remains an ablation plan, not a requirement to keep both components.
 
 A direct RALC-style local adoption comparator is relevant only if the method adopts parts of a mask rather than accepting or rejecting a whole case, and if its assumptions can be matched.
@@ -110,10 +112,10 @@ The controller must specify whether it evaluates a candidate update by snapshott
 - acceptance / rollback coverage;
 - risk–coverage curve;
 - calibration / reliability plot and interval coverage;
-- prediction-fragmentation / HA metrics where definitions are reproduced faithfully;
+- prediction-fragmentation signals and HA (with HA explicitly separated as an offline local-edit metric);
 - runtime per case, memory, and extra forward / backward passes.
 
-Report global Dice / HD95 and any local harm metric separately; they measure different failure modes.
+Report global Dice / HD95 and local HA separately; they measure different failure modes. HA=0 by rollback is not a meaningful success unless coverage and retained accuracy are also reported.
 
 ## Statistical analysis
 
