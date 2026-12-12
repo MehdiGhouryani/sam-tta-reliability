@@ -42,14 +42,18 @@ Status: IN PROGRESS
 
 Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
 
-## M3 — CVC feasibility study
+## M3 — Initial five-arm feasibility study (REFUGE or CVC-ColonDB)
 Status: BLOCKED pending protocol and data checks
 
-- [ ] Freeze whether the initial feasibility study uses Track A oracle boxes, Track B prompt-independent prompts, or both as separate experiments.
-- [ ] Verify case / procedure independence and group-level splits.
+- [x] Record the professor's required five arms, data scope, metrics, and decision sequence in [Professor requirements](PROFESSOR_REQUIREMENTS.md).
+- [ ] Select REFUGE or CVC-ColonDB for the first pilot; CVC is only a provisional candidate until prompt independence and grouping are resolved.
+- [ ] Freeze a prompt source independent of test Ground Truth for the primary feasibility track; keep any GT-derived oracle-prompt reproduction separately labelled.
+- [ ] Verify patient / volume / acquisition independence and group-level Train / Calibration / Test splits.
 - [ ] Freeze the final-test protocol before inspecting final-test labels.
+- [ ] Run the five required arms: SAM, SAM-TTA, Evidence Sufficiency only, Calibrated Benefit Prediction only, and Full method.
 - [ ] Quantify per-case Dice / HD95 gains and losses under the chosen prompt track.
-- [ ] Compare candidate unlabeled signals against development labels only.
+- [ ] Compare harmful updates prevented, useful updates retained, acceptance rate, improvement, risk calibration, and computational cost.
+- [ ] Compare candidate unlabeled signals against development labels only and remove Evidence Sufficiency if it adds no value.
 - [ ] Report a go / no-go recommendation.
 
 Exit condition: feasibility report with per-case distributions, paired tests, and explicit prompt provenance.
