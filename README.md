@@ -40,6 +40,7 @@ The archived SAM ViT-B checkpoint hash is independently corroborated against mul
 
 - [Per-case CVC export merger](docs/BASELINE_EXPORT.md): combines E0 and seed CSVs while enforcing exact case order and complete metrics.
 - [Prediction-fragmentation extractor](docs/FRAGMENTATION_BASELINE.md): computes disagreement ratio, component statistics, trajectory deltas, and optional disagreement-region entropy.
+- **Offline HA evaluator:** computes harmful accepted area from source / adapted masks and ground truth. HA is strictly an offline outcome, never an online feature.
 - [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
 
 The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed.
