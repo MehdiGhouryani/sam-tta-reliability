@@ -11,9 +11,9 @@ class AnalyzeRowsTests(unittest.TestCase):
     def setUp(self):
         self.rows = [
             {"case_id": "case-a", "seed": "0", "dice_source": "80", "dice_tta": "78", "hd95_source": "10", "hd95_tta": "12"},
-            {"case_id": "case-a", "seed": "1", "dice_source": "82", "dice_tta": "78", "hd95_source": "11", "hd95_tta": "15"},
+            {"case_id": "case-a", "seed": "1", "dice_source": "80", "dice_tta": "76", "hd95_source": "10", "hd95_tta": "14"},
             {"case_id": "case-b", "seed": "0", "dice_source": "70", "dice_tta": "71", "hd95_source": "20", "hd95_tta": "19"},
-            {"case_id": "case-b", "seed": "1", "dice_source": "72", "dice_tta": "75", "hd95_source": "21", "hd95_tta": "18"},
+            {"case_id": "case-b", "seed": "1", "dice_source": "70", "dice_tta": "73", "hd95_source": "20", "hd95_tta": "17"},
         ]
 
     def test_groups_seeds_before_case_level_classification(self):
@@ -45,6 +45,22 @@ class AnalyzeRowsTests(unittest.TestCase):
         effects, summary = analyze_rows(rows)
         self.assertAlmostEqual(effects[0]["delta_dice_mean"], 0.1)
         self.assertEqual(summary["dice_scale"], "percent")
+
+    def test_source_dice_must_match_across_seeds(self):
+        rows = [
+            {"case_id": "x", "seed": "0", "dice_source": "80", "dice_tta": "81"},
+            {"case_id": "x", "seed": "1", "dice_source": "79", "dice_tta": "82"},
+        ]
+        with self.assertRaisesRegex(ValueError, "Source-only Dice must be identical"):
+            analyze_rows(rows)
+
+    def test_source_hd95_must_match_across_seeds(self):
+        rows = [
+            {"case_id": "x", "seed": "0", "dice_source": "80", "dice_tta": "81", "hd95_source": "10", "hd95_tta": "9"},
+            {"case_id": "x", "seed": "1", "dice_source": "80", "dice_tta": "82", "hd95_source": "11", "hd95_tta": "8"},
+        ]
+        with self.assertRaisesRegex(ValueError, "Source-only HD95 must be identical"):
+            analyze_rows(rows)
 
     def test_duplicate_case_seed_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate case_id/seed"):
