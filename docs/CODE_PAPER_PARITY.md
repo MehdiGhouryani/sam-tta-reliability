@@ -41,6 +41,21 @@ The notebook patch changes the SAM-TTA seed from the upstream hard-coded 1337 to
 
 This is a deliberate multi-seed extension, but it is not a byte-identical reproduction of a single paper seed. Keep it documented.
 
+## Metric geometry and HD95
+
+The paper's Section IV-A.4 defines DSC and HD95 at a high level, but does not fully specify array dimensionality, pixel spacing, or the surface-distance implementation details needed to reproduce its HD95 exactly.
+
+At the pinned upstream code commit:
+
+- `Model.decode` returns each predicted mask with a leading singleton batch dimension, shape `(1, H, W)`.
+- `utils/eval_utils.py:calculate_metrics` converts that tensor directly to NumPy and calls `medpy.metric.binary.hd95(pred_mask_np, gt_mask_np)` without squeezing the singleton dimension first.
+- The official-code metric therefore treats a 2-D image as a 3-D array with depth 1. This is the depth-one surface-distance artefact identified by the archived notebook.
+- The notebook separately computes a native true-2D metric after restoring the original image geometry.
+
+This explains why the two archived HD95 paths differ so substantially. The official-code-compatible 1024-output path is closer to the paper's reported HD95, but the singleton-depth convention is geometrically questionable. The native true-2D path is more interpretable for a 2-D image, but may not match the paper's historical implementation.
+
+**Do not select a metric implementation merely because it matches the published number.** Report both paths with explicit labels until the paper authors' exact evaluation code / metric geometry can be verified. The main comparison should use a defensible 2-D metric, while a separate official-code reproduction table may include the historical depth-1 calculation with a warning.
+
 ## Metric / result parity
 
 The paper reports CVC-ColonDB Table III values:
@@ -53,11 +68,9 @@ The archived notebook reports:
 - Native true-2D: Source Dice 86.6106 / HD95 27.3156; SAM-TTA Dice 89.1276 ± 0.1557 / HD95 20.3608 ± 0.3623.
 - Official 1024-output path: Source Dice 86.5912 / HD95 9.1997; SAM-TTA Dice 89.1094 ± 0.1536 / HD95 7.7712 ± 0.1162.
 
-The notebook explicitly notes that its paper does not define the precise surface-distance formula / geometry and that the 1024-padded `(1,H,W)` path has a depth-1 surface artefact. The paper reports HD95 in pixels but does not provide enough detail in the inspected section to identify which of these two paths exactly matches the table.
+The source-only Dice differs from the paper by about 0.97 percentage points, while SAM-TTA Dice is close (about +0.05 points). The checkpoint fingerprint is strongly corroborated and the selected LoRA / prompt LR matches the paper. The SBCT LR discrepancy affects adaptation, not the frozen source-only prediction. Therefore the source-only Dice gap remains an independent unresolved issue; investigate exact image-mask pairing, test-list ordering / content, image preprocessing, prompt tensor geometry, and source prediction selection.
 
-**Do not select a metric implementation merely because it matches the published number.** The correct next action is to document the official preprocessing, prediction geometry, mask geometry, dimensionality, spacing, empty-mask handling, and surface-distance definition, then report both a faithful official-code path and an independently justified 2-D path.
-
-The archived source-only Dice differs from the paper by about 0.97 percentage points, while SAM-TTA Dice is close (about +0.05 points). This is unresolved and requires an apples-to-apples run / metric audit. The similar SAM-TTA Dice alone is not sufficient to claim full reproduction.
+The paper's reported CVC HD95 values are closer to the official depth-1 calculation than to the native 2-D calculation, but the exact paper geometry remains unconfirmed. Similar SAM-TTA Dice alone is not sufficient to claim full reproduction.
 
 ## Required follow-up
 
