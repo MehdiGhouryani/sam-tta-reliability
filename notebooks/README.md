@@ -1,6 +1,6 @@
 # Baseline notebooks
 
-The original notebooks are preserved in the supplied archive `BASELINE-.rar`. They were extracted and inspected during repository initialization, but the original notebook files have **not yet been committed** to this repository. Do not recreate or edit them from summaries.
+The original notebooks are preserved in the supplied archive `BASELINE-.rar`. They were extracted and inspected, but the original notebook files have **not yet been committed** to this repository. The CVC notebook was reopened and its embedded execution outputs were audited again during the feasibility phase. The extracted byte-identical CVC notebook is available in the current working session; do not recreate or edit the pristine baseline from summaries.
 
 | Original filename | SHA-256 |
 |---|---|
@@ -16,3 +16,7 @@ When importing the notebooks:
 3. Do not clear outputs or reformat the JSON.
 4. Put new feasibility / controller notebooks outside `baselines/`.
 5. Keep datasets, checkpoints, and large runtime outputs outside Git.
+
+## CVC feasibility status
+
+The historical CVC notebook already writes `E0_per_case.csv` and `seed0/1/2_per_case.csv` into its Kaggle output ZIP. See [CVC feasibility audit](../docs/CVC_FEASIBILITY_AUDIT.md). The current Library does not contain that output ZIP. Do not treat the per-case metrics as recovered until the ZIP is attached or regenerated.
