@@ -92,6 +92,7 @@ def analyze_rows(
     all_rows: list[dict[str, object]] = []
     hd95_presence: list[bool] = []
     metric_bases: set[str] = set()
+    metric_basis_presence: list[bool] = []
 
     for line_number, row in enumerate(rows, start=2):
         missing = [key for key in _REQUIRED if key not in row]
@@ -102,6 +103,7 @@ def analyze_rows(
             raise ValueError(f"Empty case_id at input row {line_number}")
         seed = str(row.get("seed", "0")).strip() or "0"
         metric_basis = str(row.get("metric_basis", "")).strip()
+        metric_basis_presence.append(bool(metric_basis))
         if metric_basis:
             metric_bases.add(metric_basis)
         key = (case_id, seed)
@@ -143,6 +145,8 @@ def analyze_rows(
         raise ValueError("No per-case rows were supplied")
     if any(hd95_presence) and not all(hd95_presence):
         raise ValueError("HD95 must be supplied for every row or omitted for every row")
+    if any(metric_basis_presence) and not all(metric_basis_presence):
+        raise ValueError("metric_basis must be supplied for every row or omitted for every row")
     if len(metric_bases) > 1:
         raise ValueError(
             f"Cannot mix metric_basis values in one analysis: {sorted(metric_bases)}"
