@@ -18,7 +18,7 @@ SHA-256:
 - Pancreas notebook: `19833c6e77da5fcd23b9734226f96ecaac337826816b2908efec26d2c05459ec`
 - Progress summary: `7432a92caf0a7330d236425f7c9434d8a564bc518043cfde531e7f716aca1f81`
 
-These hashes identify the exact supplied artifacts. The notebook files have not yet been committed to this repository.
+These hashes identify the exact supplied artifacts. The notebook files have not yet been committed to this repository. The original archive and a ZIP containing the extracted notebooks are retained in the working session; do not reconstruct the originals from this summary.
 
 ## CVC-ColonDB — SAM-TTA
 
@@ -31,6 +31,7 @@ Recorded in the notebook output:
 - SAM-TTA seeds: 0, 1, 2.
 - Dataset staging and layout checks passed in the archived run.
 - Native 2-D round-trip geometry control: median Dice 1.0000, minimum 1.0000.
+- Upstream SAM-TTA repository commit: `f69bcdbade016dd2508352ea7e247a82aaa74c7f`.
 
 ### Archived metrics
 
@@ -41,11 +42,24 @@ Recorded in the notebook output:
 | Source-only, repository-compatible 1024-padded | 86.5912 | — | 9.1997 | — |
 | SAM-TTA, repository-compatible 1024-padded, 3 seeds | 89.1094 | 0.1536 | 7.7712 | 0.1162 |
 
-The notebook records paper-reference values for CVC-ColonDB from arXiv:2506.05221v2, Table III: Source SAM Dice / HD95 = 87.58 / 8.20; SAM-TTA = 89.08 / 7.28. These references are transcribed from the notebook and still require independent paper verification.
+The SAM-TTA paper's arXiv v2 Table III reports CVC-ColonDB: Source SAM Dice / HD95 = 87.58 / 8.20; SAM-TTA = 89.08 / 7.28. The paper is now published in IEEE Transactions on Image Processing (2026, volume 35, pages 10745–10756; DOI 10.1109/TIP.2026.3732647). These paper values are a reference, not proof that our archived run reproduces the paper.
 
-**Metric caution:** native 2-D HD95 and the repository-compatible padded HD95 are different calculations. The notebook itself flags a depth-1 surface artefact in the padded calculation. Do not compare these columns interchangeably or claim paper reproduction from Dice alone.
+**Metric caution:** native 2-D HD95 and the repository-compatible padded HD95 are different calculations. The notebook flags a depth-1 surface artefact in the padded calculation. Do not compare these columns interchangeably or claim paper reproduction from Dice alone.
 
-**Critical open question:** the notebook sets `PROMPT = "box"`, but the new strict test protocol requires confirming the box source. If boxes are derived from the ground-truth mask, the existing evaluation is not a valid no-GT-prompt test for this project. Audit the upstream dataset and prompt path before using this baseline as the final feasibility protocol.
+### Verified prompt provenance
+
+The prompt source is no longer an open question. The CVC notebook sets `PROMPT = "box"`. At the pinned upstream commit:
+
+1. `datasets/__init__.py` routes CVC TTA to `datasets/ISIC_test.py`.
+2. `ISIC_test.py` reads the ground-truth mask, decodes it, and computes `cv2.boundingRect(mask)` for each target mask.
+3. `utils/eval_utils.py:get_prompts` returns those boxes for the `box` prompt.
+4. `methods/adaptation_samtta.py` passes the prompt to both the anchor and student branches.
+
+The paper's Section IV-A.1 explicitly states that the bounding boxes are oracle prompts derived from ground-truth masks and are shared by all compared methods and both teacher / student branches.
+
+**Interpretation:** the TTA loss is unsupervised with respect to the target mask, but the model receives a target-location prompt derived from that mask. The paper-faithful CVC benchmark is therefore an **oracle-box protocol**, not fully annotation-free end-to-end inference. This is intentional and consistent with the paper. See [Prompt provenance audit](PROMPT_PROVENANCE_AUDIT.md).
+
+The upstream `point` prompt is not a non-oracle alternative: `get_prompts` derives its point prompts from `gt_masks` as well.
 
 ## Pancreas MRI — SAM-TTA
 
@@ -79,20 +93,21 @@ The notebook records:
 - REFUGE inventory: 800 images, split across two camera domains (400 each).
 - The notebook reports 24 runs in its aggregation output and flags 4/24 runs in its descriptive health summary.
 
-**Critical protocol issue:** the EviATTA implementation explicitly obtains `Oracle.box(i)` from masks and uses `Oracle.label_at` for annotated pixels. Therefore its existing prompt / annotation path uses ground-truth information. These runs cannot be treated as strict unlabeled-prompt test-time adaptation without redesigning the prompt and annotation protocol.
+**Critical protocol issue:** the EviATTA implementation explicitly obtains `Oracle.box(i)` from masks and uses `Oracle.label_at` for annotated pixels. Its existing FHPsAOP / REFUGE runs therefore use ground-truth information in the prompt / annotation path. They cannot be described as strict unlabeled-prompt TTA without redesigning that protocol.
 
 ## Interpretation
 
-1. CVC is the supervisor-preferred initial feasibility candidate, but prompt provenance must be audited first.
-2. The archived CVC aggregate results show an average Dice gain; they do not provide the per-case harm distribution in the summary output inspected here.
-3. The Pancreas CSV-order output already contains a per-case harm count (258/1,000), but it is a different dataset and stream.
-4. The EviATTA notebook exposes split-duplicate and GT-derived-prompt/annotation concerns that must be resolved before reusing it for strict TTA claims.
+1. CVC is a valid candidate for **paper-faithful oracle-box reproduction**, but not for a strict prompt-independent test.
+2. The archived CVC aggregate results show average improvement; they do not provide the per-case harm distribution in the summary output inspected here.
+3. The Pancreas CSV-order output contains a per-case harm count (258/1,000), but it is a different dataset and stream.
+4. The EviATTA notebook exposes split-duplicate and GT-derived-prompt / annotation concerns that must be resolved before strict unlabeled-TTA claims.
 5. All numbers above are archived notebook outputs, not fresh runs from this repository.
 
 ## Next audit actions
 
 - Import the original notebooks unchanged and preserve their hashes.
-- Trace CVC box generation to its source and document whether it uses masks.
-- Obtain the aligned per-case CVC source / post-update metrics.
-- Verify paper tables and metric definitions directly from the cited paper.
-- Freeze the exact SAM checkpoint, upstream commit, configuration, and sample order.
+- Export aligned per-case CVC source and post-update predictions / metrics.
+- Verify the exact SAM checkpoint hash, source configuration, and run manifest.
+- Determine CVC patient / procedure / sequence grouping and split independence.
+- Decide whether to run a separate prompt-independent track; do not change the paper-faithful oracle-box track.
+- Compare only like-for-like metric definitions and record all deviations from the paper.
