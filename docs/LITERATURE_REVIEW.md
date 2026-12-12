@@ -26,23 +26,27 @@
 
 ## Closest overlap: “Should This Case Be Adapted?”
 
-This 2026 preprint asks whether each episodic TTA case should keep its adaptation. It uses disagreement geometry between source and adapted masks (including component count and disagreement ratio), calibrates routing thresholds on held-out labeled data, and makes label-free / gradient-free deployment decisions. It reports rollback, curtailed adaptation, and less restricted actions.
+This 2026 preprint studies per-case control for episodic TTA. It resets the model to source weights for each case, takes an adaptation step, and routes the case using prediction-fragmentation statistics: connected disagreement-component count, changes in that count, disagreement ratio, and entropy over disagreement voxels. A labeled holdout calibrates the router; online decisions use predictions only and do not require labels or a backward pass.
 
-This overlaps strongly with a generic per-case reliability gate. It also reports that its evaluated signals do **not** predict case-level Dice degradation well (AUROC 0.37–0.56), while they do rank harmful accepted area. This distinction suggests a testable but unproven gap: predicting paired global `delta_dice` / `delta_hd95` in a stateful SAM-TTA stream rather than only local harmful-area risk.
+Its primary target is harmful accepted area (HA), not global per-case Dice change. The paper reports that its tested signals do not predict case-level Dice degradation well (AUROC 0.37–0.56), although they rank HA-level harm. It also shows that reducing HA can cost Dice when the retained cases are not net-helped. On Prostate158, a frozen router transfers with a smaller HA reduction; at matched quota its ranking is not better than random. The paper discloses that four choices in its M&Ms design were made with evaluation-split visibility, and treats its larger M&Ms headline reduction as potentially selected.
 
-Important differences to verify experimentally:
-- their main setting is episodic source-reset adaptation; SAM-TTA code in our archive carries state across the online stream;
-- their primary harm metric is HA, not paired global Dice / HD95 change;
-- our setting uses SAM-TTA-specific student / EMA / LoRA / prompt / SBCT state;
-- the original SAM-TTA benchmark uses oracle boxes, which must be declared.
+**Most relevant sentence for our project:** the authors explicitly list the same keep-or-revert decision on test-time-adapted foundation segmenters as open work. This supports investigating SAM-TTA, but does not make a simple port novel by itself.
 
-See [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) for details and caveats.
+Potential distinctions to test:
+- episodic source-reset control in the preprint versus stateful online SAM-TTA, where student / LoRA, prompt encoder, SBCT, EMA teacher, optimizer, scheduler, and running state persist;
+- predicting paired per-case `delta_dice` / `delta_hd95` rather than HA alone;
+- exact transactional rollback of the entire stateful SAM-TTA process;
+- separate oracle-box and prompt-independent protocols.
+
+These are research hypotheses. Compare against the fragmentation router, matched-quota random controls, simple confidence / disagreement gates, and no adaptation. Always report HA (if reproduced), Dice, HD95, coverage, and update count separately.
+
+See [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) for detailed caveats and protocol implications.
 
 ## Other relevant work
 
 ### RALC
 
-RALC builds nested local adoption candidates from a fixed update and selects a local change set under a calibration-derived expected error budget. It is relevant to risk-controlled mask editing but is not automatically a direct competitor to whole-case SAM-TTA rollback. Verify exchangeability assumptions and calibration sample requirements before adaptation.
+RALC builds nested local adoption candidates from a fixed update and selects a local change set under a calibration-derived expected error budget. It is relevant to risk-controlled mask editing but is not automatically a direct comparator to whole-case SAM-TTA rollback. Verify exchangeability assumptions and calibration sample requirements before adaptation.
 
 ### EATA-C
 
@@ -66,7 +70,7 @@ The initial combination of an evidence gate and a benefit predictor is not proof
 
 > calibrated prediction of per-case segmentation-quality change and complete transactional rollback for a stateful online SAM-TTA stream, tested under explicitly separated oracle-box and prompt-independent protocols.
 
-This remains a hypothesis. It must outperform prediction-fragmentation / disagreement signals, simple selective baselines, and no-adaptation controls. If not, the method must be simplified or the research question revised.
+The most plausible novelty basis is the stateful SAM foundation-segmentation setting and the target metric / rollback design, not the generic idea of per-case selection. This remains a hypothesis. It must outperform prediction-fragmentation / disagreement signals, simple selective baselines, and no-adaptation controls. If not, revise the research question.
 
 ## Source handling
 
