@@ -20,18 +20,19 @@ class AuditCVCGroupingTests(unittest.TestCase):
         with path.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()
-            for i, (img, mask) in enumerate(zip(image_paths, mask_paths), start=1):
-                frame_id = str(i)
+            for img, mask in zip(image_paths, mask_paths):
+                image_id = Path(img).stem.split("_")[-1]
+                mask_id = Path(mask).stem.split("_")[-1]
                 writer.writerow({
-                    "frame_id": frame_id, "kind": "image",
+                    "frame_id": image_id, "kind": "image",
                     "source_relative_path": img,
-                    "staged_relative_path": f"image/CVC-ColonDB_{frame_id}.png",
+                    "staged_relative_path": f"image/CVC-ColonDB_{image_id}.png",
                     "source_sha256": f"image-hash-{i}", "source_size_bytes": "100",
                 })
                 writer.writerow({
-                    "frame_id": frame_id, "kind": "mask",
+                    "frame_id": mask_id, "kind": "mask",
                     "source_relative_path": mask,
-                    "staged_relative_path": f"mask/CVC-ColonDB_{frame_id}.png",
+                    "staged_relative_path": f"mask/CVC-ColonDB_{mask_id}.png",
                     "source_sha256": f"mask-hash-{i}", "source_size_bytes": "50",
                 })
 
