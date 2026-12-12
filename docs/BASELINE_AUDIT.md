@@ -33,6 +33,16 @@ Recorded in the notebook output:
 - Native 2-D round-trip geometry control: median Dice 1.0000, minimum 1.0000.
 - Upstream SAM-TTA repository commit: `f69bcdbade016dd2508352ea7e247a82aaa74c7f`.
 
+### Checkpoint fingerprint
+
+The archived notebook records the official SAM ViT-B checkpoint filename / Meta download URL and the downloaded file SHA-256:
+
+`ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912`
+
+The notebook itself marked the file `verified=false` because its pin manifest had no expected checksum. A later independent cross-check found the exact same SHA-256 on multiple Hugging Face mirrors of `sam_vit_b_01ec64.pth`; Meta's official SAM README identifies that filename as the ViT-B checkpoint and links the same download URL.
+
+**Assessment:** the archived checkpoint fingerprint is strongly corroborated as the canonical SAM ViT-B file. The notebook's original `verified=false` describes its in-run verification status, not evidence that the checkpoint was wrong. Meta's README does not publish a checksum, so record the corroboration source rather than calling it a Meta-published hash.
+
 ### Archived metrics
 
 | Method / metric basis | Dice mean | Dice SD | HD95 mean | HD95 SD |
@@ -42,9 +52,11 @@ Recorded in the notebook output:
 | Source-only, repository-compatible 1024-padded | 86.5912 | — | 9.1997 | — |
 | SAM-TTA, repository-compatible 1024-padded, 3 seeds | 89.1094 | 0.1536 | 7.7712 | 0.1162 |
 
-The SAM-TTA paper's arXiv v2 Table III reports CVC-ColonDB: Source SAM Dice / HD95 = 87.58 / 8.20; SAM-TTA = 89.08 / 7.28. The paper is now published in IEEE Transactions on Image Processing (2026, volume 35, pages 10745–10756; DOI 10.1109/TIP.2026.3732647). These paper values are a reference, not proof that our archived run reproduces the paper.
+The SAM-TTA paper's arXiv v2 Table III reports CVC-ColonDB: Source SAM Dice / HD95 = 87.58 / 8.20; SAM-TTA = 89.08 / 7.28. The paper is published in IEEE Transactions on Image Processing (2026, volume 35, pages 10745–10756; DOI 10.1109/TIP.2026.3732647). These paper values are a reference, not proof that our archived run reproduces the paper.
 
-**Metric caution:** native 2-D HD95 and the repository-compatible padded HD95 are different calculations. The notebook flags a depth-1 surface artefact in the padded calculation. Do not compare these columns interchangeably or claim paper reproduction from Dice alone.
+**Metric caution:** native 2-D HD95 and the repository-compatible padded HD95 are different calculations. The notebook flags a depth-1 surface artefact in the padded calculation. The paper reports HD95 in pixels but the inspected paper section does not fully specify the geometry / surface-distance implementation. The padded value is numerically closer to the paper table, but must not be selected solely because of that match.
+
+The source-only native Dice is about 0.97 percentage points below the paper value; SAM-TTA native Dice is about 0.05 points above it. This gap remains unresolved. The source checkpoint is now strongly corroborated, so the remaining audit should focus on preprocessing, prompt / evaluation parity, exact metric geometry, and run configuration.
 
 ### Verified prompt provenance
 
@@ -60,6 +72,12 @@ The paper's Section IV-A.1 explicitly states that the bounding boxes are oracle 
 **Interpretation:** the TTA loss is unsupervised with respect to the target mask, but the model receives a target-location prompt derived from that mask. The paper-faithful CVC benchmark is therefore an **oracle-box protocol**, not fully annotation-free end-to-end inference. This is intentional and consistent with the paper. See [Prompt provenance audit](PROMPT_PROVENANCE_AUDIT.md).
 
 The upstream `point` prompt is not a non-oracle alternative: `get_prompts` derives its point prompts from `gt_masks` as well.
+
+### Code–paper hyperparameter parity
+
+The archived runner defaults to `configs/config_brats.py`, not `configs/config.py`. The selected config sets the LoRA / prompt-encoder optimizer learning rate to `1e-3`, matching the paper; weight decay is inherited as `1e-4`. The prior audit warning about not finding a literal `model_lr = 1e-4` was misleading and is superseded.
+
+One actual discrepancy remains: the pinned source code uses SBCT / Bézier optimizer LR `0.1`, while the paper's implementation details report `0.01`. The notebook patch adds seed control and loss logging; it does not change this optimizer LR or the loss calculation. See [Code–paper parity audit](CODE_PAPER_PARITY.md).
 
 ## Pancreas MRI — SAM-TTA
 
@@ -80,8 +98,6 @@ A separate single CSV-order run over 1,000 cases records:
 - Wilcoxon p-value: 2.16e-78.
 
 This is direct archived evidence that aggregate improvement can coexist with per-case degradation. It motivates the research question but does **not** establish the harmful-update rate on CVC-ColonDB or on other datasets.
-
-The notebook audit also reports a warning: its automatic check did not locate `model_lr = 1e-4` in the expected configuration locations. The notebook says this needs review before all settings are described as repository-faithful.
 
 ## FHPsAOP and REFUGE — EviATTA
 
@@ -107,7 +123,7 @@ The notebook records:
 
 - Import the original notebooks unchanged and preserve their hashes.
 - Export aligned per-case CVC source and post-update predictions / metrics.
-- Verify the exact SAM checkpoint hash, source configuration, and run manifest.
-- Determine CVC patient / procedure / sequence grouping and split independence.
+- Run a separate SBCT LR 0.01 sensitivity experiment without changing the pinned-code result.
+- Reconcile the source-only Dice gap and the exact paper metric geometry.
+- Determine CVC patient / procedure / video grouping.
 - Decide whether to run a separate prompt-independent track; do not change the paper-faithful oracle-box track.
-- Compare only like-for-like metric definitions and record all deviations from the paper.
