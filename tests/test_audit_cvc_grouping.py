@@ -20,7 +20,7 @@ class AuditCVCGroupingTests(unittest.TestCase):
         with path.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()
-            for img, mask in zip(image_paths, mask_paths):
+            for i, (img, mask) in enumerate(zip(image_paths, mask_paths), start=1):
                 image_id = Path(img).stem.split("_")[-1]
                 mask_id = Path(mask).stem.split("_")[-1]
                 writer.writerow({
