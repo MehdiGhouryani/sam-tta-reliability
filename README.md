@@ -34,7 +34,15 @@ The supplied `BASELINE-.rar` archive was inspected. Its recorded outputs are sum
 - CVC-ColonDB: 266 official image-mask pairs; three SAM-TTA seeds (0, 1, 2). Archived native 2-D Dice: Source 86.6106; SAM-TTA 89.1276 ± 0.1557. The separate 1024-padded metric path must not be mixed with native 2-D metrics.
 - Pancreas: one archived 1,000-case CSV-order run reports 742 improved and 258 worsened Dice cases after adaptation. This is motivation, not evidence of the CVC harm rate.
 
-The archived SAM ViT-B checkpoint hash is now independently corroborated against multiple copies of the official `sam_vit_b_01ec64.pth` file. A separate code–paper audit also identified an SBCT learning-rate discrepancy (pinned code 0.1 versus paper 0.01); see [Code–paper parity audit](docs/CODE_PAPER_PARITY.md).
+The archived SAM ViT-B checkpoint hash is independently corroborated against multiple copies of the official `sam_vit_b_01ec64.pth` file. A separate code–paper audit identified an SBCT learning-rate discrepancy (pinned code 0.1 versus paper 0.01); see [Code–paper parity audit](docs/CODE_PAPER_PARITY.md).
+
+## Implemented research utilities
+
+- [Per-case CVC export merger](docs/BASELINE_EXPORT.md): combines E0 and seed CSVs while enforcing exact case order and complete metrics.
+- [Prediction-fragmentation extractor](docs/FRAGMENTATION_BASELINE.md): computes disagreement ratio, component statistics, trajectory deltas, and optional disagreement-region entropy.
+- [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
+
+The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed.
 
 ## Repository map
 
@@ -57,7 +65,7 @@ The archived SAM ViT-B checkpoint hash is now independently corroborated against
 
 ## Current milestone
 
-**M1 — baseline protocol audit.** Prompt provenance and checkpoint identity are now verified. The next steps are to export paired per-case metrics, resolve code–paper and metric parity, and decide whether to add a separate prompt-independent track.
+**M1/M2 — baseline and research audit.** Prompt provenance, checkpoint identity, and the first code–paper comparison are recorded. The next steps are to export paired per-case metrics, reconcile the source-only / HD95 gaps, and freeze the feasibility prompt track.
 
 See [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
 
