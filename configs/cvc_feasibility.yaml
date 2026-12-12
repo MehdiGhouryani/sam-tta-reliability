@@ -1,0 +1,57 @@
+# Initial CVC feasibility track. This does not yet define a leakage-safe final-test split.
+experiment:
+  name: cvc_colondb_initial_feasibility
+  status: blocked_pending_sequence_metadata_and_prompt_protocol
+  dataset: CVC-ColonDB
+  archived_official_list_pairs: 266
+  archived_source_image_count: 380
+  archived_source_mask_count: 380
+  archived_unlisted_image_count: 114
+  archived_unlisted_mask_count: 114
+
+archived_baseline:
+  notebook: CVC_ColonDB_SAMTTA.ipynb
+  notebook_sha256: 52d7b4242c26fdaa1320f061ff8c6237fb4a91230b412b3b5a0a4196b14f536e
+  upstream_repository: https://github.com/JianghaoWu/SAM-TTA
+  upstream_commit: f69bcdbade016dd2508352ea7e247a82aaa74c7f
+  prompt: box
+  prompt_track: A_paper_faithful_oracle_box
+  seeds: [0, 1, 2]
+  run_status_in_archived_notebook: completed
+  output_bundle_expected: /kaggle/working/samtta_v1_cvc_outputs.zip
+  output_bundle_available_in_current_library: false
+
+grouping:
+  official_list_fields: [image, label]
+  frame_id_is_patient_or_video_id: false
+  sequence_group_ids_verified: false
+  source_path_group_hints_verified: false
+  train_calibration_test_split_status: blocked
+
+prompt_independent_track:
+  status: not_frozen
+  test_ground_truth_used_for_prompt: false
+  prompt_generator: null
+
+required_arms:
+  - source_sam
+  - standard_sam_tta
+  - evidence_sufficiency_only
+  - calibrated_benefit_prediction_only
+  - full_method
+
+metrics:
+  - dice
+  - hd95
+  - harmful_updates_prevented
+  - useful_updates_retained
+  - update_acceptance_rate
+  - net_segmentation_improvement
+  - risk_calibration
+  - computational_cost
+
+constraints:
+  no_test_ground_truth_in_online_features_or_decisions: true
+  split_by_patient_or_video_group: true
+  keep_oracle_prompt_reproduction_separate: true
+  keep_native_2d_and_padded_metrics_separate: true
