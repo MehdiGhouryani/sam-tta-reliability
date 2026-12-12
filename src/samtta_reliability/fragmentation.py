@@ -38,9 +38,9 @@ def _disagreement(
     ]
 
 
-def _component_areas(
+def _component_regions(
     mask: list[list[bool]], connectivity: int
-) -> list[int]:
+) -> list[list[tuple[int, int]]]:
     height, width = len(mask), len(mask[0])
     visited = [bytearray(width) for _ in range(height)]
     if connectivity == 4:
@@ -53,17 +53,17 @@ def _component_areas(
     else:
         raise ValueError("connectivity must be 4 or 8")
 
-    areas: list[int] = []
+    regions: list[list[tuple[int, int]]] = []
     for y in range(height):
         for x in range(width):
             if not mask[y][x] or visited[y][x]:
                 continue
             visited[y][x] = 1
             queue = deque([(y, x)])
-            area = 0
+            region: list[tuple[int, int]] = []
             while queue:
                 cy, cx = queue.popleft()
-                area += 1
+                region.append((cy, cx))
                 for dy, dx in neighbors:
                     ny, nx = cy + dy, cx + dx
                     if (
@@ -74,8 +74,12 @@ def _component_areas(
                     ):
                         visited[ny][nx] = 1
                         queue.append((ny, nx))
-            areas.append(area)
-    return areas
+            regions.append(region)
+    return regions
+
+
+def _component_areas(mask: list[list[bool]], connectivity: int) -> list[int]:
+    return [len(region) for region in _component_regions(mask, connectivity)]
 
 
 def _numeric_rows(mask: Any, name: str) -> list[list[float]]:
@@ -206,3 +210,59 @@ def fragmentation_features(
         result["delta_n_components"] = None
 
     return result
+
+
+
+def harmful_accepted_area(
+    source_mask: Any,
+    adapted_mask: Any,
+    ground_truth: Any,
+    *,
+    min_component_area: int = 16,
+    connectivity: int = 4,
+) -> dict[str, float | int]:
+    """Offline HA metric; requires ground truth and must never be used online.
+
+    For each disagreement component R of at least min_component_area, compare
+    the source and adapted foreground/background error rates against GT.
+    A component is harmful when the adapted error rate is strictly larger.
+    The numerator sums harmful retained-component area; the denominator is
+    the full disagreement area, including components below the size threshold.
+    """
+    if min_component_area < 1:
+        raise ValueError("min_component_area must be at least 1")
+    source = _rows(source_mask, "source_mask")
+    adapted = _rows(adapted_mask, "adapted_mask")
+    gt = _rows(ground_truth, "ground_truth")
+    disagreement = _disagreement(source, adapted)
+    if len(gt) != len(source) or len(gt[0]) != len(source[0]):
+        raise ValueError("ground_truth must have the same 2-D shape as the masks")
+
+    disagreement_area = sum(sum(row) for row in disagreement)
+    regions = _component_regions(disagreement, connectivity)
+    harmful_area = 0
+    scored_components = 0
+    harmful_components = 0
+    for region in regions:
+        area = len(region)
+        if area < min_component_area:
+            continue
+        scored_components += 1
+        source_errors = sum(source[y][x] != gt[y][x] for y, x in region)
+        adapted_errors = sum(adapted[y][x] != gt[y][x] for y, x in region)
+        if adapted_errors > source_errors:
+            harmful_area += area
+            harmful_components += 1
+
+    ha = (harmful_area / disagreement_area) if disagreement_area else 0.0
+    return {
+        "ha": ha,
+        "disagreement_area": disagreement_area,
+        "harmful_area": harmful_area,
+        "n_components_raw": len(regions),
+        "n_components_scored": scored_components,
+        "n_components_ignored": len(regions) - scored_components,
+        "n_harmful_components": harmful_components,
+        "min_component_area": min_component_area,
+        "connectivity": connectivity,
+    }
