@@ -91,6 +91,7 @@ def analyze_rows(
     seen: set[tuple[str, str]] = set()
     all_rows: list[dict[str, object]] = []
     hd95_presence: list[bool] = []
+    metric_bases: set[str] = set()
 
     for line_number, row in enumerate(rows, start=2):
         missing = [key for key in _REQUIRED if key not in row]
@@ -100,6 +101,9 @@ def analyze_rows(
         if not case_id:
             raise ValueError(f"Empty case_id at input row {line_number}")
         seed = str(row.get("seed", "0")).strip() or "0"
+        metric_basis = str(row.get("metric_basis", "")).strip()
+        if metric_basis:
+            metric_bases.add(metric_basis)
         key = (case_id, seed)
         if key in seen:
             raise ValueError(f"Duplicate case_id/seed pair: {case_id!r}/{seed!r}")
@@ -139,6 +143,10 @@ def analyze_rows(
         raise ValueError("No per-case rows were supplied")
     if any(hd95_presence) and not all(hd95_presence):
         raise ValueError("HD95 must be supplied for every row or omitted for every row")
+    if len(metric_bases) > 1:
+        raise ValueError(
+            f"Cannot mix metric_basis values in one analysis: {sorted(metric_bases)}"
+        )
 
     case_effects: list[dict[str, object]] = []
     for case_id in sorted(grouped):
@@ -187,6 +195,7 @@ def analyze_rows(
         "n_cases": len(case_effects),
         "seeds": sorted({str(x["seed"]) for x in all_rows}),
         "dice_scale": "percent",
+        "metric_basis": next(iter(metric_bases)) if metric_bases else "unspecified",
         "dice_neutral_band": dice_neutral_band,
         "case_level": {
             "source_dice_mean": mean(float(x["dice_source_mean"]) for x in case_effects),
