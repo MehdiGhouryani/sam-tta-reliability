@@ -32,9 +32,11 @@ Keep two protocols distinct.
 
 Use the same ground-truth-derived bounding boxes for all methods, as specified by the SAM-TTA paper. Label every result `oracle_box`. This tests reliability conditional on an oracle target-location prompt; it is not fully annotation-free end-to-end inference.
 
+PATS (AIPMLab/PATS) is a relevant prompt-refinement comparator for this track. Its public code starts from shared perturbed boxes generated from ground-truth masks, then refines candidate boxes using its own predictions and predicted IoU. It does not remove the initial oracle-box dependency.
+
 ### Track B: prompt-independent
 
-Choose a prompt source that does not read the test mask (for example, a documented human-provided prompt or a frozen image-only / SAM self-prompt proposal pipeline). Freeze the target-selection rule and prompt generator before final testing. The current upstream point prompt is also GT-derived and must not be used as a non-oracle substitute.
+Choose a prompt source that does not read the test mask (for example, a documented human-provided prompt or a frozen image-only / SAM self-prompt proposal pipeline). Freeze the target-selection rule and prompt generator before final testing. The current upstream point prompt is also GT-derived and must not be used as a non-oracle substitute. PATS's current shared-box protocol is not a Track B solution by itself.
 
 All methods within a track must receive identical prompts. Never compare Track A and Track B scores as a direct method improvement.
 
@@ -76,6 +78,7 @@ Minimum arms for the first feasibility comparison:
 4. **Simple disagreement gate:** pre-specified thresholds on mask disagreement / predicted IoU.
 5. **Proposed evaluator:** predict paired `delta_dice` and / or `delta_hd95`, then apply the frozen calibrated decision rule.
 6. **No-update / rollback control:** explicitly deploy the source state.
+7. **PATS prompt refinement:** include only in Track A, using the same shared initial boxes and seeds; report its prompt-selection / adaptation effects separately from a pure reliability router.
 
 Only after these comparisons should an additional evidence-sufficiency gate be tested. The original five-arm design (Evidence-only, Benefit-prediction-only, Full method) remains an ablation plan, not a requirement to keep both components.
 
