@@ -7,68 +7,70 @@ Status: IN PROGRESS
 
 - [x] Create the GitHub repository.
 - [x] Initialize research scope and protocol documents.
-- [x] Inspect the supplied baseline archive and record its file inventory.
-- [ ] Import the three original notebooks without modifying their contents.
-- [ ] Record source archive and notebook hashes in the repository.
-- [ ] Add a reproducibility manifest for existing checkpoints, source revisions, runtime, and data-list hashes where available.
+- [x] Inspect the supplied baseline archive and record its file inventory / hashes.
+- [ ] Import the three original notebooks byte-for-byte into `notebooks/baselines/`.
+- [ ] Add a reproducibility manifest for checkpoint hashes, source revisions, runtime, and data-list hashes.
 
-Exit condition: all existing artifacts needed to reproduce prior runs are preserved or explicitly listed as unavailable.
+Exit condition: all original artifacts needed to reproduce prior runs are preserved or explicitly listed as unavailable.
 
-## M1 — Baseline audit
-Status: NOT STARTED
+## M1 — Baseline and prompt-provenance audit
+Status: IN PROGRESS
 
-- [ ] Re-run or independently validate the CVC source-only and SAM-TTA baselines.
-- [ ] Verify exact SAM checkpoint, upstream repository commit, configuration, prompt construction, and stream order.
-- [ ] Determine whether the CVC box prompt is generated independently of ground-truth masks.
+- [x] Verify CVC prompt provenance against the pinned upstream loader and paper.
+- [x] Confirm that both upstream box and point prompts are GT-derived in the archived protocol.
+- [x] Separate oracle-box reproduction from prompt-independent evaluation.
+- [ ] Verify exact SAM checkpoint hash and effective runtime configuration.
+- [ ] Re-run or independently validate source SAM and SAM-TTA on the frozen CVC stream.
 - [ ] Export aligned per-case source and post-adaptation predictions / metrics.
-- [ ] Confirm metric definitions and compare only like-for-like values.
-- [ ] Measure per-case harmful / neutral / beneficial updates.
+- [ ] Determine patient / procedure / video grouping for CVC.
 
-Exit condition: a trusted per-case CVC table exists, with all protocol caveats resolved or documented.
+Exit condition: trusted per-case CVC tables with protocol, metric, and independence caveats resolved or documented.
 
 ## M2 — Literature review and novelty analysis
-Status: NOT STARTED
+Status: IN PROGRESS
 
-- [ ] Verify primary sources and publication status for each related method.
-- [ ] Read full papers, supplements, and official implementations where available.
-- [ ] Compare problem definition, signals, calibration, decision granularity, update/rollback behavior, and evaluation protocol.
-- [ ] Identify the precise gap not already covered by prior work.
-- [ ] Revise the method or title if the initial proposal overlaps too strongly with existing work.
+- [x] Read the SAM-TTA paper's prompt and CVC results sections.
+- [x] Screen EATA-C and direct selective-TTA / risk-control prior art.
+- [x] Identify prediction-fragmentation routing as a direct overlap and required comparator.
+- [ ] Read full supplements and verify latest versions / venue status.
+- [ ] Inspect PATS implementation and identify its prompt / target-selection assumptions.
+- [ ] Complete a source-backed comparison matrix and revise the research question if needed.
 
-Exit condition: a source-backed related-work matrix and a defensible, narrowly stated research hypothesis.
+Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
 
 ## M3 — CVC feasibility study
-Status: NOT STARTED
+Status: BLOCKED pending protocol and data checks
 
-- [ ] Audit CVC case identity, duplicate images, masks, and prompt provenance.
-- [ ] Define leakage-safe train / calibration / final-test partitions.
-- [ ] Freeze the test protocol before inspecting test labels.
-- [ ] Quantify the baseline harmful-update rate and severity.
-- [ ] Analyze candidate unlabeled signals against development labels only.
-- [ ] Report whether the problem is large enough to justify a controller.
+- [ ] Freeze whether the initial feasibility study uses Track A oracle boxes, Track B prompt-independent prompts, or both as separate experiments.
+- [ ] Verify case / procedure independence and group-level splits.
+- [ ] Freeze the final-test protocol before inspecting final-test labels.
+- [ ] Quantify per-case Dice / HD95 gains and losses under the chosen prompt track.
+- [ ] Compare candidate unlabeled signals against development labels only.
+- [ ] Report a go / no-go recommendation.
 
-Exit condition: feasibility report with per-case distributions, paired tests, and explicit go / no-go recommendation.
+Exit condition: feasibility report with per-case distributions, paired tests, and explicit prompt provenance.
 
 ## M4 — Proof of concept
 Status: NOT STARTED
 
-- [ ] Implement transactional trial adaptation and exact rollback.
-- [ ] Implement Gate 1 and Gate 2 as independent modules.
-- [ ] Implement all five evaluation arms.
-- [ ] Add unit tests for leakage boundaries, calibration, state rollback, and metric calculations.
-- [ ] Compare against a faithful selective-adaptation baseline where possible.
+- [ ] Implement complete transactional state snapshots and rollback for SAM-TTA.
+- [ ] Implement a simple disagreement / prediction-fragmentation baseline first.
+- [ ] Implement the benefit / risk evaluator only if development results justify it.
+- [ ] Add calibration and risk–coverage evaluation.
+- [ ] Implement ablations and direct comparators.
+- [ ] Add unit tests for leakage boundaries, calibration, state restoration, and metrics.
 
-Exit condition: deterministic, testable CVC proof of concept and a reproducible experiment report.
+Exit condition: deterministic, testable proof of concept with a reproducible report.
 
 ## M5 — Generalization and ablations
 Status: NOT STARTED
 
-- [ ] Test transfer to the other existing datasets only after their prompt and split protocols are audited.
+- [ ] Test transfer to other archived datasets only after their prompt and split protocols are audited.
 - [ ] Run component ablations and sensitivity analysis.
-- [ ] Evaluate calibration under domain shift.
-- [ ] Quantify computational and memory overhead.
+- [ ] Evaluate calibration under domain / prompt shift.
+- [ ] Quantify runtime, memory, and state-snapshot overhead.
 
-Exit condition: evidence that the method is not specific to one stream, or a clear statement of its scope limits.
+Exit condition: evidence of scope beyond one stream, or a clear limitation statement.
 
 ## M6 — Paper-ready package
 Status: NOT STARTED
