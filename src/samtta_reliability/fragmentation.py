@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from typing import Any, Sequence
+from typing import Any
 
 
 def _rows(mask: Any, name: str) -> list[list[bool]]:
@@ -78,6 +78,25 @@ def _component_areas(
     return areas
 
 
+def _numeric_rows(mask: Any, name: str) -> list[list[float]]:
+    """Convert a 2-D probability map without binarizing its values."""
+    if hasattr(mask, "detach"):
+        mask = mask.detach().cpu()
+    if hasattr(mask, "tolist"):
+        mask = mask.tolist()
+    if not isinstance(mask, (list, tuple)) or not mask:
+        raise ValueError(f"{name} must be a non-empty 2-D map")
+    if not all(isinstance(row, (list, tuple)) for row in mask):
+        raise ValueError(f"{name} must be 2-D; squeeze singleton dimensions first")
+    width = len(mask[0])
+    if width == 0 or any(len(row) != width for row in mask):
+        raise ValueError(f"{name} must be rectangular and non-empty")
+    try:
+        return [[float(value) for value in row] for row in mask]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must contain numeric values") from exc
+
+
 def _entropy_mean(
     probabilities: Any,
     disagreement: list[list[bool]],
@@ -85,7 +104,7 @@ def _entropy_mean(
 ) -> float | None:
     if probabilities is None:
         return None
-    probs = _rows(probabilities, "probabilities")
+    probs = _numeric_rows(probabilities, "probabilities")
     if len(probs) != len(disagreement) or len(probs[0]) != len(disagreement[0]):
         raise ValueError("probabilities must have the same 2-D shape as the masks")
 
