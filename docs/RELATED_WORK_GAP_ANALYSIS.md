@@ -15,7 +15,7 @@ The initial idea—deciding whether a particular test case should keep a TTA upd
 
 **Problem and method:** the paper studies episodic TTA, resetting to source weights for each case. It measures disagreement geometry between source and adapted masks (including number of disagreement components and disagreement ratio) and uses these statistics to predict harmful accepted area (HA). A calibrated case-level router can rollback, curtail, or allow adaptation. Its thresholds are fitted on a held-out labeled split; deployment decisions use no labels or gradients.
 
-**Important distinction in its target:** HA measures the harmful fraction of the area changed by the update. The paper explicitly reports that its evaluated signals do not predict case-level Dice degradation well (reported AUROC range 0.37–0.56). It therefore does not establish that its router predicts the change in global Dice or HD95.
+**Important distinction in its target:** HA measures the harmful fraction of the area changed by the update. The paper explicitly reports that its evaluated signals do not predict case-level Dice degradation well (reported AUROC range 0.37–0.56). This distinction suggests a testable but unproven gap: predicting paired global `delta_dice` / `delta_hd95` in a stateful SAM-TTA stream rather than only local harmful-area risk.
 
 **Overlap with our initial proposal:** very high at the problem-framing level. Both ask whether a per-case update should be deployed and use held-out calibration with label-free decisions at test time. A generic “reliability gate” or a generic per-case rollback contribution would not be a defensible novelty claim.
 
@@ -58,10 +58,11 @@ EATA-C combines EATA's reliable / non-redundant sample selection and Fisher anti
 ### PATS: Prompt-Adaptive Test-Time Segmentation
 
 - Public code: https://github.com/AIPMLab/PATS
-- The repository describes a SAM-based TTA wrapper with Prompt-Adaptive Loop (PAL), which re-derives box candidates from model predictions and re-ranks them by predicted IoU, plus an edge-aware SBCT variant.
-- Status: code repository was inspected at the README level; the exact paper identifier, version, and publication status still need verification.
+- The repository describes a SAM-based TTA wrapper with PAL, which re-derives box candidates from model predictions and ranks them by predicted IoU, plus an edge-aware SBCT variant.
+- **Prompt caveat verified in code:** `protocol/gen_boxes.py` constructs shared perturbed boxes from ground-truth masks, and `adaptation_token.py` starts PAL from `get_prompts(..., bboxes_test, ...)`. PAL refines a GT-derived initial box; it does not eliminate the oracle prompt.
+- Status: code-level implementation inspected; exact paper identifier, version, and publication status still need verification.
 
-**Implication:** PATS is highly relevant to the prompt-independent evaluation track. Its self-derived prompts and shared perturbed-box protocol should be studied before designing a new non-oracle SAM prompt pipeline.
+**Implication:** PATS is a relevant comparator for prompt refinement and robustness to perturbed boxes under an oracle-box protocol. It is not a ready-made prompt-independent Track B solution.
 
 ## Other related direction
 
@@ -76,14 +77,15 @@ This is not a direct SAM comparator, but it is relevant to prompt adaptation and
 
 A narrower candidate question is:
 
-> In a stateful, online SAM-TTA stream, can a controller estimate the per-case change in segmentation quality (Dice and boundary metrics) after an update, and selectively commit or transactionally rollback the update, with calibrated risk–coverage behaviour under both oracle-prompt and non-oracle-prompt protocols?
+> In a stateful, online SAM-TTA stream, can a controller estimate the per-case change in segmentation quality (Dice and boundary metrics) after an update, and selectively commit or transactionally rollback the update, with calibrated risk–coverage behaviour under both oracle-prompt and prompt-independent protocols?
 
 This remains a hypothesis, not an approved novelty claim. It must survive:
-1. direct comparison with prediction fragmentation / COQR-style routing;
+1. direct comparison with prediction-fragmentation / COQR-style routing;
 2. EATA-C and standard selective TTA baselines;
-3. a no-adaptation baseline and matched-coverage / matched-compute controls;
-4. a fair prompt protocol;
-5. a leakage-safe calibration and final-test split.
+3. PATS prompt refinement under the same shared oracle-box protocol;
+4. a no-adaptation baseline and matched-coverage / matched-compute controls;
+5. a fair prompt protocol;
+6. a leakage-safe calibration and final-test split.
 
 If a learned `delta_dice` predictor does not outperform simple disagreement / fragmentation signals, simplify the method and report the negative result.
 
@@ -91,6 +93,7 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 
 - [ ] Read the full supplement of arXiv:2609.20700, especially its split selection, calibration, matched-rollback, and limitations sections.
 - [ ] Verify the latest version / venue status of arXiv:2609.20700 and arXiv:2611.28122 before manuscript submission.
-- [ ] Inspect PATS source code and identify its exact prompt-generation and target-selection assumptions.
+- [ ] Verify PATS paper identifier / venue; code-level prompt provenance is now audited.
+- [ ] Inspect PATS's full PAL / E-SBCT ablations and reproduce its shared-box protocol if used as a comparator.
 - [ ] Verify EATA-C's segmentation datasets, adaptation unit, and official implementation.
 - [ ] Search for any additional work published after these preprints before finalizing novelty.
