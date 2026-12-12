@@ -68,23 +68,39 @@ Create disjoint evaluator-training, calibration, and final-test groups. Prefer p
 
 If the dataset is too small for a reliable three-way split, use a pre-declared grouped cross-validation / nested development design and retain an untouched final test group if feasible. Explain limitations.
 
-## Phase E — Evaluation arms
+## Phase E — Required initial five-arm feasibility experiment
 
-Minimum arms for the first feasibility comparison:
+The first feasibility experiment must preserve the five arms explicitly requested by the professor:
 
-1. **Source SAM:** no adaptation.
-2. **Standard SAM-TTA:** accept the update according to the baseline protocol.
-3. **Prediction-fragmentation router:** implement / reproduce the closest available case-level selective baseline under a compatible prompt and adaptation protocol.
-4. **Simple disagreement gate:** pre-specified thresholds on mask disagreement / predicted IoU.
-5. **Proposed evaluator:** predict paired `delta_dice` and / or `delta_hd95`, then apply the frozen calibrated decision rule.
-6. **No-update / rollback control:** explicitly deploy the source state.
-7. **PATS prompt refinement:** include only in Track A, using the same shared initial boxes and seeds; report its prompt-selection / adaptation effects separately from a pure reliability router.
+1. **Source SAM:** no test-time adaptation.
+2. **Standard SAM-TTA:** accept updates according to the baseline protocol.
+3. **Evidence Sufficiency only:** use the evidence-sufficiency gate without calibrated benefit prediction.
+4. **Calibrated Benefit Prediction only:** use calibrated benefit / risk prediction without the evidence-sufficiency gate.
+5. **Full method:** combine Evidence Sufficiency and Calibrated Benefit Prediction.
 
-For the COQR comparison, report the actual deployed medical fixed-depth-per-bucket behavior, not the vacuous medical stop-condition branch noted in its supplement. Match rollback / update quotas and include random matched-quota selection. Report harmful accepted area (HA) only as an offline, ground-truth-dependent metric; never use it as a feature or online decision.
+The component-only arms are required to measure incremental contribution. Do not reclassify this five-arm experiment as an optional ablation or replace it with a different comparator list. The Evidence Sufficiency component may be removed after the experiment if it does not provide meaningful added value.
 
-Only after these comparisons should an additional evidence-sufficiency gate be tested. The original five-arm design (Evidence-only, Benefit-prediction-only, Full method) remains an ablation plan, not a requirement to keep both components.
+The required outcomes are:
+- harmful updates prevented;
+- useful updates retained;
+- update acceptance rate / coverage;
+- net segmentation improvement;
+- risk calibration;
+- computational cost / overhead.
 
-A direct RALC-style local adoption comparator is relevant only if the method adopts parts of a mask rather than accepting or rejecting a whole case, and if its assumptions can be matched.
+The initial pilot should use **REFUGE or CVC-ColonDB**, after auditing data grouping and prompt provenance. The four dataset candidates named in the supervisor discussion are Pancreas MRI, FHPsAOP, REFUGE, and CVC-ColonDB; the first feasibility run does not need to include all four.
+
+### Additional research comparators
+
+The following are additional comparisons proposed in the repository's literature review. They strengthen the scientific evaluation but do not replace the five required arms:
+
+- **Prediction-fragmentation / COQR-style router:** implement or reproduce the closest available case-level selective baseline under a compatible prompt and adaptation protocol.
+- **Simple disagreement gate:** pre-specified thresholds on mask disagreement / predicted IoU.
+- **No-update / rollback control:** explicitly deploy the source state.
+- **Random matched-quota selection:** compare against the same update / rollback quota.
+- **PATS prompt refinement:** include only in Track A, using the same shared initial boxes and seeds; report its prompt-selection / adaptation effects separately from a pure reliability router.
+
+For COQR, report the actual deployed medical fixed-depth-per-bucket behavior, not the vacuous medical stop-condition branch noted in its supplement. Match rollback / update quotas. Report harmful accepted area (HA) only as an offline, ground-truth-dependent metric; never use it as a feature or online decision.
 
 ## Phase F — Transactional adaptation and rollback
 
