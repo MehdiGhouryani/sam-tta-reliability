@@ -2,7 +2,7 @@
 
 ## Phase A — Establish whether the problem exists
 
-Before implementing the proposed controller, compare the frozen source SAM and standard SAM-TTA on the same CVC cases.
+Start with the archived CVC-ColonDB source SAM and standard SAM-TTA runs. The first analysis is a paired, per-image audit, not a controller experiment.
 
 For case i:
 
@@ -22,89 +22,113 @@ Report:
 - per-seed and pooled distributions;
 - paired confidence intervals and statistical tests.
 
-Define neutral bands and clinically / technically meaningful harm thresholds on development data before final test evaluation. Do not label tiny numerical fluctuations as meaningful harm without a pre-specified rule.
+Define neutral bands and meaningful harm thresholds on development data before final-test evaluation. Do not treat tiny numerical fluctuations as meaningful harm without a pre-specified rule.
 
-## Phase B — Audit candidate unlabeled signals
+## Phase B — Freeze prompt protocol
 
-For each case, collect only signals available without its ground-truth mask at test time, for example:
-- source-model uncertainty;
-- adapted-model uncertainty;
+Keep two protocols distinct.
+
+### Track A: paper-faithful oracle boxes
+
+Use the same ground-truth-derived bounding boxes for all methods, as specified by the SAM-TTA paper. Label every result `oracle_box`. This tests reliability conditional on an oracle target-location prompt; it is not fully annotation-free end-to-end inference.
+
+### Track B: prompt-independent
+
+Choose a prompt source that does not read the test mask (for example, a documented human-provided prompt or a frozen image-only / SAM self-prompt proposal pipeline). Freeze the target-selection rule and prompt generator before final testing. The current upstream point prompt is also GT-derived and must not be used as a non-oracle substitute.
+
+All methods within a track must receive identical prompts. Never compare Track A and Track B scores as a direct method improvement.
+
+## Phase C — Audit candidate unlabeled signals
+
+For each case, collect only signals available without its ground-truth mask at decision time, for example:
+- source-model uncertainty / predicted IoU;
+- adapted-model uncertainty / predicted IoU;
 - source-versus-adapted mask disagreement;
+- connected-component fragmentation and disagreement ratio;
 - sensitivity to controlled prompt perturbations;
 - embedding distance / KNN score against the permitted reference partition;
-- adaptation loss and update magnitude, if available online.
+- adaptation loss, gradient norm, update magnitude, and trajectory features if available online.
 
-The ground-truth delta metric may be used as a development target for analysis, but must not enter the online feature vector or final-test decision.
+The paired ground-truth `delta_dice` / `delta_hd95` may be used as a development target for analysis and evaluator training, but must not enter the online feature vector or final-test decision.
 
-Assess association, ranking quality, calibration, and stability across seeds. Avoid selecting signals based on final-test labels.
+Directly compare candidate signals against prediction-fragmentation statistics from [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700). Do not assume a learned evaluator is better than simple disagreement features.
 
-## Phase C — Leakage-safe development
+## Phase D — Leakage-safe development
 
-Create disjoint evaluator-training, calibration, and final-test groups. Prefer patient / volume / acquisition grouping. Freeze:
+Create disjoint evaluator-training, calibration, and final-test groups. Prefer patient / procedure / volume / acquisition grouping. Freeze:
+- prompt protocol and target-selection rule;
 - feature definitions;
-- evaluator architecture;
-- training recipe;
+- evaluator architecture and training recipe;
 - calibration method;
-- target and harm definition;
+- target and harm definitions;
 - operating threshold;
 - primary metrics and statistical analysis.
 
-If the dataset is too small to support a reliable three-way split, use a pre-declared grouped cross-validation / nested development design and keep a final untouched test group if feasible. Explain limitations.
+If the dataset is too small for a reliable three-way split, use a pre-declared grouped cross-validation / nested development design and retain an untouched final test group if feasible. Explain limitations.
 
-## Phase D — Five required arms
+## Phase E — Evaluation arms
+
+Minimum arms for the first feasibility comparison:
 
 1. **Source SAM:** no adaptation.
-2. **Standard SAM-TTA:** adaptation accepted according to the baseline protocol.
-3. **Evidence-only:** accept / reject using Gate 1 only.
-4. **Benefit-prediction-only:** accept / reject using Gate 2 only.
-5. **Full method:** Gate 1 followed by Gate 2.
+2. **Standard SAM-TTA:** accept the update according to the baseline protocol.
+3. **Prediction-fragmentation router:** implement / reproduce the closest available case-level selective baseline under a compatible prompt and adaptation protocol.
+4. **Simple disagreement gate:** pre-specified thresholds on mask disagreement / predicted IoU.
+5. **Proposed evaluator:** predict paired `delta_dice` and / or `delta_hd95`, then apply the frozen calibrated decision rule.
+6. **No-update / rollback control:** explicitly deploy the source state.
 
-Add a direct selective-adaptation comparator when a faithful implementation and compatible input protocol are available. Do not claim a comparison if its prompt, data, or adaptation protocol differs materially.
+Only after these comparisons should an additional evidence-sufficiency gate be tested. The original five-arm design (Evidence-only, Benefit-prediction-only, Full method) remains an ablation plan, not a requirement to keep both components.
 
-## Phase E — Transactional adaptation and rollback
+A direct RALC-style local adoption comparator is relevant only if the method adopts parts of a mask rather than accepting or rejecting a whole case, and if its assumptions can be matched.
 
-The trial update must be isolated from the committed state. A rejected update must restore all mutable state:
+## Phase F — Transactional adaptation and rollback
+
+The SAM-TTA implementation is stateful across its stream: student / LoRA parameters, prompt encoder, SBCT variables, anchor / EMA teacher, optimizer moments, scheduler, and running loss weights persist. A rejected update must restore the complete pre-trial state, not only model weights.
+
+Write tests that deliberately trigger rejection and verify exact restoration of:
 - model parameters and buffers;
+- EMA / teacher parameters;
 - optimizer moments;
 - scheduler state;
-- replay buffer;
-- normalization / running statistics;
-- counters and stream state that affect future updates.
+- SBCT / prompt state;
+- running maxima and adaptation counters;
+- replay / memory state if later introduced;
+- stream position and any mutable state affecting future cases.
 
-Write a unit test that deliberately triggers rejection and verifies bytewise / tensorwise equivalence of the restored state to the pre-trial snapshot.
+The controller must specify whether it evaluates a candidate update by snapshotting, branching, or replaying. Runtime overhead must include this procedure.
 
 ## Primary evaluation metrics
 
 - mean and median Dice / HD95;
 - paired `delta_dice` and `delta_hd95`;
-- harmful-update prevention rate;
-- harmful updates accepted;
-- useful-update retention rate;
-- useful updates rejected;
-- acceptance coverage;
-- risk-coverage curve;
+- fraction and severity of per-case degradation;
+- harmful-update prevention and harmful updates accepted;
+- useful-update retention and useful updates rejected;
+- acceptance / rollback coverage;
+- risk–coverage curve;
 - calibration / reliability plot and interval coverage;
-- runtime per case and total overhead;
-- peak memory.
+- prediction-fragmentation / HA metrics where definitions are reproduced faithfully;
+- runtime per case, memory, and extra forward / backward passes.
 
-Use the exact same cases and prompt protocol across all arms.
+Report global Dice / HD95 and any local harm metric separately; they measure different failure modes.
 
 ## Statistical analysis
 
 - Use paired per-case comparisons.
 - Report confidence intervals for means and proportions.
 - Account for repeated seeds and stream-order dependence.
-- Use patient / volume-level bootstrap resampling where the grouping structure supports it.
+- Use patient / procedure / volume-level bootstrap resampling where grouping supports it.
 - Report effect sizes, not only p-values.
-- Pre-register / commit the primary analysis before evaluating final-test labels.
+- Pre-register / commit the primary analysis before final-test labels are evaluated.
 
 ## Go / no-go decision
 
-Proceed to full controller implementation only if:
-1. the CVC prompt protocol can be made independent of test labels;
-2. the frozen baseline is reproducible enough for paired analysis;
-3. a non-trivial harmful-update problem is observed under a pre-specified definition;
-4. unlabeled signals show development-set predictive value;
-5. the proposed method has a fair, leakage-free evaluation design.
+Proceed to a full controller implementation only if:
+1. the prompt protocol is frozen and its oracle status is explicit;
+2. the baseline is reproducible enough for paired analysis;
+3. a meaningful per-case harm problem is observed under a pre-specified definition;
+4. candidate unlabeled signals predict the intended target on development data;
+5. the proposed method adds value over fragmentation / disagreement and no-adaptation baselines;
+6. calibration and rollback are leakage-safe and computationally defensible.
 
-If Gate 1 does not add value over Gate 2 alone, remove it. If benefit prediction is unreliable, report that and simplify the proposal rather than overclaiming.
+If the learned evaluator does not outperform simple signals, simplify. If a non-oracle prompt protocol cannot be made reliable, report the oracle-prompt scope honestly rather than overclaiming deployment readiness.
