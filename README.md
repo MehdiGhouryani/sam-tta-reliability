@@ -68,7 +68,7 @@ The fragmentation extractor is a transparent reference implementation; exact par
 
 **M1/M2 — baseline and research audit.** Prompt provenance, checkpoint identity, and the first code–paper comparison are recorded. The next steps are to export paired per-case metrics, reconcile the source-only / HD95 gaps, and freeze the feasibility prompt track.
 
-See [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
+See [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
 
 ## Status language
 
