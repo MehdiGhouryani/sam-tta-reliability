@@ -2,62 +2,62 @@
 
 Research project on reliability-aware and risk-controlled test-time adaptation (TTA) for SAM-based medical image segmentation.
 
-**Repository status:** research setup / feasibility study. The proposed controller is not yet implemented and no claim of novelty or effectiveness is made.
+**Repository status:** research setup / feasibility study. The controller is not yet implemented and no claim of novelty or effectiveness is made.
 
 ## Research question
 
-Can an unlabeled, per-case controller reduce harmful SAM-TTA updates while retaining useful updates, compared with standard SAM-TTA and simpler selective-adaptation baselines?
+Can a controller for a **stateful online SAM-TTA stream** estimate the per-case change in segmentation quality and selectively commit or rollback an adaptation update, with calibrated risk–coverage behaviour?
 
-The working hypothesis has two candidate components:
+The target outcomes under study are paired per-case `delta_dice` and `delta_hd95`. This is a hypothesis to test, not an established capability.
 
-1. **Evidence sufficiency:** decide whether the available unlabeled signals are within a validated operating region.
-2. **Calibrated benefit/risk prediction:** estimate the change in segmentation quality relative to the pre-adaptation model and accept an update only when a pre-specified calibrated criterion is met.
+## Important protocol distinction
 
-Both components are hypotheses to test, not fixed design commitments. The first feasibility experiments may show that one component should be simplified or removed.
+The archived CVC-ColonDB benchmark uses **oracle bounding boxes derived from the test ground-truth masks**. This is explicitly stated in the SAM-TTA paper and confirmed in its official code. The adaptation losses are unsupervised with respect to the target mask, but the prompt is not label-independent.
 
-## Scope
+We therefore keep two tracks separate:
 
-The initial feasibility study is planned on **CVC-ColonDB**, using the existing SAM-TTA baseline and its official evaluation stream where the protocol can be reproduced. The existing Pancreas MRI, FHPsAOP, and REFUGE experiments are retained as prior project context; they are not automatically valid evaluation protocols for the new controller.
+1. **Paper-faithful oracle-box reproduction:** reproduce the published benchmark and study adaptation reliability conditional on an oracle target-location prompt.
+2. **Prompt-independent evaluation:** use a separately specified image-only or user-supplied prompt protocol that does not derive prompts from test masks. This is a different experiment and requires all methods to share the same prompt source.
 
-No new dataset or relabeling is planned. Dataset licensing, split integrity, prompt provenance, and permitted use must be checked before experiments are treated as final.
+See [Prompt provenance audit](docs/PROMPT_PROVENANCE_AUDIT.md).
 
-## Non-negotiable evaluation rules
+## Research novelty status
 
-- Do not use test ground-truth masks for features, prompt generation, thresholds, model selection, calibration, or online decisions.
-- Generate test prompts independently of ground truth. Any existing ground-truth-derived prompt path must be replaced or explicitly excluded from the strict test.
-- Split evaluator-training, calibration, and final-test data at patient / volume / acquisition-group level whenever identifiers allow it.
-- Do not tune thresholds or select models using final-test labels.
-- Keep the SAM and SAM-TTA baselines, checkpoints, preprocessing, sample order, and metric definitions traceable and frozen.
-- Report per-case changes as well as aggregate Dice / HD95; include uncertainty, acceptance coverage, harmful-update prevention, useful-update retention, and runtime.
-- Record all deviations from the source paper and all metric-definition differences.
+Recent work, especially [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), already studies per-case TTA routing, rollback, and label-free decision-time signals. A generic per-case accept/reject gate is therefore not a sufficient novelty claim.
+
+The current candidate distinction is **quality-change prediction and transactional rollback in a stateful online SAM-TTA stream**, evaluated against prediction-fragmentation routing and other selective-TTA baselines. This is still unproven. See [Related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md).
+
+## Existing baseline evidence
+
+The supplied `BASELINE-.rar` archive was inspected. Its recorded outputs are summarized in [Baseline audit](docs/BASELINE_AUDIT.md); these are **archived notebook outputs**, not fresh runs from this repository.
+
+- CVC-ColonDB: 266 official image-mask pairs; three SAM-TTA seeds (0, 1, 2). Archived native 2-D Dice: Source 86.6106; SAM-TTA 89.1276 ± 0.1557. The separate 1024-padded metric path must not be mixed with native 2-D metrics.
+- Pancreas: one archived 1,000-case CSV-order run reports 742 improved and 258 worsened Dice cases after adaptation. This is motivation, not evidence of the CVC harm rate.
 
 ## Repository map
 
 - `docs/`: research question, protocol, literature review, decisions, and reports.
-- `notebooks/`: exploratory notebooks and baseline reproductions.
-- `src/`: reusable implementation (to be added after protocol and feasibility checks).
+- `notebooks/`: original baselines and new experiment notebooks.
+- `src/`: reusable implementation.
 - `configs/`: versioned experiment configurations.
 - `scripts/`: reproducible command-line entry points.
 - `tests/`: unit and protocol tests.
-- `results/`: small, reproducible summaries and figures only; do not commit datasets, medical images, model checkpoints, or large raw outputs.
+- `results/`: small, reproducible summaries and figures only.
 
-## Initial baseline evidence
+## Non-negotiable evaluation rules
 
-The source archive `BASELINE-.rar` was inspected. Its recorded results are summarized in `docs/BASELINE_AUDIT.md`. These are **previous-run notebook outputs**, not fresh runs performed from this repository.
-
-The CVC notebook records 266 official image-mask pairs and three SAM-TTA seeds (0, 1, 2). On its native 2-D headline calculation, Source-only Dice is 86.6106 and SAM-TTA Dice is 89.1276 ± 0.1557. The notebook also reports a separate repository-compatible 1024-padded metric path; these metric definitions must not be mixed.
-
-The Pancreas notebook contains one 1,000-case CSV-order run in which 742 cases improved and 258 worsened by Dice after adaptation. This is a useful indication that aggregate improvement can hide per-case harm, but it is not the CVC feasibility result and must not be generalized across datasets.
+- No test mask may enter controller features, calibration, thresholds, model selection, or online decisions.
+- Mark oracle-prompt and prompt-independent results separately; never call the oracle-box track fully annotation-free.
+- Split evaluator-training, calibration, and final-test groups by patient / volume / acquisition group wherever identifiers permit.
+- Keep baselines, checkpoints, preprocessing, stream order, and metric definitions traceable and frozen.
+- Report per-case effects, risk–coverage, calibration, accepted harmful updates, retained useful updates, and runtime—not only aggregate Dice.
+- Preserve original baseline artifacts and never commit datasets, patient images, model weights, or credentials.
 
 ## Current milestone
 
-**Milestone 0 — repository and protocol setup.** Establish a reproducible audit of the existing CVC baseline, verify prompt provenance and case independence, then quantify the per-case SAM-TTA effect before implementing a controller.
+**M1 — baseline protocol audit.** Prompt provenance is now verified. The CVC notebook follows the published oracle-box benchmark, so the next steps are to export paired per-case metrics, verify the checkpoint / source configuration, and decide whether to add a separate prompt-independent track.
 
-See [Project roadmap](docs/ROADMAP.md), [baseline audit](docs/BASELINE_AUDIT.md), and [experiment protocol](docs/EXPERIMENT_PROTOCOL.md).
-
-## Reproducibility and data handling
-
-Never commit private data, patient information, dataset files, model weights, or credentials. Store local paths in ignored configuration files or environment variables. Public benchmark use must follow the dataset's own terms and the source repository's license.
+See [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
 
 ## Status language
 
