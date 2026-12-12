@@ -58,10 +58,11 @@ Exit condition: feasibility report with per-case distributions, paired tests, an
 Status: IN PROGRESS
 
 - [x] Implement a transparent 2-D prediction-fragmentation signal extractor (disagreement ratio, components, trajectory deltas, optional entropy).
-- [x] Add unit tests for connectivity, area filtering, entropy, and trajectory signals.
+- [x] Implement offline harmful accepted area (HA) evaluation, explicitly separated from online features.
+- [x] Add unit tests for connectivity, area filtering, entropy, trajectory signals, and HA.
 - [x] Add a strict merger for E0 and per-seed CVC exports, preserving case order and rejecting missing / non-finite rows.
 - [ ] Match the exact COQR component connectivity / filtering conventions before claiming faithful reproduction.
-- [ ] Integrate fragmentation features with exported CVC per-case metrics.
+- [ ] Integrate fragmentation features and HA with exported CVC per-case metrics.
 - [ ] Implement the benefit / risk evaluator only if development results justify it.
 - [ ] Add calibration and risk–coverage evaluation.
 - [ ] Implement complete transactional state snapshots and rollback for SAM-TTA.
