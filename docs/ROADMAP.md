@@ -21,6 +21,7 @@ Status: IN PROGRESS
 - [x] Separate oracle-box reproduction from prompt-independent evaluation.
 - [x] Corroborate the recorded SAM ViT-B checkpoint SHA-256 against independent copies of the official checkpoint.
 - [x] Audit the selected config and identify the SBCT learning-rate discrepancy with the paper.
+- [x] Add a strict per-case export / merge path for the archived notebook outputs.
 - [ ] Reconcile source-only Dice and HD95 metric-definition gaps against the paper.
 - [ ] Re-run or independently validate source SAM and SAM-TTA on the frozen CVC stream.
 - [ ] Export aligned per-case source and post-adaptation predictions / metrics.
@@ -35,8 +36,8 @@ Status: IN PROGRESS
 - [x] Screen EATA-C and direct selective-TTA / risk-control prior art.
 - [x] Read the main method, signal definitions, controller, and limitations of prediction-fragmentation routing.
 - [x] Identify prediction-fragmentation routing as a direct overlap and required comparator.
-- [ ] Verify latest versions / venue status and complete full supplements.
-- [ ] Inspect PATS implementation and identify its prompt / target-selection assumptions.
+- [x] Inspect PATS's public PAL and box-generation code; verify its initial oracle-box dependency.
+- [ ] Verify latest versions / venue status and complete remaining full supplements.
 - [ ] Complete a source-backed comparison matrix and revise the research question if needed.
 
 Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
@@ -54,14 +55,17 @@ Status: BLOCKED pending protocol and data checks
 Exit condition: feasibility report with per-case distributions, paired tests, and explicit prompt provenance.
 
 ## M4 — Proof of concept
-Status: NOT STARTED
+Status: IN PROGRESS
 
-- [ ] Implement complete transactional state snapshots and rollback for SAM-TTA.
-- [ ] Implement a simple disagreement / prediction-fragmentation baseline first.
+- [x] Implement a transparent 2-D prediction-fragmentation signal extractor (disagreement ratio, components, trajectory deltas, optional entropy).
+- [x] Add unit tests for connectivity, area filtering, entropy, and trajectory signals.
+- [x] Add a strict merger for E0 and per-seed CVC exports, preserving case order and rejecting missing / non-finite rows.
+- [ ] Match the exact COQR component connectivity / filtering conventions before claiming faithful reproduction.
+- [ ] Integrate fragmentation features with exported CVC per-case metrics.
 - [ ] Implement the benefit / risk evaluator only if development results justify it.
 - [ ] Add calibration and risk–coverage evaluation.
-- [ ] Implement ablations and direct comparators.
-- [ ] Add unit tests for leakage boundaries, calibration, state restoration, and metrics.
+- [ ] Implement complete transactional state snapshots and rollback for SAM-TTA.
+- [ ] Add unit tests for leakage boundaries, calibration, and state restoration.
 
 Exit condition: deterministic, testable proof of concept with a reproducible report.
 
