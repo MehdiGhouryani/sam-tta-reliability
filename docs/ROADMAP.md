@@ -42,13 +42,19 @@ Status: IN PROGRESS
 
 Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
 
-## M3 — Initial five-arm feasibility study (REFUGE or CVC-ColonDB)
-Status: BLOCKED pending protocol and data checks
+## M3 — CVC-ColonDB initial feasibility study
+Status: BLOCKED pending sequence metadata, output recovery, and prompt protocol
 
-- [x] Record the professor's required five arms, data scope, metrics, and decision sequence in [Professor requirements](PROFESSOR_REQUIREMENTS.md).
-- [ ] Select REFUGE or CVC-ColonDB for the first pilot; CVC is only a provisional candidate until prompt independence and grouping are resolved.
-- [ ] Freeze a prompt source independent of test Ground Truth for the primary feasibility track; keep any GT-derived oracle-prompt reproduction separately labelled.
-- [ ] Verify patient / volume / acquisition independence and group-level Train / Calibration / Test splits.
+- [x] Select CVC-ColonDB as the first feasibility candidate.
+- [x] Reopen and inspect the exact archived CVC notebook; verify its historical E0 + three-seed run completed.
+- [x] Confirm the notebook already writes per-case E0 / seed CSVs into its Kaggle output ZIP.
+- [x] Record that the official 266-row list has image / mask pairs but no patient / video identifiers.
+- [x] Add [CVC feasibility audit](CVC_FEASIBILITY_AUDIT.md) and a fail-closed [source-mapping grouping auditor](../scripts/audit_cvc_grouping.py).
+- [ ] Recover the historical `samtta_v1_cvc_outputs.zip` from Kaggle, or rerun the original baseline if it is unavailable.
+- [ ] Obtain and verify a documented frame-to-sequence / patient mapping for the exact 380-image release; do not infer groups from numeric frame IDs.
+- [ ] Freeze a prompt source independent of test Ground Truth for the primary track; retain the existing oracle-box run as Track A only.
+- [ ] Verify group-disjoint Train / Calibration / Test feasibility; report the actual number of groups and images per group.
+- [ ] Freeze the final-test protocol before inspecting final-test labels.
 - [ ] Freeze the final-test protocol before inspecting final-test labels.
 - [ ] Run the five required arms: SAM, SAM-TTA, Evidence Sufficiency only, Calibrated Benefit Prediction only, and Full method.
 - [ ] Quantify per-case Dice / HD95 gains and losses under the chosen prompt track.
