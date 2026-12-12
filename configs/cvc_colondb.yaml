@@ -1,11 +1,13 @@
-# Provisional only. Do not run the final experiment until prompt provenance,
-# split independence, checkpoint identity, and metric definitions are audited.
+# Paper-faithful baseline configuration.
+# This protocol intentionally uses oracle boxes derived from target masks.
+# It is NOT a prompt-independent / fully annotation-free prompt evaluation.
 experiment:
-  name: cvc_feasibility
-  status: protocol_audit_required
+  name: cvc_oracle_box_baseline_audit
+  status: protocol_audit_complete_reproduction_pending
   dataset: CVC-ColonDB
   prompt_type: box
-  prompt_provenance: unknown_pending_audit
+  prompt_provenance: oracle_box_from_ground_truth_mask
+  prompt_track: A_paper_faithful_oracle_box
   stream_order: official_pinned_list_pending_verification
 
 baseline:
@@ -14,12 +16,13 @@ baseline:
   seeds: [0, 1, 2]
   expected_case_count: 266
   checkpoint_sha256: pending
-  upstream_commit: pending
+  upstream_repository: https://github.com/JianghaoWu/SAM-TTA
+  upstream_commit: f69bcdbade016dd2508352ea7e247a82aaa74c7f
 
 data:
   data_root_env: CVC_COLONDB_ROOT
   split_manifest: pending
-  grouping_unit: patient_or_acquisition_pending_audit
+  grouping_unit: patient_procedure_or_video_pending_audit
   evaluator_train_split: pending
   calibration_split: pending
   final_test_split: pending
@@ -36,9 +39,11 @@ controller:
   evidence_gate: not_implemented
   benefit_predictor: not_implemented
   calibration: not_implemented
+  test_mask_access_for_features_or_decisions: false
 
 reproducibility:
   deterministic_seed_list: [0, 1, 2]
   save_per_case_predictions: true
   save_run_manifest: true
   save_prompt_provenance: true
+  record_oracle_prompt: true
