@@ -70,6 +70,14 @@ class AnalyzeRowsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Cannot mix metric_basis"):
             analyze_rows(rows)
 
+    def test_partial_metric_basis_rejected(self):
+        rows = [
+            {"case_id": "x", "seed": "0", "dice_source": "80", "dice_tta": "81", "metric_basis": "native_2d"},
+            {"case_id": "y", "seed": "0", "dice_source": "70", "dice_tta": "71"},
+        ]
+        with self.assertRaisesRegex(ValueError, "metric_basis must be supplied"):
+            analyze_rows(rows)
+
     def test_duplicate_case_seed_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate case_id/seed"):
             analyze_rows(self.rows + [self.rows[0]])
