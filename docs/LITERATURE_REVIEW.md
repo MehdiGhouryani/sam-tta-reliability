@@ -21,7 +21,7 @@
 | [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), arXiv:2609.20700 (2026) | Prediction-fragmentation signal and case-level router with rollback / curtailed adaptation | Very high overlap with per-case accept / reject; direct comparator and novelty constraint |
 | [RALC](https://arxiv.org/abs/2611.28122), arXiv:2611.28122 (2026) | Calibration-based risk-controlled local adoption of segmentation updates | Relevant if we adopt local mask changes; different unit and application |
 | [EATA-C](https://doi.org/10.1109/TPAMI.2025.3560696), IEEE TPAMI 2025 | Sample selection, anti-forgetting, and uncertainty-calibrated TTA objective | Relevant calibrated-TTA baseline; changes adaptation objective rather than post-update quality gating |
-| [PATS: Prompt-Adaptive Test-Time Segmentation](https://github.com/AIPMLab/PATS) | SAM-based prompt adaptation; prediction-derived box candidates ranked by predicted IoU; edge-aware SBCT | Relevant to the prompt-independent SAM evaluation track; paper metadata / status still to verify |
+| [PATS: Prompt-Adaptive Test-Time Segmentation](https://github.com/AIPMLab/PATS) | SAM-based prompt refinement from predicted masks and predicted IoU | Relevant to prompt robustness; public protocol starts from perturbed GT-derived boxes |
 | [BAPA](https://arxiv.org/abs/2609.21743), arXiv:2609.21743v2 (2026) | Class-balanced anchors and prompt adaptation for episodic binary segmentation | Related prompt-adaptation / entropy-collapse work; not a direct SAM comparator |
 
 ## Closest overlap: “Should This Case Be Adapted?”
@@ -50,7 +50,7 @@ EATA-C separates reducible model uncertainty from inherent data uncertainty and 
 
 ### PATS
 
-The AIPMLab/PATS code repository describes a prompt-adaptive SAM-TTA wrapper. Its PAL loop re-derives box candidates from model predictions and ranks them by predicted IoU, with an edge-aware SBCT. This is especially relevant to prompt provenance and the non-oracle prompt track. The exact paper identifier, version, and venue need confirmation before formal citation.
+The AIPMLab/PATS code repository describes a prompt-adaptive SAM-TTA wrapper. Its PAL loop re-derives candidate boxes from model predictions and ranks them by predicted IoU. However, the public `protocol/gen_boxes.py` creates the initial shared perturbed boxes from ground-truth masks, and `adaptation_token.py` starts PAL from those boxes. PATS is therefore relevant to prompt refinement under a shared oracle-box protocol, not a fully prompt-independent prompt generator. Its exact paper identifier, version, and venue still need confirmation.
 
 ### BAPA
 
