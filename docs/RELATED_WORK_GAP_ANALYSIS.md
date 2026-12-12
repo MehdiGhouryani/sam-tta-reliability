@@ -11,22 +11,30 @@ The initial idea—deciding whether a particular test case should keep a TTA upd
 - Authors: Lili Wang, Jing Li, Xiaowen Sun, Xiangyu Hu, Zhuangzhuang Gu, Jian Liu, Srihari Nelakuditi, Yan Tong.
 - arXiv: https://arxiv.org/abs/2609.20700 (v1, 17 September 2026).
 - PDF: https://arxiv.org/pdf/2609.20700
-- Status checked: arXiv preprint; do not describe it as a peer-reviewed publication unless a later venue is verified.
+- Status checked: arXiv preprint; no peer-reviewed venue verified in this audit.
 
-**Problem and method:** the paper studies episodic TTA, resetting to source weights for each case. It measures disagreement geometry between source and adapted masks (including number of disagreement components and disagreement ratio) and uses these statistics to predict harmful accepted area (HA). A calibrated case-level router can rollback, curtail, or allow adaptation. Its thresholds are fitted on a held-out labeled split; deployment decisions use no labels or gradients.
+**Setting and method:** the main medical setting is episodic TTA: reset to source weights for each case, take one or more adaptation steps, and choose which adapted state to deploy. The signal is prediction fragmentation from source / adapted masks: number of disagreement components, change in component count, disagreement ratio, and mean entropy over disagreement voxels. A COQR case-level router uses a labeled holdout to calibrate cut-points and assigns rollback, curtailed adaptation, or a less restricted action. The per-case decision itself reads predictions only and uses no labels or backward pass.
 
-**Important distinction in its target:** HA measures the harmful fraction of the area changed by the update. The paper explicitly reports that its evaluated signals do not predict case-level Dice degradation well (reported AUROC range 0.37–0.56). This distinction suggests a testable but unproven gap: predicting paired global `delta_dice` / `delta_hd95` in a stateful SAM-TTA stream rather than only local harmful-area risk.
+**Target distinction:** the paper's primary harm target is harmful accepted area (HA), the fraction of changed area that is harmful relative to the source prediction. It is not a predictor of global per-case Dice improvement. The authors report that none of their evaluated signals predicts case-level Dice degradation well (AUROC 0.37–0.56), while the signals rank HA-level harm better. This is an important difference, not evidence that our proposed Dice predictor will work.
 
-**Overlap with our initial proposal:** very high at the problem-framing level. Both ask whether a per-case update should be deployed and use held-out calibration with label-free decisions at test time. A generic “reliability gate” or a generic per-case rollback contribution would not be a defensible novelty claim.
+**Limitations and caveats from the paper itself:**
+- The controller requires a labeled holdout; its “label-free” claim applies to the online decision, not the full pipeline.
+- Four design choices were made with an evaluation split visible in the main M&Ms design search.
+- The authors describe the 90% HA reduction on M&Ms as potentially affected by selection; their frozen-design transfer to Prostate158 and prostate OOD-all reports smaller reductions (39–42%).
+- On prostate OOD-all, the router lowers HA but also reduces Dice relative to the deployable fixed-1 baseline. Lower HA does not automatically mean higher Dice or net benefit.
+- At matched quota on Prostate158, the case ranking is not better than random; much of the reduction can come from deploying fewer updates rather than selecting better cases.
+- The authors explicitly identify “the same keep-or-revert decision on test-time-adapted foundation segmenters” as open work.
+
+**Overlap with our initial proposal:** very high at the problem-framing level. A generic per-case reliability gate, rollback controller, or calibration-only contribution is not a defensible novelty claim.
 
 **Potentially differentiating dimensions to test—not novelty claims:**
-- SAM / SAM-TTA-specific online continual adaptation, where model, EMA teacher, optimizer, SBCT, and running state persist across the stream, rather than episodic source-reset adaptation.
-- Prediction of paired per-case `delta_dice` and `delta_hd95`, rather than only HA / disagreement-area harm. This is a hypothesis; the paper's negative result on Dice prediction makes feasibility uncertain.
-- A calibrated risk / coverage guarantee for the *quality change* under the exact SAM-TTA trajectory, if such a guarantee can be justified.
-- Explicit prompt-protocol analysis: the SAM-TTA paper uses oracle boxes, so reliability conditional on oracle prompts and reliability with non-oracle prompts must be separated.
-- Complete rollback of all state in a continual SAM-TTA stream, not only selection among episodic output checkpoints.
+1. **Foundation-model extension:** apply a reliability controller to SAM / SAM-TTA, which the paper identifies as an open direction. This alone may be incremental; it must reveal SAM-specific behavior or new technical constraints.
+2. **Stateful online adaptation:** SAM-TTA's archived implementation carries student / LoRA, prompt encoder, SBCT, EMA teacher, optimizer, scheduler, and running state across the stream. This differs from episodic per-case reset. The controller must handle state-dependent trajectories and exact rollback without corrupting future cases.
+3. **Global quality-change prediction:** predict paired per-case `delta_dice` and `delta_hd95`, not only HA. Their reported failure to predict case-level Dice makes this a challenging hypothesis.
+4. **Prompt-conditioned reliability:** separate reliability conditional on oracle prompts from reliability under a prompt-independent protocol.
+5. **Complete transactional rollback:** restore every mutable part of the continual SAM-TTA state, not just select a previously saved episodic model checkpoint.
 
-Any proposed contribution must be compared directly against prediction-fragmentation signals and a matched-coverage / matched-compute router.
+A faithful fragmentation / COQR-style baseline must be implemented or reproduced before the proposed evaluator. Compare at matched coverage, update count, and compute; include random matched-quota and no-adaptation controls. Report HA and global Dice / HD95 separately. HA=0 can be achieved trivially by rollback, so it must always be paired with coverage and accuracy.
 
 ## Risk-controlled local adoption
 
@@ -83,15 +91,16 @@ This remains a hypothesis, not an approved novelty claim. It must survive:
 1. direct comparison with prediction-fragmentation / COQR-style routing;
 2. EATA-C and standard selective TTA baselines;
 3. PATS prompt refinement under the same shared oracle-box protocol;
-4. a no-adaptation baseline and matched-coverage / matched-compute controls;
+4. no-adaptation and matched-coverage / matched-compute / random-quota controls;
 5. a fair prompt protocol;
-6. a leakage-safe calibration and final-test split.
+6. leakage-safe calibration and final-test splits.
 
 If a learned `delta_dice` predictor does not outperform simple disagreement / fragmentation signals, simplify the method and report the negative result.
 
 ## Required next literature actions
 
-- [ ] Read the full supplement of arXiv:2609.20700, especially its split selection, calibration, matched-rollback, and limitations sections.
+- [x] Read the main method, signal definitions, controller, and limitations of arXiv:2609.20700.
+- [x] Inspect its supplement sections on design provenance and frozen-design transfer.
 - [ ] Verify the latest version / venue status of arXiv:2609.20700 and arXiv:2611.28122 before manuscript submission.
 - [ ] Verify PATS paper identifier / venue; code-level prompt provenance is now audited.
 - [ ] Inspect PATS's full PAL / E-SBCT ablations and reproduce its shared-box protocol if used as a comparator.
