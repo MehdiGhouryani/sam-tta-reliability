@@ -15,9 +15,19 @@ baseline:
   adaptation_method: SAM-TTA
   seeds: [0, 1, 2]
   expected_case_count: 266
-  checkpoint_sha256: pending
+  checkpoint_file: sam_vit_b_01ec64.pth
+  checkpoint_sha256: ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912
+  checkpoint_hash_status: independently_corroborated_against_mirrors
   upstream_repository: https://github.com/JianghaoWu/SAM-TTA
   upstream_commit: f69bcdbade016dd2508352ea7e247a82aaa74c7f
+
+hyperparameters:
+  lora_rank: 4
+  model_and_prompt_encoder_lr: 0.001
+  weight_decay: 0.0001
+  sbct_lr_official_pinned_code: 0.1
+  sbct_lr_paper_reported: 0.01
+  sbct_lr_sensitivity_status: not_run
 
 data:
   data_root_env: CVC_COLONDB_ROOT
