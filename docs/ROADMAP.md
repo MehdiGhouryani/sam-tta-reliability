@@ -19,7 +19,9 @@ Status: IN PROGRESS
 - [x] Verify CVC prompt provenance against the pinned upstream loader and paper.
 - [x] Confirm that both upstream box and point prompts are GT-derived in the archived protocol.
 - [x] Separate oracle-box reproduction from prompt-independent evaluation.
-- [ ] Verify exact SAM checkpoint hash and effective runtime configuration.
+- [x] Corroborate the recorded SAM ViT-B checkpoint SHA-256 against independent copies of the official checkpoint.
+- [x] Audit the selected config and identify the SBCT learning-rate discrepancy with the paper.
+- [ ] Reconcile source-only Dice and HD95 metric-definition gaps against the paper.
 - [ ] Re-run or independently validate source SAM and SAM-TTA on the frozen CVC stream.
 - [ ] Export aligned per-case source and post-adaptation predictions / metrics.
 - [ ] Determine patient / procedure / video grouping for CVC.
@@ -29,10 +31,11 @@ Exit condition: trusted per-case CVC tables with protocol, metric, and independe
 ## M2 — Literature review and novelty analysis
 Status: IN PROGRESS
 
-- [x] Read the SAM-TTA paper's prompt and CVC results sections.
+- [x] Read the SAM-TTA paper's prompt, CVC results, and implementation-details sections.
 - [x] Screen EATA-C and direct selective-TTA / risk-control prior art.
+- [x] Read the main method, signal definitions, controller, and limitations of prediction-fragmentation routing.
 - [x] Identify prediction-fragmentation routing as a direct overlap and required comparator.
-- [ ] Read full supplements and verify latest versions / venue status.
+- [ ] Verify latest versions / venue status and complete full supplements.
 - [ ] Inspect PATS implementation and identify its prompt / target-selection assumptions.
 - [ ] Complete a source-backed comparison matrix and revise the research question if needed.
 
