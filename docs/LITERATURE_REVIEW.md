@@ -1,51 +1,73 @@
 # Literature review and novelty tracking
 
-**Status: preliminary bibliography to verify.** Do not cite an item as evidence in a manuscript until its primary paper, publication status, methods, and official implementation (if any) have been checked.
+**Status: focused primary-source screening completed for the works below.** This is not yet a complete systematic review. Verify the latest versions, supplements, venue status, and official implementations before manuscript submission.
 
-## Questions the review must answer
+## Core questions
 
-1. How have prior methods identified harmful test-time adaptation updates?
-2. What is the unit of decision: pixel, region, image / case, batch, or model update?
-3. Which signals are available without labels at test time?
-4. Do methods predict actual benefit / harm, or only detect instability / disagreement?
-5. Do they provide calibrated risk guarantees, conformal bounds, or heuristic thresholds?
-6. Can they rollback a trial update, including optimizer and memory state?
-7. Have they been evaluated on SAM or medical foundation segmentation models?
-8. How are prompts generated, and do they use ground-truth-derived boxes or points?
-9. What are the data-split, domain-shift, and evaluation limitations?
+1. How have prior methods identified harmful TTA updates?
+2. What is the decision unit: pixel, region, image / case, batch, or model update?
+3. Which signals are available without labels at decision time?
+4. Do methods predict local harmful edits, global metric change, uncertainty, or only instability?
+5. Do they provide calibrated risk guarantees or heuristic thresholds?
+6. Can they rollback a completed update and restore all mutable state?
+7. Have they been evaluated on SAM / SAM-TTA and medical foundation segmentation?
+8. How are prompts generated, and do they use ground-truth-derived boxes / points?
+9. Are methods episodic or stateful online, and what are the split / stream assumptions?
 
-## Candidate works named in the project discussion
+## Directly relevant work
 
-| Work / acronym | Topic to investigate | Verification status |
+| Work | Main idea | Relation to this project |
 |---|---|---|
-| “Should This Case Be Adapted?” | Per-case selective test-time adaptation / prediction fragmentation | Primary source and exact claims must be re-checked |
-| MORPHEUS | Predicting suitability / performance of test-time adaptation methods | Exact paper, task, and publication details to verify |
-| RALC | Risk-aware / calibrated selection of segmentation updates | Exact paper, task, and guarantees to verify |
-| PATS | Prompt-adaptive test-time segmentation with SAM-related methods | Exact title, paper, and official code to verify |
-| EATA / SAR / TEGDA / AETTA / GraTa | Broader TTA reliability, adaptation stability, and medical / segmentation context | Search and screen for direct relevance |
+| [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), arXiv:2609.20700 (2026) | Prediction-fragmentation signal and case-level router with rollback / curtailed adaptation | Very high overlap with per-case accept / reject; direct comparator and novelty constraint |
+| [RALC](https://arxiv.org/abs/2611.28122), arXiv:2611.28122 (2026) | Calibration-based risk-controlled local adoption of segmentation updates | Relevant if we adopt local mask changes; different unit and application |
+| [EATA-C](https://doi.org/10.1109/TPAMI.2025.3560696), IEEE TPAMI 2025 | Sample selection, anti-forgetting, and uncertainty-calibrated TTA objective | Relevant calibrated-TTA baseline; changes adaptation objective rather than post-update quality gating |
+| [PATS: Prompt-Adaptive Test-Time Segmentation](https://github.com/AIPMLab/PATS) | SAM-based prompt adaptation; prediction-derived box candidates ranked by predicted IoU; edge-aware SBCT | Relevant to the prompt-independent SAM evaluation track; paper metadata / status still to verify |
+| [BAPA](https://arxiv.org/abs/2609.21743), arXiv:2609.21743v2 (2026) | Class-balanced anchors and prompt adaptation for episodic binary segmentation | Related prompt-adaptation / entropy-collapse work; not a direct SAM comparator |
 
-The acronym list is a search queue, not a claim that all methods solve the same problem or are direct competitors.
+## Closest overlap: “Should This Case Be Adapted?”
 
-## Required comparison matrix
+This 2026 preprint asks whether each episodic TTA case should keep its adaptation. It uses disagreement geometry between source and adapted masks (including component count and disagreement ratio), calibrates routing thresholds on held-out labeled data, and makes label-free / gradient-free deployment decisions. It reports rollback, curtailed adaptation, and less restricted actions.
 
-For every retained paper, record:
-- full citation, DOI / arXiv ID, version, date, venue and status;
-- task and model family;
-- dataset and split protocol;
-- adaptation granularity;
-- unlabeled signals;
-- target labels used in training / calibration;
-- online label access (must be none for a strict TTA comparator);
-- acceptance / rejection / rollback mechanism;
-- calibration guarantee, if any;
-- primary metrics and baselines;
-- official implementation and reproducibility status;
-- limitations and exact difference from this project.
+This overlaps strongly with a generic per-case reliability gate. It also reports that its evaluated signals do **not** predict case-level Dice degradation well (AUROC 0.37–0.56), while they do rank harmful accepted area. This distinction suggests a testable but unproven gap: predicting paired global `delta_dice` / `delta_hd95` in a stateful SAM-TTA stream rather than only local harmful-area risk.
+
+Important differences to verify experimentally:
+- their main setting is episodic source-reset adaptation; SAM-TTA code in our archive carries state across the online stream;
+- their primary harm metric is HA, not paired global Dice / HD95 change;
+- our setting uses SAM-TTA-specific student / EMA / LoRA / prompt / SBCT state;
+- the original SAM-TTA benchmark uses oracle boxes, which must be declared.
+
+See [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) for details and caveats.
+
+## Other relevant work
+
+### RALC
+
+RALC builds nested local adoption candidates from a fixed update and selects a local change set under a calibration-derived expected error budget. It is relevant to risk-controlled mask editing but is not automatically a direct competitor to whole-case SAM-TTA rollback. Verify exchangeability assumptions and calibration sample requirements before adaptation.
+
+### EATA-C
+
+EATA-C separates reducible model uncertainty from inherent data uncertainty and combines uncertainty calibration with EATA sample selection / anti-forgetting. It establishes that calibrated uncertainty-aware TTA is prior art. The proposed project must distinguish a post-update controller predicting quality change from a calibrated TTA objective.
+
+### PATS
+
+The AIPMLab/PATS code repository describes a prompt-adaptive SAM-TTA wrapper. Its PAL loop re-derives box candidates from model predictions and ranks them by predicted IoU, with an edge-aware SBCT. This is especially relevant to prompt provenance and the non-oracle prompt track. The exact paper identifier, version, and venue need confirmation before formal citation.
+
+### BAPA
+
+BAPA uses class-balanced pseudo-label anchors and prompt residuals for episodic binary segmentation with vision-language prototypes. It is not a SAM-TTA baseline, but it reinforces the need to inspect entropy-induced collapse and prompt adaptation.
+
+## Broader TTA baseline family
+
+EATA, SAR, TENT, CoTTA, MT, UPL-TTA, WESAM, GraTa, TEGDA, AETTA, and FOA remain in the screening list. Some are adaptation methods; others monitor uncertainty / risk or change optimization efficiency. Do not label all as direct comparators. Select comparators by matching architecture, prompt source, adaptation unit, and online / episodic protocol.
 
 ## Novelty discipline
 
-The initial two-stage combination is not itself proof of novelty. The contribution must be stated only after the comparison matrix is complete. A plausible research direction is calibrated per-case prediction of the *change* in segmentation quality for SAM-TTA, combined with an independently validated evidence-domain gate. Whether this is genuinely new, useful, and sufficiently different from prior selective-adaptation methods remains to be established.
+The initial combination of an evidence gate and a benefit predictor is not proof of novelty. A possible narrower contribution is:
+
+> calibrated prediction of per-case segmentation-quality change and complete transactional rollback for a stateful online SAM-TTA stream, tested under explicitly separated oracle-box and prompt-independent protocols.
+
+This remains a hypothesis. It must outperform prediction-fragmentation / disagreement signals, simple selective baselines, and no-adaptation controls. If not, the method must be simplified or the research question revised.
 
 ## Source handling
 
-Keep paper PDFs / BibTeX / official URLs in `references/` where redistribution is permitted. Cite exact versions. Separate statements taken from a paper from our interpretation and from hypotheses.
+Keep exact paper versions, BibTeX, DOI / arXiv IDs, official code URLs, and access dates in `references/` where redistribution is permitted. Separate paper statements, our implementation observations, and hypotheses.
