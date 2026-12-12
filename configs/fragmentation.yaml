@@ -1,0 +1,15 @@
+# Provisional signal extraction settings. Connectivity must be checked
+# against the exact COQR reference implementation before claiming parity.
+fragmentation:
+  min_component_area: 16
+  connectivity: 4
+  probability_entropy: binary_nats
+  entropy_region: source_adapted_disagreement_only
+  features:
+    - disagreement_ratio
+    - n_components
+    - delta_n_components
+    - delta_disagreement_ratio
+    - mean_binary_entropy_on_disagreement
+  exact_paper_reproduction: false
+  status: reference_extractor_implemented
