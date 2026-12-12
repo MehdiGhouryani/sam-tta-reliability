@@ -144,6 +144,13 @@ def analyze_rows(
     for case_id in sorted(grouped):
         items = grouped[case_id]
         dice_source_values = [float(x["dice_source"]) for x in items]
+        if any(
+            not math.isclose(value, dice_source_values[0], rel_tol=1e-9, abs_tol=1e-9)
+            for value in dice_source_values[1:]
+        ):
+            raise ValueError(
+                f"Source-only Dice must be identical across seeds for case {case_id!r}"
+            )
         dice_tta_values = [float(x["dice_tta"]) for x in items]
         delta_dice_values = [float(x["delta_dice"]) for x in items]
         effect: dict[str, object] = {
@@ -156,6 +163,13 @@ def analyze_rows(
         }
         if hd95_presence and hd95_presence[0]:
             hs = [float(x["hd95_source"]) for x in items]
+            if any(
+                not math.isclose(value, hs[0], rel_tol=1e-9, abs_tol=1e-9)
+                for value in hs[1:]
+            ):
+                raise ValueError(
+                    f"Source-only HD95 must be identical across seeds for case {case_id!r}"
+                )
             ht = [float(x["hd95_tta"]) for x in items]
             dh = [float(x["delta_hd95"]) for x in items]
             effect.update({
