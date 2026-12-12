@@ -40,14 +40,15 @@ class AnalyzeRowsTests(unittest.TestCase):
         effects, _ = analyze_rows(rows, dice_neutral_band=0.5)
         self.assertEqual(effects[0]["dice_effect"], "neutral")
 
+    def test_small_values_are_interpreted_as_percentages_not_fractions(self):
+        rows = [{"case_id": "x", "dice_source": "0.8", "dice_tta": "0.9"}]
+        effects, summary = analyze_rows(rows)
+        self.assertAlmostEqual(effects[0]["delta_dice_mean"], 0.1)
+        self.assertEqual(summary["dice_scale"], "percent")
+
     def test_duplicate_case_seed_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate case_id/seed"):
             analyze_rows(self.rows + [self.rows[0]])
-
-    def test_fraction_scale_rejected(self):
-        rows = [{"case_id": "x", "dice_source": "0.8", "dice_tta": "0.9"}]
-        with self.assertRaisesRegex(ValueError, "percentages"):
-            analyze_rows(rows)
 
     def test_partial_hd95_rejected(self):
         rows = [
