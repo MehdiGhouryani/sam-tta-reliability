@@ -47,11 +47,22 @@ Status: ACCEPTED
 
 Do not edit original notebooks in place. Preserve pristine snapshots and implement new logic in separate modules / notebooks.
 
+## D-010 — Checkpoint identity
+Status: VERIFIED WITH EXTERNAL CORROBORATION
+
+The archived SAM ViT-B file hash `ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912` matches independent mirrors of the official `sam_vit_b_01ec64.pth` file. Meta's official README identifies the same filename and download URL. The notebook's run-time manifest did not have an expected hash, but the recorded file is strongly corroborated.
+
+## D-011 — SBCT learning-rate discrepancy
+Status: OPEN
+
+The pinned source code uses SBCT / Bézier optimizer LR 0.1; the paper reports 0.01. Preserve the pinned code path and run a separate 0.01 sensitivity experiment. Do not silently modify the official reproduction.
+
 ## Open questions
 
 - Are CVC-ColonDB images independent by patient / procedure / video, or are some correlated frames?
-- What exact SAM checkpoint hash and full effective configuration were used in the archived CVC run?
-- Can the archived run provide aligned per-case source and post-update predictions for all seeds?
+- Can the archived run's source-only Dice gap (86.61 vs paper 87.58) be reconciled by preprocessing / prompt / metric parity?
+- Which exact HD95 geometry / surface-distance definition produced the paper's CVC values?
+- Can the archived baseline export aligned per-case source and post-update predictions for all seeds?
 - Is there enough data for group-disjoint evaluator-training, calibration, and final-test partitions?
 - Which prompt-independent protocol is appropriate for the intended application?
 - Can the proposed evaluator predict global metric change better than prediction-fragmentation / disagreement features?
