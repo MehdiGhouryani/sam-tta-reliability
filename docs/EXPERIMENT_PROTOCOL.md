@@ -105,6 +105,9 @@ The following are additional comparisons proposed in the repository's literature
 - **No-update / rollback control:** explicitly deploy the source state.
 - **Random matched-quota selection:** compare against the same update / rollback quota.
 - **PATS prompt refinement:** include only in Track A, using the same shared initial boxes and seeds; report its prompt-selection / adaptation effects separately from a pure reliability router.
+- **SicTTA:** external continual medical-segmentation TTA baseline if its source model, data, and prompt protocol can be matched.
+- **CertainTTA / uncertainty-guided stopping:** compare uncertainty signals or stopping policies where their model and longitudinal-data assumptions are compatible.
+- **Parameter-frozen multi-view ensemble:** a strong inference-only reference to test whether adaptation is needed at all.
 
 For COQR, report the actual deployed medical fixed-depth-per-bucket behavior, not the vacuous medical stop-condition branch noted in its supplement. Match rollback / update quotas. Report harmful accepted area (HA) only as an offline, ground-truth-dependent metric; never use it as a feature or online decision.
 
