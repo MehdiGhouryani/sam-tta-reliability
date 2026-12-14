@@ -10,10 +10,14 @@ import samtta_reliability as package
 class PackageApiTests(unittest.TestCase):
     def test_public_api_exports_core_controller_functions(self):
         for name in (
+            "CandidateEvaluation",
+            "PredictionOutcome",
             "StateStore",
             "capture_state",
             "restore_state",
+            "run_prediction_trial",
             "run_trial",
+            "validate_unlabeled_features",
             "build_samtta_state_registry",
             "run_samtta_trial",
             "update_w_max",
