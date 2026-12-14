@@ -78,6 +78,29 @@ class AuditCVCGroupingTests(unittest.TestCase):
             self.assertEqual(report["n_exact_duplicate_image_hash_groups"], 1)
             self.assertFalse(report["sequence_group_ids_verified"])
 
+    def test_exact_duplicate_image_mask_pairs_are_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "mapping.csv"
+            self._write_mapping(path, ["50.png", "67.png"])
+            content = path.read_text(encoding="utf-8")
+            content = content.replace("image-hash-2", "image-hash-1")
+            content = content.replace("mask-hash-2", "mask-hash-1")
+            path.write_text(content, encoding="utf-8")
+            report = audit_mapping(path, expected_pairs=2)
+            self.assertEqual(report["n_exact_duplicate_image_mask_pair_groups"], 1)
+            self.assertEqual(report["n_unique_image_mask_pair_hashes"], 1)
+
+    def test_same_image_with_different_masks_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "mapping.csv"
+            self._write_mapping(path, ["50.png", "67.png"])
+            content = path.read_text(encoding="utf-8").replace(
+                "image-hash-2", "image-hash-1"
+            )
+            path.write_text(content, encoding="utf-8")
+            report = audit_mapping(path, expected_pairs=2)
+            self.assertEqual(report["n_same_image_different_mask_groups"], 1)
+
     def test_wrong_pair_count_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "mapping.csv"
