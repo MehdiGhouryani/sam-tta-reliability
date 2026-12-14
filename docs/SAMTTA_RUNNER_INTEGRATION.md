@@ -15,8 +15,10 @@ Then, in `methods/adaptation_samtta.py`, add imports:
 
 ```python
 from samtta_reliability import (
+    CandidateEvaluation,
     StateStore,
     build_samtta_state_registry,
+    run_prediction_trial,
     run_samtta_trial,
     update_w_max,
 )
