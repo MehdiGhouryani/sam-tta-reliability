@@ -7,12 +7,23 @@
   "alignment": {
     "source_and_three_seeds_same_order": true,
     "all_dice_and_native_hd95_finite": true,
-    "seed_ids": [0, 1, 2]
+    "seed_ids": [
+      0,
+      1,
+      2
+    ]
   },
   "native_2d": {
     "source_dice_mean": 86.6105769,
-    "tta_dice_seed_means": [89.0372652, 89.0387786, 89.2951373],
-    "tta_dice_mean_sd_across_seeds": [89.1237270, 0.1484476],
+    "tta_dice_seed_means": [
+      89.0372652,
+      89.0387786,
+      89.2951373
+    ],
+    "tta_dice_mean_sd_across_seeds": [
+      89.123727,
+      0.1484476
+    ],
     "dice_mean_delta": 2.5131501,
     "dice_cases_improved_mean_over_seeds": 209,
     "dice_cases_harmed_mean_over_seeds": 57,
@@ -22,8 +33,15 @@
     "dice_cases_drop_at_least_5_points": 11,
     "dice_cases_drop_at_least_10_points": 2,
     "source_hd95_mean_pixels": 27.3156305,
-    "tta_hd95_seed_means_pixels": [20.5916030, 20.5552104, 19.9565746],
-    "tta_hd95_mean_sd_across_seeds_pixels": [20.3677960, 0.3565927],
+    "tta_hd95_seed_means_pixels": [
+      20.591603,
+      20.5552104,
+      19.9565746
+    ],
+    "tta_hd95_mean_sd_across_seeds_pixels": [
+      20.367796,
+      0.3565927
+    ],
     "hd95_mean_delta_pixels": -6.9478346,
     "hd95_cases_improved": 198,
     "hd95_cases_harmed": 64,
@@ -44,7 +62,32 @@
       "loss_dice": 0.0358202,
       "loss_entropy": 0.1130682
     },
-    "status": "same_cohort_exploratory_only_no_threshold_or_calibration"
+    "status": "same_cohort_exploratory_only_no_threshold_or_calibration",
+    "cluster_bootstrap_95_ci_by_sequence": {
+      "loss_iou": [
+        0.5362,
+        0.7907
+      ],
+      "loss_total": [
+        0.5461,
+        0.7588
+      ]
+    },
+    "leave_one_sequence_out_auc_range": {
+      "loss_iou": [
+        0.651,
+        0.72
+      ],
+      "loss_total": [
+        0.632,
+        0.688
+      ]
+    },
+    "seed_specific_loss_iou_auc": {
+      "seed0": 0.6594,
+      "seed1": 0.6603,
+      "seed2": 0.6798
+    }
   },
   "duplicate_content": {
     "unique_image_hashes": 244,
@@ -56,7 +99,16 @@
     "unique_image_mask_pairs": 246,
     "repeated_exact_pair_groups": 7,
     "rows_in_repeated_exact_pair_groups": 27,
-    "same_image_different_mask_frame_ids": [[108, 139], [276, 289]],
+    "same_image_different_mask_frame_ids": [
+      [
+        108,
+        139
+      ],
+      [
+        276,
+        289
+      ]
+    ],
     "deduplicated_exact_pair_sensitivity": {
       "n_unique_pairs": 246,
       "mean_dice_delta": 2.5149432,
@@ -66,9 +118,51 @@
   },
   "limitations": {
     "prompt": "GT-derived oracle bounding boxes; not prompt-independent",
-    "grouping": "No verified patient/video IDs in the flat source mapping",
+    "grouping": "All 266 numeric frame IDs map to 15 documented CVC video sequences. Patient IDs are not separately verified; sequence IDs are the correct split/cluster unit.",
     "prediction_masks": "Not retained because keep_predictions=false",
     "checkpoint": "Archived run manifest says sam_checkpoint_verified=false; independent hash corroboration is separately documented",
-    "final_five_arm_study": "Not run"
+    "final_five_arm_study": "Not run",
+    "final_test": "All 15 sequence groups have been included in the exploratory per-case and loss-signal analysis; do not reuse any of these cases as an untouched confirmatory test set."
+  },
+  "sequence_grouping": {
+    "status": "all_266_frame_ids_mapped_to_documented_video_sequences",
+    "source": "https://github.com/doshi-parth/Bag-of-Visual-Words-CVC_ColonDB/blob/master/README.txt.txt",
+    "n_video_sequences": 15,
+    "patient_ids_verified": false,
+    "sequence_counts": {
+      "1": 23,
+      "2": 12,
+      "3": 15,
+      "4": 15,
+      "5": 14,
+      "6": 38,
+      "7": 6,
+      "8": 15,
+      "9": 32,
+      "10": 4,
+      "11": 39,
+      "12": 14,
+      "13": 14,
+      "14": 8,
+      "15": 17
+    },
+    "sequence_level_harm_counts": {
+      "1": "1/23",
+      "2": "2/12",
+      "3": "3/15",
+      "4": "3/15",
+      "5": "3/14",
+      "6": "7/38",
+      "7": "2/6",
+      "8": "5/15",
+      "9": "6/32",
+      "10": "3/4",
+      "11": "4/39",
+      "12": "3/14",
+      "13": "12/14",
+      "14": "2/8",
+      "15": "1/17"
+    },
+    "note": "Video-sequence groups are available, but all 266 labels have already been explored; this archive is development evidence, not an untouched confirmatory test."
   }
 }
