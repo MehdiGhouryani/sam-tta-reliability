@@ -72,7 +72,7 @@ The fragmentation extractor is a transparent reference implementation; exact par
 
 **M3 — CVC exploratory feasibility complete.** The archived baseline shows aggregate improvement alongside 21.4% image-level Dice degradation. All 266 cases map to 15 video sequences. The primary confirmatory experiment remains blocked by GT-derived oracle prompts, reuse of the full CVC cohort for exploration, and the need to audit an untouched dataset.
 
-See [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [CVC sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), [sequence-level outcomes](results/cvc_sequence_group_summary.csv), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
+See [proposed method v1](docs/PROPOSED_METHOD_V1.md), [related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md), [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [CVC sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), [sequence-level outcomes](results/cvc_sequence_group_summary.csv), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
 
 ## Status language
 
