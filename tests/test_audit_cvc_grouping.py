@@ -55,7 +55,7 @@ class AuditCVCGroupingTests(unittest.TestCase):
             self._write_mapping(path, ["50.png", "67.png", "112.png"])
             report = audit_mapping(path, expected_pairs=3)
             self.assertTrue(report["sequence_group_ids_verified"])
-            self.assertEqual(report["sequence_group_counts"], {"2": 1, "3": 1, "6": 1})
+            self.assertEqual(report["sequence_group_counts"], {2: 1, 3: 1, 6: 1})
             self.assertTrue(report["split_ready_for_video_sequence_disjoint_train_calibration_test"])
             self.assertFalse(report["patient_ids_verified"])
 
@@ -68,7 +68,7 @@ class AuditCVCGroupingTests(unittest.TestCase):
                 ["folder_a/50.png", "folder_b/67.png"],
             )
             report = audit_mapping(path, expected_pairs=2)
-            self.assertEqual(report["sequence_group_counts"], {"2": 1, "3": 1})
+            self.assertEqual(report["sequence_group_counts"], {2: 1, 3: 1})
 
     def test_mismatched_image_mask_ids_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
