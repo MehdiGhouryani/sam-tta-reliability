@@ -1,0 +1,143 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from samtta_reliability.controller import CandidateEvaluation, run_prediction_trial
+from samtta_reliability.transaction import StateStore
+
+
+class FakeStateful:
+    def __init__(self, value):
+        self.value = value
+
+    def state_dict(self):
+        return {"value": self.value}
+
+    def load_state_dict(self, state):
+        self.value = state["value"]
+
+
+class PredictionControllerTests(unittest.TestCase):
+    def test_rejection_restores_state_and_deploys_pre_update_prediction(self):
+        model = FakeStateful("source")
+        counters = StateStore(stream_step=0)
+        components = {"model": model, "counters": counters}
+        seen = {}
+
+        def trial():
+            model.value = "candidate"
+            counters.set("stream_step", 1)
+            return CandidateEvaluation(
+                prediction="candidate-mask",
+                features={"uncertainty": 0.2, "mask_disagreement": 0.1},
+            )
+
+        def decide(features):
+            seen.update(features)
+            return type("Decision", (), {"accepted": False})()
+
+        outcome = run_prediction_trial(
+            components,
+            pre_update_prediction="source-mask",
+            trial=trial,
+            decide_features=decide,
+            include_rng=False,
+        )
+
+        self.assertEqual(outcome.prediction, "source-mask")
+        self.assertTrue(outcome.rolled_back)
+        self.assertEqual(model.value, "source")
+        self.assertEqual(counters.get("stream_step"), 0)
+        self.assertEqual(seen, {"uncertainty": 0.2, "mask_disagreement": 0.1})
+        self.assertEqual(outcome.feature_names, ("mask_disagreement", "uncertainty"))
+
+    def test_acceptance_keeps_state_and_deploys_candidate_prediction(self):
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation(
+                prediction="candidate-mask",
+                features={"predicted_iou": 0.8},
+            )
+
+        outcome = run_prediction_trial(
+            {"model": model},
+            pre_update_prediction="source-mask",
+            trial=trial,
+            decide_features=lambda _: type("Decision", (), {"accepted": True})(),
+            include_rng=False,
+        )
+
+        self.assertEqual(outcome.prediction, "candidate-mask")
+        self.assertFalse(outcome.rolled_back)
+        self.assertEqual(model.value, "candidate")
+
+    def test_ground_truth_feature_rejects_and_rolls_back(self):
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation(
+                prediction="candidate-mask",
+                features={"gt_mask_path": "private/mask.png"},
+            )
+
+        with self.assertRaisesRegex(ValueError, "forbidden field"):
+            run_prediction_trial(
+                {"model": model},
+                pre_update_prediction="source-mask",
+                trial=trial,
+                decide_features=lambda _: type("Decision", (), {"accepted": True})(),
+                include_rng=False,
+            )
+        self.assertEqual(model.value, "source")
+
+    def test_decision_receives_features_not_predictions(self):
+        seen = []
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation(
+                prediction="secret-candidate-prediction",
+                features={"uncertainty": 0.4},
+            )
+
+        def decide(features):
+            seen.append(features)
+            self.assertNotIn("prediction", features)
+            self.assertNotIn("candidate_prediction", features)
+            return type("Decision", (), {"accepted": True})()
+
+        run_prediction_trial(
+            {"model": model},
+            pre_update_prediction="source-mask",
+            trial=trial,
+            decide_features=decide,
+            include_rng=False,
+        )
+        self.assertEqual(seen, [{"uncertainty": 0.4}])
+
+    def test_decision_exception_rolls_back(self):
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation("candidate-mask", {"uncertainty": 0.4})
+
+        with self.assertRaisesRegex(RuntimeError, "decision failed"):
+            run_prediction_trial(
+                {"model": model},
+                pre_update_prediction="source-mask",
+                trial=trial,
+                decide_features=lambda _: (_ for _ in ()).throw(RuntimeError("decision failed")),
+                include_rng=False,
+            )
+        self.assertEqual(model.value, "source")
+
+
+if __name__ == "__main__":
+    unittest.main()
