@@ -98,7 +98,7 @@ def capture_state(
     if not components:
         raise ValueError("at least one stateful component is required")
     states: dict[str, Any] = {}
-    modes: dict[str, bool] = {}
+    modes: dict[str, dict[str, bool]] = {}
     for name, component in components.items():
         if not name or not callable(getattr(component, "state_dict", None)):
             raise TypeError(f"component {name!r} must expose state_dict()")
