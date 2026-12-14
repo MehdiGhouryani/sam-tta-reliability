@@ -24,6 +24,21 @@ class FakeStateful:
         return self
 
 
+
+
+
+class FakeModule(FakeStateful):
+    def __init__(self, value, training=True, children=None):
+        super().__init__(value, training)
+        self.children = children or {}
+
+    def named_modules(self, prefix=""):
+        yield prefix, self
+        for name, child in self.children.items():
+            child_prefix = f"{prefix}.{name}" if prefix else name
+            yield from child.named_modules(child_prefix)
+
+
 class TransactionTests(unittest.TestCase):
     def test_restores_all_components_and_training_mode(self):
         model = FakeStateful({"weight": [1, 2]}, training=True)
@@ -131,6 +146,25 @@ class TransactionTests(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, "boolean accepted"):
             run_trial(components, trial, lambda _: object(), include_rng=False)
         self.assertEqual(model.value, 1)
+
+
+    def test_restores_nested_module_training_modes_without_flattening(self):
+        child = FakeModule(2, training=False)
+        root = FakeModule(1, training=True, children={"child": child})
+        snapshot = capture_state({"model": root}, include_rng=False)
+        root.training = False
+        child.training = True
+        restore_state({"model": root}, snapshot)
+        self.assertTrue(root.training)
+        self.assertFalse(child.training)
+
+    def test_module_topology_mismatch_fails_before_loading_state(self):
+        root = FakeModule(1, children={"child": FakeModule(2)})
+        snapshot = capture_state({"model": root}, include_rng=False)
+        changed = FakeModule(99, children={"other": FakeModule(88)})
+        with self.assertRaisesRegex(ValueError, "module structure differs"):
+            restore_state({"model": changed}, snapshot)
+        self.assertEqual(changed.value, 99)
 
     def test_component_must_be_stateful(self):
         with self.assertRaisesRegex(TypeError, "state_dict"):
