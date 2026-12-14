@@ -93,18 +93,47 @@ def audit_mapping(
         )
 
     parent_counts = Counter()
-    hash_to_frames: dict[str, list[str]] = defaultdict(list)
+    image_hash_to_frames: dict[str, list[str]] = defaultdict(list)
+    mask_hash_to_frames: dict[str, list[str]] = defaultdict(list)
+    pair_hash_to_frames: dict[str, list[str]] = defaultdict(list)
+    image_hash_to_mask_hashes: dict[str, dict[str, list[str]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
     for frame_id, row in image_index.items():
         parent = str(PurePosixPath(row["_normalised_source_path"]).parent)
         parent_counts[parent] += 1
-        digest = row["source_sha256"].strip().lower()
-        if digest:
-            hash_to_frames[digest].append(frame_id)
+        image_digest = row["source_sha256"].strip().lower()
+        mask_digest = mask_index[frame_id]["source_sha256"].strip().lower()
+        if image_digest:
+            image_hash_to_frames[image_digest].append(frame_id)
+            image_hash_to_mask_hashes[image_digest][mask_digest].append(frame_id)
+        if mask_digest:
+            mask_hash_to_frames[mask_digest].append(frame_id)
+        if image_digest and mask_digest:
+            pair_hash_to_frames[f"{image_digest}|{mask_digest}"].append(frame_id)
 
-    duplicate_hashes = {
+    duplicate_image_hashes = {
         digest: sorted(frame_ids)
-        for digest, frame_ids in hash_to_frames.items()
+        for digest, frame_ids in image_hash_to_frames.items()
         if len(frame_ids) > 1
+    }
+    duplicate_mask_hashes = {
+        digest: sorted(frame_ids)
+        for digest, frame_ids in mask_hash_to_frames.items()
+        if len(frame_ids) > 1
+    }
+    duplicate_image_mask_pairs = {
+        digest: sorted(frame_ids)
+        for digest, frame_ids in pair_hash_to_frames.items()
+        if len(frame_ids) > 1
+    }
+    same_image_different_masks = {
+        image_digest: {
+            mask_digest: sorted(frame_ids)
+            for mask_digest, frame_ids in mask_groups.items()
+        }
+        for image_digest, mask_groups in image_hash_to_mask_hashes.items()
+        if len(mask_groups) > 1
     }
 
     if len(parent_counts) == 1 and next(iter(parent_counts)) == ".":
@@ -137,8 +166,17 @@ def audit_mapping(
         }),
         "n_candidate_parent_directories": len(parent_counts),
         "candidate_parent_directory_counts": dict(sorted(parent_counts.items())),
-        "n_exact_duplicate_image_hash_groups": len(duplicate_hashes),
-        "exact_duplicate_image_hash_groups": duplicate_hashes,
+        "n_unique_image_hashes": len(image_hash_to_frames),
+        "n_exact_duplicate_image_hash_groups": len(duplicate_image_hashes),
+        "exact_duplicate_image_hash_groups": duplicate_image_hashes,
+        "n_unique_mask_hashes": len(mask_hash_to_frames),
+        "n_exact_duplicate_mask_hash_groups": len(duplicate_mask_hashes),
+        "exact_duplicate_mask_hash_groups": duplicate_mask_hashes,
+        "n_unique_image_mask_pair_hashes": len(pair_hash_to_frames),
+        "n_exact_duplicate_image_mask_pair_groups": len(duplicate_image_mask_pairs),
+        "exact_duplicate_image_mask_pair_groups": duplicate_image_mask_pairs,
+        "n_same_image_different_mask_groups": len(same_image_different_masks),
+        "same_image_different_mask_groups": same_image_different_masks,
         "frame_id_is_patient_or_video_id": False,
         "sequence_group_ids_verified": False,
         "grouping_status": grouping_status,
