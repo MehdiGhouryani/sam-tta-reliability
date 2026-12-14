@@ -85,6 +85,79 @@ EATA-C combines EATA's reliable / non-redundant sample selection and Fisher anti
 
 This is not a direct SAM comparator, but it is relevant to prompt adaptation and the instability of entropy-driven binary segmentation.
 
+## Additional direct prior art: quality estimation, calibrated monitoring, and SAM-specific TTA
+
+### TEGDA: Test-time Evaluation-Guided Dynamic Adaptation for Medical Image Segmentation
+
+- Zhou et al., MICCAI 2025, LNCS 15965, pp. 628–637.
+- Paper: https://papers.miccai.org/miccai-2025/0906-Paper2263.html
+- Code: https://github.com/HiLab-git/TEGDA
+
+TEGDA proposes ADIC (Agreement with Dropout Inferences calibrated by Confidence) as an online prediction-quality estimate for medical segmentation. It uses that score to guide feature-bank refinement, teacher updates, and loss weighting in a continual student–teacher TTA framework.
+
+**Overlap:** very high with the broad idea of estimating reliability from unlabeled predictions and using the estimate to regulate adaptation. The MICCAI paper is a direct medical-segmentation comparator and must be studied before claiming novelty for Evidence Sufficiency or calibrated prediction quality.
+
+**Difference to test:** TEGDA uses quality estimates to weight pseudo-labels and update a feature bank / teacher. Our candidate would predict the paired per-case change from source SAM to a completed SAM-TTA candidate and make an explicit commit / rollback decision with a calibrated lower bound. This difference is a hypothesis, not proof of novelty. TEGDA also introduces repeated dropout inference and feature-bank computation; measure the cost of comparable signals.
+
+### AETTA: Label-Free Accuracy Estimation for Test-Time Adaptation
+
+- Lee et al., CVPR 2024, pp. 28643–28652.
+- Paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_AETTA_Label-Free_Accuracy_Estimation_for_Test-Time_Adaptation_CVPR_2024_paper.pdf
+- arXiv: https://arxiv.org/abs/2404.01351
+
+AETTA estimates the accuracy of an adapted model from prediction disagreement between the adapted model and multiple dropout inferences. It also proposes a model-recovery case study that resets the model after estimated accuracy degradation or a sudden drop.
+
+**Overlap:** direct prior art for label-free post-adaptation quality estimation and recovery / rollback. Therefore, neither “estimate quality without GT” nor “reset after estimated degradation” is novel on its own.
+
+**Difference to test:** AETTA's primary experiments are classification benchmarks and its target is adapted-model accuracy. Our proposed target is a paired segmentation benefit, `delta_dice` / `delta_hd95`, relative to the same case's source SAM prediction, with a calibrated decision interval and SAM-TTA's complete state restoration. This distinction needs an implementation-level comparison, not only wording.
+
+### MORPHEUS: Meta Test-Time Adaptation via Neural Collapse Geometry
+
+- Danilowski et al., ICLR 2026 Test-Time Updates Workshop.
+- Paper: https://openreview.net/pdf/473e8f90937d31743c83344255ebd9e3189c69d6.pdf
+
+MORPHEUS uses source-model entropy and neural-collapse-inspired embedding geometry to predict post-adaptation accuracy and select among candidate TTA methods before running adaptation, using regression models and one forward pass.
+
+**Overlap:** close conceptual overlap with predicting adaptation benefit / post-adaptation performance from unlabeled evidence. The “predict benefit before accepting an update” framing is not sufficient as a novelty claim.
+
+**Difference to test:** MORPHEUS studies method selection / estimated accuracy over target data and mainly classification-style settings; the SAM-TTA project would study a per-image paired quality change for a specific stateful medical segmentation update, with explicit uncertainty calibration and transactional commit / rollback. Its regression approach should be included as a conceptual baseline where features can be adapted.
+
+### Monitoring Risks in Test-Time Adaptation
+
+- Schirmer et al., NeurIPS 2025.
+- Paper: https://proceedings.neurips.cc/paper_files/paper/2025/hash/746960ad49ddb47248970a0e1404230c-Abstract-Conference.html
+
+This work extends sequential risk monitoring with confidence sequences to TTA, allowing stream-level alerts when performance criteria are violated despite the absence of test labels.
+
+**Overlap:** calibrated risk monitoring under changing model states is already established. The paper focuses on sequential stream-level monitoring / alerting rather than per-case counterfactual benefit prediction and commit / rollback for SAM-TTA. It is a relevant statistical comparator and may inform stream-level safety monitoring.
+
+### PATS: Prompt-Adaptive Test-Time Segmentation — code-level status
+
+The public repository describes a SAM-based wrapper with prediction-derived box candidate refinement (PAL) and edge-aware SBCT. Its documented shared-box protocol starts from perturbed boxes generated from masks. Therefore, PATS is relevant to prompt refinement and robustness under an oracle-box protocol, but is not by itself a prompt-independent Track B solution. The exact paper identifier / venue remains unverified in this audit; cite the code repository rather than inventing a bibliographic record.
+
+## Updated novelty assessment
+
+The combined ingredients are already represented across prior work:
+
+- per-case accept / rollback routing: COQR;
+- prediction-fragmentation risk signals: COQR;
+- label-free accuracy estimation and recovery: AETTA;
+- medical segmentation quality estimation that guides TTA: TEGDA;
+- post-adaptation accuracy prediction / TTA selection: MORPHEUS;
+- calibrated local adoption of segmentation changes: RALC;
+- sequential risk monitoring under TTA: Monitoring Risks in TTA;
+- SAM prompt adaptation: PATS.
+
+Consequently, the project must not claim novelty from simply combining “evidence sufficiency” with “calibrated benefit prediction.” A defensible candidate contribution, if experiments support it, is the specific combination of:
+
+1. a **case-conditional support / evidence-domain check** that rejects cases outside the validated feature-support region;
+2. a **paired counterfactual quality-change predictor** for the candidate SAM-TTA update (`delta_dice` and boundary-quality change), rather than only absolute post-update accuracy or HA;
+3. **calibrated lower-bound acceptance** with an explicit risk–coverage trade-off;
+4. **transactional rollback of the full continual SAM-TTA state**, including optimizer, EMA teacher, prompt encoder, SBCT parameters, and running state;
+5. evaluation under both oracle-prompt reproduction and a genuinely prompt-independent protocol.
+
+Each item must be compared against its closest prior art. If the evidence-domain check adds no value beyond the predictor / COQR signals, remove it as the professor instructed. If the paired benefit predictor does not outperform AETTA / TEGDA / MORPHEUS-style estimates and simple fragmentation features, simplify the method rather than defending the original architecture.
+
 ## Revised research question to investigate
 
 A narrower candidate question is:
