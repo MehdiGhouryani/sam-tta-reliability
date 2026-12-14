@@ -56,10 +56,10 @@ Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by pr
 - [x] Recover documented frame-number-to-video-sequence mapping for the 380-image CVC release and assign all 266 cases to 15 groups.
 - [x] Record sequence-level outcome counts and identify the small effective group count (15 sequences).
 - [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
-- [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only.
+- [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points and instance counts from GT masks.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
 - [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
-- [ ] Obtain and verify the official REFUGE 400-case T test subset and its subject / paired-eye split provenance.
+- [ ] Verify whether authorized ground-truth masks exist for the official REFUGE 400-case T subset; third-party archive listings alone are insufficient. Audit subject / paired-eye split provenance.
 - [ ] Implement a SAM-TTA REFUGE data adapter; the pinned upstream SAM-TTA repo has no REFUGE loader.
 - [ ] Freeze the prompt-independent source shared by all five methods.
 - [ ] Freeze a group-disjoint Train / Calibration / Test protocol on an untouched dataset before inspecting its final-test labels.
@@ -81,8 +81,12 @@ Status: IN PROGRESS
 - [ ] Integrate fragmentation features and HA with exported CVC per-case metrics.
 - [ ] Implement the benefit / risk evaluator only if development results justify it.
 - [ ] Add calibration and risk–coverage evaluation.
-- [ ] Implement complete transactional state snapshots and rollback for SAM-TTA.
-- [ ] Add unit tests for leakage boundaries, calibration, and state restoration.
+- [x] Implement generic named-component state snapshots / rollback with RNG restoration primitives; upstream SAM-TTA integration remains open.
+- [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
+- [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
+- [ ] Integrate the snapshot registry with SAM-TTA student, anchor, SBCT, both optimizers, scheduler, running state, and stream counters.
+- [ ] Add group-conformal interval calibration and tests for small calibration-group counts.
+- [ ] Add unit tests for end-to-end leakage boundaries and exact rollback in the pinned SAM-TTA runtime.
 
 Exit condition: deterministic, testable proof of concept with a reproducible report.
 
