@@ -1,0 +1,74 @@
+{
+  "status": "exploratory_archived_oracle_box_run_not_group_independent_or_prompt_independent",
+  "source_zip": "samtta_v1_cvc_outputs.zip",
+  "source_zip_sha256": "2923e0993fda5ee6d6d0c9784d5c084b4c281064c042fa5ff49002ae3b1e94d0",
+  "dataset": "CVC-ColonDB",
+  "n_cases": 266,
+  "alignment": {
+    "source_and_three_seeds_same_order": true,
+    "all_dice_and_native_hd95_finite": true,
+    "seed_ids": [0, 1, 2]
+  },
+  "native_2d": {
+    "source_dice_mean": 86.6105769,
+    "tta_dice_seed_means": [89.0372652, 89.0387786, 89.2951373],
+    "tta_dice_mean_sd_across_seeds": [89.1237270, 0.1484476],
+    "dice_mean_delta": 2.5131501,
+    "dice_cases_improved_mean_over_seeds": 209,
+    "dice_cases_harmed_mean_over_seeds": 57,
+    "dice_cases_harmed_all_three_seeds": 49,
+    "dice_cases_improved_all_three_seeds": 202,
+    "dice_cases_mixed_across_seeds": 15,
+    "dice_cases_drop_at_least_5_points": 11,
+    "dice_cases_drop_at_least_10_points": 2,
+    "source_hd95_mean_pixels": 27.3156305,
+    "tta_hd95_seed_means_pixels": [20.5916030, 20.5552104, 19.9565746],
+    "tta_hd95_mean_sd_across_seeds_pixels": [20.3677960, 0.3565927],
+    "hd95_mean_delta_pixels": -6.9478346,
+    "hd95_cases_improved": 198,
+    "hd95_cases_harmed": 64,
+    "hd95_cases_tied": 4,
+    "both_dice_and_hd95_worsened": 36
+  },
+  "exploratory_loss_signal_screen": {
+    "harm_label": "mean per-case delta Dice over seeds < 0",
+    "higher_loss_as_higher_risk_score_auroc": {
+      "loss_iou": 0.6846302,
+      "loss_total": 0.6713674,
+      "loss_dice": 0.5309326,
+      "loss_entropy": 0.4351549
+    },
+    "spearman_with_delta_dice": {
+      "loss_iou": -0.0486941,
+      "loss_total": -0.0403286,
+      "loss_dice": 0.0358202,
+      "loss_entropy": 0.1130682
+    },
+    "status": "same_cohort_exploratory_only_no_threshold_or_calibration"
+  },
+  "duplicate_content": {
+    "unique_image_hashes": 244,
+    "image_duplicate_groups": 9,
+    "image_rows_in_duplicate_groups": 31,
+    "unique_mask_hashes": 246,
+    "mask_duplicate_groups": 7,
+    "mask_rows_in_duplicate_groups": 27,
+    "unique_image_mask_pairs": 246,
+    "repeated_exact_pair_groups": 7,
+    "rows_in_repeated_exact_pair_groups": 27,
+    "same_image_different_mask_frame_ids": [[108, 139], [276, 289]],
+    "deduplicated_exact_pair_sensitivity": {
+      "n_unique_pairs": 246,
+      "mean_dice_delta": 2.5149432,
+      "dice_harmed": 54,
+      "dice_improved": 192
+    }
+  },
+  "limitations": {
+    "prompt": "GT-derived oracle bounding boxes; not prompt-independent",
+    "grouping": "No verified patient/video IDs in the flat source mapping",
+    "prediction_masks": "Not retained because keep_predictions=false",
+    "checkpoint": "Archived run manifest says sam_checkpoint_verified=false; independent hash corroboration is separately documented",
+    "final_five_arm_study": "Not run"
+  }
+}
