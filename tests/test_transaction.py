@@ -44,16 +44,64 @@ class MetadataStateful:
         self.loaded = state
 
 
+class FakeTensor:
+    def __init__(self, value):
+        self.value = value
+        self.device = "cpu"
+        self.dtype = "float32"
+
+    def detach(self):
+        return self
+
+    def cpu(self):
+        return self
+
+    def clone(self):
+        return FakeTensor(self.value)
+
+    def to(self, **kwargs):
+        return self.clone()
+
+    def copy_(self, other):
+        self.value = other.value
+        return self
+
+
+class FakeParameter(FakeTensor):
+    def __init__(self, value, requires_grad=True, grad=None):
+        super().__init__(value)
+        self.requires_grad = requires_grad
+        self.grad = grad
+
+    def requires_grad_(self, value):
+        self.requires_grad = bool(value)
+        return self
+
+
 class FakeModule(FakeStateful):
     def __init__(self, value, training=True, children=None):
         super().__init__(value, training)
         self.children = children or {}
+        self.running = FakeTensor(2)
+        self.weight = FakeParameter(3, grad=FakeTensor(4))
 
     def named_modules(self, prefix=""):
         yield prefix, self
         for name, child in self.children.items():
             child_prefix = f"{prefix}.{name}" if prefix else name
             yield from child.named_modules(child_prefix)
+
+    def named_buffers(self, prefix=""):
+        yield (f"{prefix}.running" if prefix else "running"), self.running
+        for name, child in self.children.items():
+            child_prefix = f"{prefix}.{name}" if prefix else name
+            yield from child.named_buffers(child_prefix)
+
+    def named_parameters(self, prefix=""):
+        yield (f"{prefix}.weight" if prefix else "weight"), self.weight
+        for name, child in self.children.items():
+            child_prefix = f"{prefix}.{name}" if prefix else name
+            yield from child.named_parameters(child_prefix)
 
 
 class TransactionTests(unittest.TestCase):
@@ -174,6 +222,27 @@ class TransactionTests(unittest.TestCase):
         restore_state({"model": root}, snapshot)
         self.assertTrue(root.training)
         self.assertFalse(child.training)
+
+
+    def test_restores_nonpersistent_buffers_requires_grad_and_gradients(self):
+        child = FakeModule(2)
+        root = FakeModule(1, children={"child": child})
+        snapshot = capture_state({"model": root}, include_rng=False)
+
+        root.running.value = 90
+        root.weight.value = 91
+        root.weight.requires_grad_(False)
+        root.weight.grad = FakeTensor(92)
+        child.running.value = 93
+        child.weight.grad = None
+
+        restore_state({"model": root}, snapshot)
+        self.assertEqual(root.running.value, 2)
+        self.assertEqual(root.weight.value, 3)
+        self.assertTrue(root.weight.requires_grad)
+        self.assertEqual(root.weight.grad.value, 4)
+        self.assertEqual(child.running.value, 2)
+        self.assertEqual(child.weight.grad.value, 4)
 
     def test_module_topology_mismatch_fails_before_loading_state(self):
         root = FakeModule(1, children={"child": FakeModule(2)})
