@@ -111,4 +111,6 @@ def run_samtta_trial(
         missing = sorted(set(_REQUIRED_COMPONENTS) - set(components))
         extra = sorted(set(components) - set(_REQUIRED_COMPONENTS))
         raise ValueError(f"invalid SAM-TTA state registry: missing={missing}, extra={extra}")
+    if not isinstance(components["counters"], StateStore):
+        raise TypeError("SAM-TTA registry counters must be a StateStore")
     return run_trial(components, trial, decide, include_rng=include_rng)
