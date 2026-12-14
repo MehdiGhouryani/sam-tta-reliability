@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from samtta_reliability.samtta_adapter import (
     build_samtta_state_registry,
     run_samtta_trial,
+    update_w_max,
 )
 from samtta_reliability.transaction import StateStore
 
@@ -79,6 +80,33 @@ class SamTTAAdapterTests(unittest.TestCase):
                 scheduler=FakeStateful("scheduler"),
                 counters=StateStore(w_max=0.0, stream_step=-1),
             )
+
+
+    def test_running_w_max_accepts_detached_scalar_and_is_monotonic(self):
+        class Scalar:
+            def __init__(self, value):
+                self.value = value
+
+            def detach(self):
+                return self
+
+            def item(self):
+                return self.value
+
+        counters = StateStore(w_max=0.0, stream_step=0)
+        self.assertAlmostEqual(update_w_max(counters, Scalar(0.4)), 0.4)
+        self.assertAlmostEqual(update_w_max(counters, Scalar(0.2)), 0.4)
+        self.assertAlmostEqual(counters.get("w_max"), 0.4)
+
+    def test_running_w_max_uses_epsilon_when_all_weights_are_zero(self):
+        counters = StateStore(w_max=0.0, stream_step=0)
+        self.assertEqual(update_w_max(counters, 0.0, eps=1e-5), 1e-5)
+        self.assertEqual(counters.get("w_max"), 0.0)
+
+    def test_running_w_max_rejects_nonfinite_values(self):
+        counters = StateStore(w_max=0.0, stream_step=0)
+        with self.assertRaisesRegex(ValueError, "finite non-negative"):
+            update_w_max(counters, float("nan"))
 
     def test_trial_rejection_restores_all_samtta_components(self):
         registry = self.make_registry()
