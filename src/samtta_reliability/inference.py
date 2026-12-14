@@ -62,7 +62,8 @@ class PromptSpec:
             raise ValueError("prompt source must be recorded")
         source_key = _normalise_key(self.source)
         if self.derived_from_test_gt or any(
-            token in source_key for token in ("oracle", "groundtruth", "gtmask", "maskderived")
+            token in source_key
+            for token in ("oracle", "groundtruth", "gtmask", "gtbox", "gtpoint", "gtderived", "maskderived")
         ):
             raise ValueError("Track B prompt must not be derived from test Ground Truth")
 
