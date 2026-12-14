@@ -104,11 +104,11 @@ This paper asks whether the unlabeled evidence channel is sufficient to identify
 - Paper: https://papers.miccai.org/miccai-2025/0906-Paper2263.html
 - Code: https://github.com/HiLab-git/TEGDA
 
-TEGDA proposes ADIC (Agreement with Dropout Inferences calibrated by Confidence) as an online prediction-quality estimate for medical segmentation. It uses that score to guide feature-bank refinement, teacher updates, and loss weighting in a continual student–teacher TTA framework.
+TEGDA proposes ADIC (Agreement with Dropout Inferences calibrated by Confidence), based on MC-dropout agreement adjusted by confidence, as an online segmentation-quality estimate. It uses ADIC to guide feature fusion from a memory bank, teacher-model updates, and loss weighting in a continual student–teacher TTA framework. The MICCAI paper evaluates on M&Ms cardiac and BraTS2023 brain-tumour segmentation. Its author feedback specifies 10 dropout inferences with dropout rate 0.5; the authors report 2.58 s on BraTS-PED versus 14.77 s for CoTTA in their stated setup.
 
-**Overlap:** very high with the broad idea of estimating reliability from unlabeled predictions and using the estimate to regulate adaptation. The MICCAI paper is a direct medical-segmentation comparator and must be studied before claiming novelty for Evidence Sufficiency or calibrated prediction quality.
+**Overlap:** very high with estimating reliability from unlabeled predictions and using that estimate to regulate medical-segmentation adaptation. ADIC already provides a label-free quality score for segmentation predictions, so a generic uncertainty / agreement score is not novel. The MICCAI paper is a direct medical-segmentation comparator and must be studied before claiming novelty for Evidence Sufficiency or calibrated prediction quality.
 
-**Difference to test:** TEGDA uses quality estimates to weight pseudo-labels and update a feature bank / teacher. Our candidate would predict the paired per-case change from source SAM to a completed SAM-TTA candidate and make an explicit commit / rollback decision with a calibrated lower bound. This difference is a hypothesis, not proof of novelty. TEGDA also introduces repeated dropout inference and feature-bank computation; measure the cost of comparable signals.
+**Difference to test:** TEGDA uses quality estimates to weight pseudo-labels and update a feature bank / teacher. Our candidate would predict the paired per-case change from source SAM to a completed SAM-TTA candidate and make an explicit commit / rollback decision with a calibrated lower bound. This difference is a hypothesis, not proof of novelty. Compare against ADIC directly and measure the cost of repeated dropout inference / feature-bank computation.
 
 ### AETTA: Label-Free Accuracy Estimation for Test-Time Adaptation
 
