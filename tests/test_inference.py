@@ -132,9 +132,11 @@ class MaskBlindInferenceTests(unittest.TestCase):
         })
         self.assertEqual(features["mask_disagreement"], 0.12)
 
-    def test_rejects_gt_feature_names(self):
-        with self.assertRaisesRegex(ValueError, "gt_mask_area"):
-            validate_unlabeled_features({"gt_mask_area": 120.0})
+    def test_rejects_gt_target_and_oracle_feature_names(self):
+        for key in ("gt_mask_area", "gt_dice", "target_dice", "oracle_iou"):
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, "forbidden field"):
+                    validate_unlabeled_features({key: 0.5})
 
     def test_rejects_non_scalar_or_nonfinite_features(self):
         with self.assertRaisesRegex(TypeError, "numeric scalar"):
