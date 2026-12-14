@@ -96,7 +96,7 @@ At minimum, the snapshot registry for the pinned upstream code must include:
 - `w_max` and every mutable adaptation counter / running statistic;
 - Python, NumPy, PyTorch CPU, and CUDA RNG states when used.
 
-The new `samtta_reliability.transaction` module provides generic `capture_state` / `restore_state` primitives for named `state_dict` components. It is not yet wired into the upstream runner. Mutable scalar state such as `w_max` must be wrapped in a small stateful object and included explicitly; it must never be left outside the snapshot registry.
+The new `samtta_reliability.transaction` module provides `capture_state` / `restore_state`, a `StateStore` wrapper for scalar state such as `w_max`, and `run_trial` to execute a candidate update, commit it on acceptance, and restore on rejection or exception. It is not yet wired into the upstream runner. Every mutable scalar / counter must be included in the snapshot registry; it must never be left outside.
 
 ## 8. Test-time data-loader separation
 
