@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Audit whether the archived CVC source mapping contains usable sequence groups.
+"""Audit CVC-ColonDB pairs, exact duplicates, and documented video sequences.
 
-This tool deliberately does NOT infer patient/video IDs from numeric frame IDs
-or arbitrary directory names. It reports candidate path structure for manual
-verification against the dataset's source documentation.
+Sequence IDs are assigned from the frame-number ranges published in the
+CVC-ColonDB dataset README. This is video-sequence grouping, not a claim that
+a sequence ID is a verified patient identifier.
 """
 from __future__ import annotations
 
@@ -14,21 +14,37 @@ from collections import Counter, defaultdict
 from pathlib import PurePosixPath
 from typing import Any
 
-
 REQUIRED_COLUMNS = {
-    "frame_id",
-    "kind",
-    "source_relative_path",
-    "staged_relative_path",
-    "source_sha256",
+    "frame_id", "kind", "source_relative_path",
+    "staged_relative_path", "source_sha256",
 }
+SEQUENCE_RANGES = (
+    (1, 38, 1), (39, 60, 2), (61, 76, 3), (77, 97, 5),
+    (98, 148, 6), (149, 155, 7), (156, 203, 9), (204, 208, 10),
+    (209, 263, 11), (264, 273, 14), (274, 300, 15),
+    (301, 320, 4), (321, 340, 8), (341, 360, 12), (361, 380, 13),
+)
+SEQUENCE_SOURCE = (
+    "https://github.com/doshi-parth/Bag-of-Visual-Words-CVC_ColonDB/"
+    "blob/master/README.txt.txt"
+)
+
+
+def sequence_for_frame_id(frame_id: str | int) -> int | None:
+    try:
+        frame = int(frame_id)
+    except (TypeError, ValueError):
+        return None
+    for lower, upper, sequence_id in SEQUENCE_RANGES:
+        if lower <= frame <= upper:
+            return sequence_id
+    return None
 
 
 def _read_mapping(path: str) -> list[dict[str, str]]:
     with open(path, "r", newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
-        fields = set(reader.fieldnames or [])
-        missing = REQUIRED_COLUMNS - fields
+        missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"mapping CSV is missing columns: {sorted(missing)}")
         rows = list(reader)
@@ -37,7 +53,7 @@ def _read_mapping(path: str) -> list[dict[str, str]]:
     return rows
 
 
-def _normalise_relative_path(value: str) -> str:
+def _safe_relative_path(value: str) -> str:
     path = value.strip().replace("\\", "/")
     parsed = PurePosixPath(path)
     if not path or parsed.is_absolute() or ".." in parsed.parts:
@@ -45,11 +61,7 @@ def _normalise_relative_path(value: str) -> str:
     return str(parsed)
 
 
-def audit_mapping(
-    mapping_csv: str,
-    *,
-    expected_pairs: int = 266,
-) -> dict[str, Any]:
+def audit_mapping(mapping_csv: str, *, expected_pairs: int = 266) -> dict[str, Any]:
     rows = _read_mapping(mapping_csv)
     by_kind: dict[str, list[dict[str, str]]] = defaultdict(list)
     for row in rows:
@@ -64,9 +76,7 @@ def audit_mapping(
             f"image/mask row counts differ: {len(images)} images vs {len(masks)} masks"
         )
     if expected_pairs and len(images) != expected_pairs:
-        raise ValueError(
-            f"expected {expected_pairs} pairs, found {len(images)}"
-        )
+        raise ValueError(f"expected {expected_pairs} pairs, found {len(images)}")
 
     def index(rows_for_kind: list[dict[str, str]], kind: str):
         result: dict[str, dict[str, str]] = {}
@@ -76,7 +86,7 @@ def audit_mapping(
                 raise ValueError(f"{kind} row has an empty frame_id")
             if frame_id in result:
                 raise ValueError(f"duplicate {kind} frame_id: {frame_id!r}")
-            row["_normalised_source_path"] = _normalise_relative_path(
+            row["_normalised_source_path"] = _safe_relative_path(
                 row["source_relative_path"]
             )
             result[frame_id] = row
@@ -99,73 +109,71 @@ def audit_mapping(
     image_hash_to_mask_hashes: dict[str, dict[str, list[str]]] = defaultdict(
         lambda: defaultdict(list)
     )
-    for frame_id, row in image_index.items():
-        parent = str(PurePosixPath(row["_normalised_source_path"]).parent)
-        parent_counts[parent] += 1
-        image_digest = row["source_sha256"].strip().lower()
-        mask_digest = mask_index[frame_id]["source_sha256"].strip().lower()
-        if image_digest:
-            image_hash_to_frames[image_digest].append(frame_id)
-            image_hash_to_mask_hashes[image_digest][mask_digest].append(frame_id)
-        if mask_digest:
-            mask_hash_to_frames[mask_digest].append(frame_id)
-        if image_digest and mask_digest:
-            pair_hash_to_frames[f"{image_digest}|{mask_digest}"].append(frame_id)
+    sequence_counts: Counter[int] = Counter()
+    unmapped_frame_ids: list[str] = []
+    frame_to_sequence: dict[str, int] = {}
+
+    for frame_id, image_row in image_index.items():
+        parent_counts[str(PurePosixPath(image_row["_normalised_source_path"]).parent)] += 1
+        image_hash = image_row["source_sha256"].strip().lower()
+        mask_hash = mask_index[frame_id]["source_sha256"].strip().lower()
+        if image_hash:
+            image_hash_to_frames[image_hash].append(frame_id)
+            image_hash_to_mask_hashes[image_hash][mask_hash].append(frame_id)
+        if mask_hash:
+            mask_hash_to_frames[mask_hash].append(frame_id)
+        if image_hash and mask_hash:
+            pair_hash_to_frames[f"{image_hash}|{mask_hash}"].append(frame_id)
+
+        sequence_id = sequence_for_frame_id(frame_id)
+        if sequence_id is None:
+            unmapped_frame_ids.append(frame_id)
+        else:
+            frame_to_sequence[frame_id] = sequence_id
+            sequence_counts[sequence_id] += 1
 
     duplicate_image_hashes = {
-        digest: sorted(frame_ids)
-        for digest, frame_ids in image_hash_to_frames.items()
-        if len(frame_ids) > 1
+        digest: sorted(ids) for digest, ids in image_hash_to_frames.items() if len(ids) > 1
     }
     duplicate_mask_hashes = {
-        digest: sorted(frame_ids)
-        for digest, frame_ids in mask_hash_to_frames.items()
-        if len(frame_ids) > 1
+        digest: sorted(ids) for digest, ids in mask_hash_to_frames.items() if len(ids) > 1
     }
-    duplicate_image_mask_pairs = {
-        digest: sorted(frame_ids)
-        for digest, frame_ids in pair_hash_to_frames.items()
-        if len(frame_ids) > 1
+    duplicate_pairs = {
+        digest: sorted(ids) for digest, ids in pair_hash_to_frames.items() if len(ids) > 1
     }
     same_image_different_masks = {
         image_digest: {
-            mask_digest: sorted(frame_ids)
-            for mask_digest, frame_ids in mask_groups.items()
+            mask_digest: sorted(ids) for mask_digest, ids in mask_groups.items()
         }
         for image_digest, mask_groups in image_hash_to_mask_hashes.items()
         if len(mask_groups) > 1
     }
+    cross_sequence_duplicate_images = {}
+    for digest, frame_ids in duplicate_image_hashes.items():
+        seqs = sorted({
+            frame_to_sequence[x] for x in frame_ids if x in frame_to_sequence
+        })
+        if len(seqs) > 1:
+            cross_sequence_duplicate_images[digest] = {
+                "frame_ids": frame_ids, "sequence_ids": seqs
+            }
 
-    if len(parent_counts) == 1 and next(iter(parent_counts)) == ".":
-        grouping_status = "no_sequence_metadata_in_source_paths"
-        interpretation = (
-            "All source images are in one flat directory. Numeric frame IDs "
-            "are identifiers only; they are not verified patient/video groups."
-        )
-    elif len(parent_counts) == 1:
-        grouping_status = "single_directory_requires_source_metadata"
-        interpretation = (
-            "A single parent directory is present. Its name is not sufficient "
-            "evidence of patient/video grouping."
-        )
-    else:
-        grouping_status = "candidate_directories_require_verification"
-        interpretation = (
-            "Multiple parent directories are present. They are candidate "
-            "grouping hints only and must be verified against dataset provenance."
-        )
-
+    all_mapped = not unmapped_frame_ids and len(frame_to_sequence) == len(image_index)
     return {
         "dataset": "CVC-ColonDB",
         "expected_pairs": expected_pairs,
         "n_image_rows": len(images),
         "n_mask_rows": len(masks),
         "n_unique_frame_ids": len(image_index),
-        "n_unique_image_source_paths": len({
-            row["_normalised_source_path"] for row in images
-        }),
         "n_candidate_parent_directories": len(parent_counts),
         "candidate_parent_directory_counts": dict(sorted(parent_counts.items())),
+        "sequence_mapping_source": SEQUENCE_SOURCE,
+        "sequence_mapping_method": "published inclusive frame-number ranges to 15 video studies",
+        "sequence_group_ids_verified": all_mapped,
+        "patient_ids_verified": False,
+        "n_sequence_groups": len(sequence_counts),
+        "sequence_group_counts": dict(sorted(sequence_counts.items())),
+        "unmapped_frame_ids": sorted(unmapped_frame_ids, key=lambda x: (not x.isdigit(), int(x) if x.isdigit() else x)),
         "n_unique_image_hashes": len(image_hash_to_frames),
         "n_exact_duplicate_image_hash_groups": len(duplicate_image_hashes),
         "exact_duplicate_image_hash_groups": duplicate_image_hashes,
@@ -173,19 +181,20 @@ def audit_mapping(
         "n_exact_duplicate_mask_hash_groups": len(duplicate_mask_hashes),
         "exact_duplicate_mask_hash_groups": duplicate_mask_hashes,
         "n_unique_image_mask_pair_hashes": len(pair_hash_to_frames),
-        "n_exact_duplicate_image_mask_pair_groups": len(duplicate_image_mask_pairs),
-        "exact_duplicate_image_mask_pair_groups": duplicate_image_mask_pairs,
+        "n_exact_duplicate_image_mask_pair_groups": len(duplicate_pairs),
+        "exact_duplicate_image_mask_pair_groups": duplicate_pairs,
         "n_same_image_different_mask_groups": len(same_image_different_masks),
         "same_image_different_mask_groups": same_image_different_masks,
-        "frame_id_is_patient_or_video_id": False,
-        "sequence_group_ids_verified": False,
-        "grouping_status": grouping_status,
-        "interpretation": interpretation,
-        "split_ready_for_patient_or_video_disjoint_train_calibration_test": False,
-        "required_next_step": (
-            "Obtain a documented frame-to-sequence/patient mapping for this exact "
-            "CVC-ColonDB release, verify it manually, then freeze group-disjoint "
-            "Train/Calibration/Test assignments."
+        "cross_sequence_duplicate_image_groups": cross_sequence_duplicate_images,
+        "split_ready_for_video_sequence_disjoint_train_calibration_test": all_mapped,
+        "interpretation": (
+            "Every selected numeric frame ID maps to one documented CVC video sequence. "
+            "Use sequence_id as the grouping unit; do not call it a patient ID without "
+            "independent patient-level provenance. Fifteen groups are a small effective "
+            "sample for three-way train/calibration/test evaluation."
+            if all_mapped else
+            "Some frame IDs do not map to the documented CVC sequence ranges; resolve "
+            "the release/version mismatch before splitting."
         ),
     }
 
@@ -196,16 +205,15 @@ def main() -> None:
     parser.add_argument("--output", required=True, help="JSON audit report path")
     parser.add_argument("--expected-pairs", type=int, default=266)
     args = parser.parse_args()
-
     report = audit_mapping(args.mapping, expected_pairs=args.expected_pairs)
     with open(args.output, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
     print(
-        f"{report['grouping_status']}: "
-        f"{report['n_unique_frame_ids']} frame IDs, "
-        f"{report['n_candidate_parent_directories']} candidate directories; "
-        f"group-disjoint split ready={report['split_ready_for_patient_or_video_disjoint_train_calibration_test']}"
+        f"mapped={report['sequence_group_ids_verified']}; "
+        f"groups={report['n_sequence_groups']}; "
+        f"counts={report['sequence_group_counts']}; "
+        f"video-group split ready={report['split_ready_for_video_sequence_disjoint_train_calibration_test']}"
     )
 
 
