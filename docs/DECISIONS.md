@@ -3,7 +3,7 @@
 ## D-001 — Initial feasibility dataset
 Status: PROVISIONAL
 
-Use CVC-ColonDB as the first feasibility candidate. It is approved for the paper-faithful oracle-box benchmark. Its use for a prompt-independent test requires a separately frozen prompt-generation protocol and case-group audit.
+Use CVC-ColonDB as the first exploratory feasibility candidate. Its 266 official cases are mapped to 15 documented video sequences, but the full cohort has already been explored and cannot serve as an untouched confirmatory test. Retain its oracle-box run as Track A. Audit REFUGE for the next untouched confirmatory study.
 
 ## D-002 — No target-mask access by controller
 Status: ACCEPTED
@@ -57,13 +57,28 @@ Status: OPEN
 
 The pinned source code uses SBCT / Bézier optimizer LR 0.1; the paper reports 0.01. Preserve the pinned code path and run a separate 0.01 sensitivity experiment. Do not silently modify the official reproduction.
 
+## D-012 — CVC video-sequence grouping
+Status: VERIFIED FROM PUBLISHED DATASET README
+
+The CVC-ColonDB README provides frame-number ranges for 15 video studies. All 266 selected frame IDs map to these sequences. Use sequence ID as the split / bootstrap cluster; do not equate sequence IDs with patient IDs without separate evidence. See [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
+
+## D-013 — CVC cohort is exploratory only
+Status: ACCEPTED
+
+All 15 CVC sequence groups have already been included in per-case outcome and loss-signal exploration. Do not call any part of this cohort an untouched confirmatory test. Use it for development / pilot reporting; reserve an untouched dataset / split for confirmatory evaluation.
+
+## D-014 — Novelty must be narrowed against direct prior art
+Status: ACCEPTED
+
+TEGDA, AETTA, MORPHEUS, COQR, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA.
+
 ## Open questions
 
-- Are CVC-ColonDB images independent by patient / procedure / video, or are some correlated frames?
+- Does the exact CVC 380-image release's sequence mapping also correspond one-to-one with patients? Sequence groups are verified; patient IDs are not.
 - Can the archived run's source-only Dice gap (86.61 vs paper 87.58) be reconciled by preprocessing / prompt / metric parity?
 - Which exact HD95 geometry / surface-distance definition produced the paper's CVC values?
 - Can the archived baseline export aligned per-case source and post-update predictions for all seeds?
-- Is there enough data for group-disjoint evaluator-training, calibration, and final-test partitions?
+- Is there enough independent sequence-level data for group-disjoint evaluator training and calibration? The 15 CVC sequences are few; REFUGE may be a better untouched confirmatory set.
 - Which prompt-independent protocol is appropriate for the intended application?
 - Can the proposed evaluator predict global metric change better than prediction-fragmentation / disagreement features?
 - Can complete SAM-TTA state be snapshotted and restored without prohibitive runtime / memory overhead?
