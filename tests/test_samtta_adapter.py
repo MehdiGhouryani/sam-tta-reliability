@@ -55,6 +55,31 @@ class SamTTAAdapterTests(unittest.TestCase):
                 counters=StateStore(w_max=0.0),
             )
 
+
+    def test_registry_requires_mutable_counter_keys(self):
+        with self.assertRaisesRegex(ValueError, "missing required keys"):
+            build_samtta_state_registry(
+                student=FakeStateful("student"),
+                anchor=FakeStateful("anchor"),
+                sbct=FakeStateful("sbct"),
+                optimizer=FakeStateful("optimizer"),
+                sbct_optimizer=FakeStateful("sbct_optimizer"),
+                scheduler=FakeStateful("scheduler"),
+                counters=StateStore(),
+            )
+
+    def test_registry_rejects_invalid_stream_counter(self):
+        with self.assertRaisesRegex(ValueError, "non-negative integer"):
+            build_samtta_state_registry(
+                student=FakeStateful("student"),
+                anchor=FakeStateful("anchor"),
+                sbct=FakeStateful("sbct"),
+                optimizer=FakeStateful("optimizer"),
+                sbct_optimizer=FakeStateful("sbct_optimizer"),
+                scheduler=FakeStateful("scheduler"),
+                counters=StateStore(w_max=0.0, stream_step=-1),
+            )
+
     def test_trial_rejection_restores_all_samtta_components(self):
         registry = self.make_registry()
 
