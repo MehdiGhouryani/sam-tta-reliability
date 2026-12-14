@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from samtta_reliability.transaction import capture_state, restore_state
+from samtta_reliability.transaction import StateStore, capture_state, restore_state, run_trial
 
 
 class FakeStateful:
@@ -61,6 +61,76 @@ class TransactionTests(unittest.TestCase):
         random.random()
         restore_state({"model": FakeStateful(2)}, snapshot)
         self.assertEqual(random.random(), expected)
+
+
+    def test_state_store_restores_scalar_counters(self):
+        model = FakeStateful(1)
+        counters = StateStore(w_max=0.25, step=4)
+        components = {"model": model, "counters": counters}
+        snapshot = capture_state(components, include_rng=False)
+        model.value = 2
+        counters.set("w_max", 0.9)
+        counters.set("step", 9)
+        restore_state(components, snapshot)
+        self.assertEqual(model.value, 1)
+        self.assertEqual(counters.state_dict(), {"w_max": 0.25, "step": 4})
+
+    def test_rejected_trial_rolls_back_all_components(self):
+        model = FakeStateful(1)
+        counters = StateStore(w_max=0.0)
+        components = {"model": model, "counters": counters}
+
+        def trial():
+            model.value = 9
+            counters.set("w_max", 0.8)
+            return "candidate"
+
+        decision = run_trial(
+            components, trial, lambda _: type("Decision", (), {"accepted": False})(),
+            include_rng=False,
+        )
+        self.assertTrue(decision.rolled_back)
+        self.assertEqual(model.value, 1)
+        self.assertEqual(counters.get("w_max"), 0.0)
+
+    def test_accepted_trial_keeps_candidate_state(self):
+        model = FakeStateful(1)
+        components = {"model": model}
+
+        def trial():
+            model.value = 7
+            return 7
+
+        outcome = run_trial(
+            components, trial, lambda _: type("Decision", (), {"accepted": True})(),
+            include_rng=False,
+        )
+        self.assertFalse(outcome.rolled_back)
+        self.assertEqual(model.value, 7)
+
+    def test_trial_exception_rolls_back(self):
+        model = FakeStateful(1)
+        components = {"model": model}
+
+        def trial():
+            model.value = 8
+            raise RuntimeError("trial failed")
+
+        with self.assertRaisesRegex(RuntimeError, "trial failed"):
+            run_trial(components, trial, lambda _: None, include_rng=False)
+        self.assertEqual(model.value, 1)
+
+    def test_invalid_decision_rolls_back(self):
+        model = FakeStateful(1)
+        components = {"model": model}
+
+        def trial():
+            model.value = 8
+            return None
+
+        with self.assertRaisesRegex(TypeError, "boolean accepted"):
+            run_trial(components, trial, lambda _: object(), include_rng=False)
+        self.assertEqual(model.value, 1)
 
     def test_component_must_be_stateful(self):
         with self.assertRaisesRegex(TypeError, "state_dict"):
