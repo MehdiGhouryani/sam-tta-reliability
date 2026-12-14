@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from audit_cvc_grouping import audit_mapping
+from audit_cvc_grouping import audit_mapping, sequence_for_frame_id
 
 
 class AuditCVCGroupingTests(unittest.TestCase):
@@ -36,30 +36,39 @@ class AuditCVCGroupingTests(unittest.TestCase):
                     "source_sha256": f"mask-hash-{i}", "source_size_bytes": "50",
                 })
 
-    def test_flat_paths_do_not_claim_patient_or_video_groups(self):
+    def test_documented_frame_ranges_map_known_ids(self):
+        self.assertEqual(sequence_for_frame_id(50), 2)
+        self.assertEqual(sequence_for_frame_id(67), 3)
+        self.assertEqual(sequence_for_frame_id(112), 6)
+        self.assertEqual(sequence_for_frame_id(171), 9)
+        self.assertEqual(sequence_for_frame_id(321), 8)
+        self.assertEqual(sequence_for_frame_id(380), 13)
+
+    def test_frame_ids_outside_documented_release_are_unmapped(self):
+        self.assertIsNone(sequence_for_frame_id(0))
+        self.assertIsNone(sequence_for_frame_id(381))
+        self.assertIsNone(sequence_for_frame_id("not-a-frame"))
+
+    def test_flat_paths_can_still_be_grouped_by_documented_frame_ranges(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "mapping.csv"
             self._write_mapping(path, ["50.png", "67.png", "112.png"])
             report = audit_mapping(path, expected_pairs=3)
-            self.assertEqual(report["grouping_status"], "no_sequence_metadata_in_source_paths")
-            self.assertFalse(report["frame_id_is_patient_or_video_id"])
-            self.assertFalse(report["sequence_group_ids_verified"])
-            self.assertFalse(report["split_ready_for_patient_or_video_disjoint_train_calibration_test"])
+            self.assertTrue(report["sequence_group_ids_verified"])
+            self.assertEqual(report["sequence_group_counts"], {"2": 1, "3": 1, "6": 1})
+            self.assertTrue(report["split_ready_for_video_sequence_disjoint_train_calibration_test"])
+            self.assertFalse(report["patient_ids_verified"])
 
-    def test_nested_directories_are_only_candidate_hints(self):
+    def test_nested_directory_names_do_not_override_documented_groups(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "mapping.csv"
             self._write_mapping(
                 path,
-                ["video_01/50.png", "video_02/67.png"],
-                ["video_01/50.png", "video_02/67.png"],
+                ["folder_a/50.png", "folder_b/67.png"],
+                ["folder_a/50.png", "folder_b/67.png"],
             )
             report = audit_mapping(path, expected_pairs=2)
-            self.assertEqual(
-                report["grouping_status"], "candidate_directories_require_verification"
-            )
-            self.assertEqual(report["n_candidate_parent_directories"], 2)
-            self.assertFalse(report["sequence_group_ids_verified"])
+            self.assertEqual(report["sequence_group_counts"], {"2": 1, "3": 1})
 
     def test_mismatched_image_mask_ids_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -68,17 +77,7 @@ class AuditCVCGroupingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "do not align"):
                 audit_mapping(path, expected_pairs=2)
 
-    def test_duplicate_image_hashes_are_reported_not_used_as_groups(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "mapping.csv"
-            self._write_mapping(path, ["50.png", "67.png"])
-            content = path.read_text(encoding="utf-8").replace("image-hash-2", "image-hash-1")
-            path.write_text(content, encoding="utf-8")
-            report = audit_mapping(path, expected_pairs=2)
-            self.assertEqual(report["n_exact_duplicate_image_hash_groups"], 1)
-            self.assertFalse(report["sequence_group_ids_verified"])
-
-    def test_exact_duplicate_image_mask_pairs_are_reported(self):
+    def test_duplicate_image_mask_pairs_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "mapping.csv"
             self._write_mapping(path, ["50.png", "67.png"])
