@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any, Callable, Mapping
 
 from .transaction import StateStore, TrialOutcome, run_trial
@@ -46,8 +47,18 @@ def build_samtta_state_registry(
     }
     if not isinstance(counters, StateStore):
         raise TypeError("counters must be a StateStore containing all mutable scalar state")
+    counter_state = counters.state_dict()
+    required_counters = {"w_max", "stream_step"}
+    if not required_counters.issubset(counter_state):
+        raise ValueError(
+            f"counters missing required keys: {sorted(required_counters - set(counter_state))}"
+        )
+    if not isinstance(counter_state["w_max"], (int, float)) or not math.isfinite(counter_state["w_max"]) or counter_state["w_max"] < 0:
+        raise ValueError("counter w_max must be finite and non-negative")
+    if not isinstance(counter_state["stream_step"], int) or counter_state["stream_step"] < 0:
+        raise ValueError("counter stream_step must be a non-negative integer")
 
-    identities: dict[int, str] = {}
+    identities: dict[int, str] = {};
     for name in _REQUIRED_COMPONENTS:
         component = components[name]
         if component is None:
