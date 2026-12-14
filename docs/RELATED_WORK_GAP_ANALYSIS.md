@@ -124,11 +124,11 @@ AETTA estimates the accuracy of an adapted model from prediction disagreement be
 
 ### MORPHEUS: Meta Test-Time Adaptation via Neural Collapse Geometry
 
-- Danilowski et al., ICLR 2026 (OpenReview listing; final proceedings metadata should be rechecked before submission).
+- Danilowski et al., ICLR 2026 Test-Time Updates (TTU) Workshop, main track (confirmed from the workshop paper and an author-affiliation research page). It is a workshop paper, not an ICLR 2026 main-conference paper.
 - Paper: https://openreview.net/forum?id=YfyApJH1Rj
 - Indexed paper summary: https://lacuna.tiptreesystems.com/work/morpheus-meta-test-time-adaptation-via-neural-collapse
 
-MORPHEUS uses source-model entropy and neural-collapse-inspired embedding geometry to predict post-adaptation accuracy and select among candidate TTA methods before running adaptation, using regression models and one forward pass.
+MORPHEUS uses source-model entropy and neural-collapse-inspired embedding geometry to predict post-adaptation accuracy and select among candidate TTA methods before running adaptation, using regression models and one forward pass. Its demonstrated setting is unlabeled target batches for classification-style benchmarks and method selection; it does not perform a per-case transactional accept / rollback of a completed SAM-TTA update.
 
 **Overlap:** close conceptual overlap with predicting adaptation benefit / post-adaptation performance from unlabeled evidence. The “predict benefit before accepting an update” framing is not sufficient as a novelty claim.
 
@@ -191,6 +191,7 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 
 - [x] Read the main method, signal definitions, controller, and limitations of arXiv:2609.20700.
 - [x] Inspect its supplement sections on design provenance and frozen-design transfer.
+- [x] Verify MORPHEUS venue: ICLR 2026 Test-Time Updates (TTU) Workshop, main track; do not describe it as a main-conference ICLR paper.
 - [ ] Verify the latest version / venue status of arXiv:2609.20700 and arXiv:2611.28122 before manuscript submission.
 - [ ] Verify PATS paper identifier / venue; code-level prompt provenance is now audited.
 - [ ] Inspect PATS's full PAL / E-SBCT ablations and reproduce its shared-box protocol if used as a comparator.
