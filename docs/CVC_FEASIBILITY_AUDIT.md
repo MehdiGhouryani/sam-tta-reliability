@@ -1,10 +1,10 @@
 # CVC-ColonDB feasibility audit — initial findings
 
-**Status: baseline artifact inspected; group-disjoint feasibility is blocked pending sequence metadata and prompt protocol.**
+**Status: archived output recovered and per-case baseline analyzed; group-disjoint, prompt-independent feasibility remains blocked pending protocol evidence.**
 
 ## 1. Exact archived artifacts inspected
 
-The prior Library artifacts were reopened and verified:
+The original notebook and its output bundle were reopened and verified:
 
 - `BASELINE-.rar` SHA-256: `ffa7a2b3c053111f4fe07eb08edfd2147c1302c8570de6a6a2ae3cfd33b113fa`.
 - `CVC_ColonDB_SAMTTA.ipynb` SHA-256: `52d7b4242c26fdaa1320f061ff8c6237fb4a91230b412b3b5a0a4196b14f536e`.
@@ -17,33 +17,28 @@ The prior Library artifacts were reopened and verified:
 
 These are **historical outputs embedded in the notebook**, not a fresh model run performed during this audit.
 
-## 2. Per-case results already exist in the notebook's output package
+## 2. Recovered output bundle and per-case exports
 
-The original notebook's `write_run()` function writes per-case CSV files:
+The output bundle `samtta_v1_cvc_outputs.zip` has now been uploaded and inspected.
 
-- `results/runs/E0_per_case.csv`
-- `results/runs/seed0_per_case.csv`
-- `results/runs/seed1_per_case.csv`
-- `results/runs/seed2_per_case.csv`
+- SHA-256: `2923e0993fda5ee6d6d0c9784d5c084b4c281064c042fa5ff49002ae3b1e94d0`
+- 77 files, including manifest, logs, source mapping, and per-case CSVs.
+- `E0_per_case.csv`, `seed0_per_case.csv`, `seed1_per_case.csv`, and `seed2_per_case.csv` each contain 266 rows.
+- All four exports have exactly matching case order and membership; Dice and native `hd95_pool` values are finite.
+- The archive records `keep_predictions=false`, so prediction-mask folders are absent. The step-loss CSVs are present.
 
-The final packaging cell includes the `results/`, `logs/`, `runs/`, and `pkg/` directories in:
-
-`/kaggle/working/samtta_v1_cvc_outputs.zip`
-
-With `KEEP_PREDICTIONS=False`, prediction-mask folders are excluded from that ZIP, but the per-case metric CSVs in `results/runs/` are retained.
-
-**Correction to the earlier project note:** the archived notebook does generate per-case CSVs. The missing item in the currently accessible Library is the resulting `samtta_v1_cvc_outputs.zip`, not the export code. Recover that ZIP from the original Kaggle run if it remains available; otherwise rerun the baseline notebook.
+The original notebook's `write_run()` and packaging code behaved as expected. No rerun was needed to recover the per-case metric outputs.
 
 ## 3. Archived aggregate baseline — native 2-D metric
 
 | Run | Dice (%) | HD95 (pixels) |
 |---|---:|---:|
 | Source SAM (E0) | 86.6106 | 27.3156 |
-| SAM-TTA, mean over seeds 0/1/2 | 89.1276 ± 0.1557 | 20.3608 ± 0.3623 |
+| SAM-TTA, mean over seeds 0/1/2 | 89.1237 ± 0.1484 | 20.3678 ± 0.3566 |
 
-The notebook also records a repository-compatible 1024-padded metric path (Source Dice 86.5912, HD95 9.1997; SAM-TTA Dice 89.1094 ± 0.1536, HD95 7.7712 ± 0.1162). The padded HD95 is affected by the singleton-depth surface-distance artefact. Do not mix it with native true-2-D HD95.
+The notebook also records a repository-compatible 1024-padded metric path (Source Dice 86.5912, HD95 9.1997; SAM-TTA Dice 89.1058 ± 0.1472, HD95 7.7743 ± 0.1093). The padded HD95 is affected by the singleton-depth surface-distance artefact. Do not mix it with native true-2-D HD95.
 
-These aggregate results establish average improvement in the archived run. They do **not** establish the fraction or severity of harmful CVC cases; that requires the per-case CSVs.
+These aggregate results establish average improvement in the archived run. The recovered per-case CSVs now show that the aggregate gain coexists with substantial case-level degradation; see [CVC per-case results](CVC_PER_CASE_RESULTS.md).
 
 ## 4. Prompt provenance — important limitation
 
@@ -85,12 +80,12 @@ The CVC collection has only a small number of underlying video / patient groups 
 
 ## 7. Immediate actions
 
-1. Recover `samtta_v1_cvc_outputs.zip` from the original Kaggle output if available.
-2. Run `scripts/merge_cvc_runs.py` on its `results/runs/` directory.
-3. Run `scripts/audit_cvc_grouping.py` on `results/cvc_source_mapping.csv`.
-4. Obtain a documented sequence/patient mapping for this exact CVC release.
-5. Freeze the prompt-independent Track B protocol.
-6. Only after steps 4–5, freeze group-disjoint Train / Calibration / Test assignments and execute the five required arms.
+1. Review the repeated image/mask pairs and the two identical-image / different-mask pairs.
+2. Obtain a documented sequence/patient mapping for this exact CVC release.
+3. Freeze the prompt-independent Track B protocol.
+4. Only after steps 2–3, freeze group-disjoint Train / Calibration / Test assignments.
+5. Modify the runner to export pre-commit unlabeled features; the recovered ZIP does not retain prediction masks.
+6. Execute the professor's five required arms only after the protocol is frozen.
 
 ## 8. External dataset evidence reviewed
 
@@ -99,3 +94,18 @@ The CVC collection has only a small number of underlying video / patient groups 
 - Earlier CVC-ColonDB 300 images / 13 sequences / 13 patients in EndoSceneStill: https://onlinelibrary.wiley.com/doi/10.1155/2017/4037190
 
 These sources are used to document the version / provenance discrepancy, not to assign group IDs to our 266 test-list images.
+
+
+## 9. Recovered per-case feasibility findings
+
+The recovered per-case exports show:
+
+- Native 2-D Dice improved on average in 209/266 cases (78.6%) and worsened in 57/266 (21.4%), where each case's three-seed deltas are averaged.
+- 49/266 cases worsened in all three seeds; 202 improved in all three; 15 had mixed seed directions.
+- 11 cases lost at least 5 Dice points on average; 2 lost at least 10.
+- Native 2-D HD95 improved in 198 cases, worsened in 64, and tied in 4.
+- 36 cases had both lower Dice and higher HD95 after adaptation.
+- Exact image/mask hashing found 7 repeated image-mask pair groups (27 rows in those groups), plus two identical-image / different-mask pairs (IDs 108/139 and 276/289) requiring review.
+- An exploratory screen of the logged adaptation losses found AUROC 0.685 for IoU loss and 0.671 for total loss when ranking Dice-harm cases, but Spearman correlations with the magnitude of Dice change were close to zero. This is same-cohort exploration, not held-out validation or calibration.
+
+The archive's prompt is GT-derived oracle box and its mapping has no verified patient/video IDs. Therefore these findings support the existence of per-case harm under the paper-faithful oracle-box protocol, but do not satisfy the professor's prompt-independent, group-disjoint final-test requirements. The output also has no prediction masks, so mask-fragmentation and uncertainty features cannot be reconstructed. Full details and machine-readable files: [per-case report](CVC_PER_CASE_RESULTS.md), [case effects CSV](../results/cvc_colondb_case_effects.csv), and [summary JSON](../results/cvc_colondb_initial_feasibility_summary.json).
