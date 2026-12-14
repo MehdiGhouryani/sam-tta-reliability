@@ -65,8 +65,8 @@ The paper reports CVC-ColonDB Table III values:
 
 The archived notebook reports:
 
-- Native true-2D: Source Dice 86.6106 / HD95 27.3156; SAM-TTA Dice 89.1276 ± 0.1557 / HD95 20.3608 ± 0.3623.
-- Official 1024-output path: Source Dice 86.5912 / HD95 9.1997; SAM-TTA Dice 89.1094 ± 0.1536 / HD95 7.7712 ± 0.1162.
+- Native true-2D: Source Dice 86.6106 / HD95 27.3156; SAM-TTA Dice 89.1237 ± 0.1484 / HD95 20.3678 ± 0.3566.
+- Official 1024-output path: Source Dice 86.5912 / HD95 9.1997; SAM-TTA Dice 89.1058 ± 0.1472 / HD95 7.7743 ± 0.1093.
 
 The source-only Dice differs from the paper by about 0.97 percentage points, while SAM-TTA Dice is close (about +0.05 points). The checkpoint fingerprint is strongly corroborated and the selected LoRA / prompt LR matches the paper. The SBCT LR discrepancy affects adaptation, not the frozen source-only prediction. Therefore the source-only Dice gap remains an independent unresolved issue; investigate exact image-mask pairing, test-list ordering / content, image preprocessing, prompt tensor geometry, and source prediction selection.
 
