@@ -1,4 +1,5 @@
 import random
+from collections import OrderedDict
 import sys
 import unittest
 from pathlib import Path
@@ -25,6 +26,22 @@ class FakeStateful:
 
 
 
+
+
+
+class MetadataStateful:
+    def __init__(self):
+        self.training = True
+        self.loaded = OrderedDict(weight=[1])
+        self.loaded._metadata = {"": {"version": 3}}
+
+    def state_dict(self):
+        state = OrderedDict(weight=list(self.loaded["weight"]))
+        state._metadata = self.loaded._metadata
+        return state
+
+    def load_state_dict(self, state):
+        self.loaded = state
 
 
 class FakeModule(FakeStateful):
@@ -165,6 +182,14 @@ class TransactionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "module structure differs"):
             restore_state({"model": changed}, snapshot)
         self.assertEqual(changed.value, 99)
+
+
+    def test_preserves_ordered_state_dict_metadata(self):
+        model = MetadataStateful()
+        snapshot = capture_state({"model": model}, include_rng=False)
+        model.loaded._metadata[""]["version"] = 9
+        restore_state({"model": model}, snapshot)
+        self.assertEqual(model.loaded._metadata[""]["version"], 3)
 
     def test_component_must_be_stateful(self):
         with self.assertRaisesRegex(TypeError, "state_dict"):
