@@ -38,7 +38,7 @@ The archived SAM ViT-B checkpoint hash is independently corroborated against mul
 
 ## CVC feasibility status
 
-CVC-ColonDB sequence grouping is now mapped from the published 380-frame README to 15 video sequences. The current 266-case cohort has already been used for exploratory per-case and loss-signal analysis across all 15 groups, so it is development evidence, not an untouched confirmatory test. The paper-faithful baseline uses GT-derived oracle boxes and remains a separate Track A diagnostic; a prompt-independent Track B is still required. REFUGE is the next candidate for an untouched confirmatory split, subject to its own patient/eye grouping and prompt audit. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md), [sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), and [grouping tool](scripts/audit_cvc_grouping.py).
+CVC-ColonDB sequence grouping is now mapped from the published 380-frame README to 15 video sequences. The current 266-case cohort has already been used for exploratory per-case and loss-signal analysis across all 15 groups, so it is development evidence, not an untouched confirmatory test. The paper-faithful baseline uses GT-derived oracle boxes and remains a separate Track A diagnostic; a prompt-independent Track B is still required. REFUGE T is only a conditional confirmatory candidate: the official challenge page does not establish public T-mask access, and third-party listings of Test-GT archives need provenance verification. The prior EviATTA notebook did not load T, but its labels must be verified before any scored confirmatory claim. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md), [sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), and [grouping tool](scripts/audit_cvc_grouping.py).
 
 ## Implemented research utilities
 
@@ -72,7 +72,7 @@ The fragmentation extractor is a transparent reference implementation; exact par
 
 **M3 — CVC exploratory feasibility complete.** The archived baseline shows aggregate improvement alongside 21.4% image-level Dice degradation. All 266 cases map to 15 video sequences. The primary confirmatory experiment remains blocked by GT-derived oracle prompts, reuse of the full CVC cohort for exploration, and the need to audit an untouched dataset.
 
-See [dataset readiness matrix](docs/DATASET_READINESS_MATRIX.md), [REFUGE prior-run audit](docs/REFUGE_PRIOR_RUN_AUDIT.md), [proposed method v1](docs/PROPOSED_METHOD_V1.md), [related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md), [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [CVC sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), [sequence-level outcomes](results/cvc_sequence_group_summary.csv), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
+See [controller execution specification](docs/CONTROLLER_EXECUTION_SPEC.md), [dataset readiness matrix](docs/DATASET_READINESS_MATRIX.md), [REFUGE prior-run audit](docs/REFUGE_PRIOR_RUN_AUDIT.md), [proposed method v1](docs/PROPOSED_METHOD_V1.md), [related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md), [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [CVC sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), [sequence-level outcomes](results/cvc_sequence_group_summary.csv), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
 
 ## Status language
 
