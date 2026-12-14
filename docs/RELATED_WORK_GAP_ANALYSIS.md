@@ -151,6 +151,7 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 
 The combined ingredients are already represented across prior work:
 
+- evidence sufficiency / action identifiability: Jhawar & Wang (arXiv:2609.11235);
 - per-case accept / rollback routing: COQR;
 - prediction-fragmentation risk signals: COQR;
 - label-free accuracy estimation and recovery: AETTA;
@@ -160,7 +161,7 @@ The combined ingredients are already represented across prior work:
 - sequential risk monitoring under TTA: Monitoring Risks in TTA;
 - SAM prompt adaptation: PATS.
 
-Consequently, the project must not claim novelty from simply combining “evidence sufficiency” with “calibrated benefit prediction.” A defensible candidate contribution, if experiments support it, is the specific combination of:
+Consequently, the project must not claim novelty from simply combining “evidence sufficiency” with “calibrated benefit prediction.” Evidence sufficiency as a general prerequisite for TTA action selection has already been formalized; our stage must add a specific, measurable case-conditional support test in SAM-TTA or be removed. A defensible candidate contribution, if experiments support it, is the specific combination of:
 
 1. a **case-conditional support / evidence-domain check** that rejects cases outside the validated feature-support region;
 2. a **paired counterfactual quality-change predictor** for the candidate SAM-TTA update (`delta_dice` and boundary-quality change), rather than only absolute post-update accuracy or HA;
