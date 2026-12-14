@@ -58,7 +58,9 @@ Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by pr
 - [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
 - [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
-- [ ] Audit REFUGE patient/eye grouping and prompt provenance as the next untouched confirmatory candidate.
+- [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
+- [ ] Obtain and verify the official REFUGE 400-case T test subset and its subject / paired-eye split provenance.
+- [ ] Implement a SAM-TTA REFUGE data adapter; the pinned upstream SAM-TTA repo has no REFUGE loader.
 - [ ] Freeze the prompt-independent source shared by all five methods.
 - [ ] Freeze a group-disjoint Train / Calibration / Test protocol on an untouched dataset before inspecting its final-test labels.
 - [ ] Run the five required arms: SAM, SAM-TTA, Evidence Sufficiency only, Calibrated Benefit Prediction only, and Full method.
