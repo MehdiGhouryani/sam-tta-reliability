@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import copy
 import random
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping, TypeVar
 
 
 def _to_cpu(value: Any) -> Any:
@@ -50,6 +50,30 @@ def _restore_rng(state: Mapping[str, Any]) -> None:
             if not torch.cuda.is_available():
                 raise RuntimeError("CUDA RNG state was captured but CUDA is unavailable during restore")
             torch.cuda.set_rng_state_all(state["torch_cuda"])
+
+
+
+class StateStore:
+    """State-dict wrapper for mutable scalars / counters such as SAM-TTA w_max."""
+
+    def __init__(self, **values: Any):
+        self._values = copy.deepcopy(values)
+
+    def get(self, name: str) -> Any:
+        return self._values[name]
+
+    def set(self, name: str, value: Any) -> None:
+        if name not in self._values:
+            raise KeyError(f"unknown state key: {name}")
+        self._values[name] = value
+
+    def state_dict(self) -> dict[str, Any]:
+        return copy.deepcopy(self._values)
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> None:
+        if set(state) != set(self._values):
+            raise ValueError("StateStore keys differ from captured keys")
+        self._values = copy.deepcopy(dict(state))
 
 
 @dataclass(frozen=True)
@@ -104,3 +128,40 @@ def restore_state(
             component.train(snapshot.training_modes[name])
     if restore_rng and snapshot.rng_state is not None:
         _restore_rng(snapshot.rng_state)
+
+
+_T = TypeVar("_T")
+
+
+@dataclass(frozen=True)
+class TrialOutcome:
+    value: Any
+    decision: Any
+    rolled_back: bool
+
+
+def run_trial(
+    components: Mapping[str, Any],
+    trial: Callable[[], _T],
+    decide: Callable[[_T], Any],
+    *,
+    include_rng: bool = True,
+) -> TrialOutcome:
+    """Run a candidate update and commit or restore it atomically.
+
+    The decision object must expose a boolean `accepted` attribute.
+    Any exception during trial or decision restores the pre-trial state.
+    """
+    snapshot = capture_state(components, include_rng=include_rng)
+    try:
+        value = trial()
+        decision = decide(value)
+        accepted = getattr(decision, "accepted", None)
+        if not isinstance(accepted, bool):
+            raise TypeError("decision must expose a boolean accepted attribute")
+        if not accepted:
+            restore_state(components, snapshot, restore_rng=include_rng)
+        return TrialOutcome(value=value, decision=decision, rolled_back=not accepted)
+    except BaseException:
+        restore_state(components, snapshot, restore_rng=include_rng)
+        raise
