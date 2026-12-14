@@ -125,7 +125,7 @@ It validates component and module topology before restoring. This is a stronger 
 
 The trial callback must retain both pre-update and candidate predictions. If accepted, deploy the candidate prediction; if rejected, deploy the pre-update prediction after restoring the state. Never compute either the decision or candidate features from the test mask.
 
-## 8. Test-time data-loader separation
+## 9. Test-time data-loader separation
 
 The pinned upstream test loader constructs boxes from the GT mask in `datasets/ISIC_test.py` and `datasets/NII_test.py`. `get_prompts()` uses those boxes for box prompts and the GT masks for point prompts. The SAM-TTA loop also reads `gt_masks_test` to derive `num_insts`. Therefore the upstream test loader is not a valid Track B inference interface.
 
@@ -138,7 +138,7 @@ The new `samtta_reliability.inference` contract validates this shape and rejects
 
 Keep GT masks in a separate offline evaluator that cannot be imported or called by the controller. For CVC's single-polyp task, the target count must be fixed by the task protocol, not inferred from the test mask. For multi-instance tasks, the prompt proposer must determine candidate instances without reading GT.
 
-## 9. Current implementation boundary
+## 10. Current implementation boundary
 
 Implemented:
 - deterministic evidence-threshold checks;
