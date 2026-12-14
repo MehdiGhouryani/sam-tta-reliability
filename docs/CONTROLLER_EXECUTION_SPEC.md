@@ -114,6 +114,8 @@ The repository now provides `src/samtta_reliability/samtta_adapter.py` to requir
 
 The adapter rejects missing components, duplicate object aliases, and incomplete registries. Use `run_samtta_trial(...)` around the complete update / teacher-update / candidate-inference callback. The decision callback must receive only unlabeled features and return an object with a boolean `accepted` field.
 
+The pinned upstream requirements specify Lightning Fabric 2.4.0. Its `_FabricOptimizer` exposes `state_dict()` and `load_state_dict()`, while `_FabricModule` delegates those calls to its wrapped model. Source checked: [Fabric 2.4.0 wrappers.py](https://github.com/Lightning-AI/pytorch-lightning/blob/2.4.0/src/lightning/fabric/wrappers.py). This confirms the wrapper interfaces, but does not replace a runtime integration test with the exact SAM-TTA environment. Use `run_samtta_trial(...)` around the complete update / teacher-update / candidate-inference callback. The decision callback must receive only unlabeled features and return an object with a boolean `accepted` field.
+
 The transaction layer now snapshots:
 - every registered component's `state_dict`, preserving PyTorch-style state-dict metadata;
 - every submodule's individual train / eval mode (not just the root module);
