@@ -6,12 +6,14 @@
 
 For each incoming image in a stateful SAM-TTA stream, decide whether to commit the candidate adaptation update or restore the complete pre-case state. The decision must use only image-derived / model-derived evidence available at test time. The target mask is used only to create training and calibration targets on their permitted partitions and to score the final experiment offline.
 
-For case (i), define paired outcomes:
+For a stateful stream, the controller must predict the incremental effect of the candidate update relative to the state it would replace:
 
-- `delta_dice_i = Dice(candidate_i, GT_i) - Dice(source_i, GT_i)`; positive is beneficial.
-- `delta_hd95_i = HD95(candidate_i, GT_i) - HD95(source_i, GT_i)`; negative is beneficial.
+- `delta_dice_local_i = Dice(candidate_i, GT_i) - Dice(pre_update_i, GT_i)`; positive is beneficial.
+- `delta_hd95_local_i = HD95(candidate_i, GT_i) - HD95(pre_update_i, GT_i)`; negative is beneficial.
 
-These outcomes are never online features.
+Also report cumulative quality relative to frozen source SAM, but do not use that source-relative quantity as the rollback target after earlier updates have been committed. The first case may have the source model as its pre-update state; later cases generally do not.
+
+Both target types are offline labels only. Neither is an online feature. See [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md).
 
 ## 2. Input and protocol gate
 
@@ -55,27 +57,27 @@ No feature may read target masks, offline Dice / HD95, HA, or any target-label-d
 
 ### Stage 1 — Evidence Sufficiency
 
-Purpose: reject cases for which the observed evidence lies outside the region where the evaluator / calibration procedure has support.
+Purpose: reject a candidate when its unlabeled evidence lies outside the support region represented by the permitted training / support-calibration groups.
 
 Candidate design:
-1. Build a frozen reference feature representation using permitted training data.
-2. Compute a support score (e.g. KNN distance / local density) and pre-specified uncertainty / prompt-stability checks.
-3. Calibrate the support threshold using only the designated calibration partition.
-4. If support is insufficient, do not commit the candidate update; restore the pre-case state.
+1. Build a frozen reference feature representation using training groups.
+2. Extract support distance, prediction uncertainty, and prompt-perturbation stability from the temporary candidate trial.
+3. Apply limits fixed on a separate support-calibration partition.
+4. If evidence is insufficient, restore the complete pre-case state.
 
-This stage is an operational support / applicability-domain check, not a claim that OOD detection or evidence identifiability is new. Its incremental value must be tested. Remove it if it does not improve risk–coverage over Stage 2 alone.
+The Stage 1 threshold logic is implemented as a transparent policy interface in `src/samtta_reliability/decision.py`; threshold fitting is not implemented yet. This is an operational support / applicability-domain check, not a claim that OOD detection or evidence identifiability is new. Remove it if it adds no value over Stage 2 alone.
 
 ### Stage 2 — Calibrated Benefit Prediction
 
-Purpose: estimate whether the candidate update improves quality relative to source SAM.
+Purpose: estimate the incremental benefit of retaining the candidate update relative to the current pre-update state, not merely its absolute quality or its difference from the original source model.
 
 Candidate design:
-1. Train a small evaluator on training groups. Targets are the paired `delta_dice` and `delta_hd95` computed offline from training masks.
-2. Fit a predictor from only the permitted unlabeled features.
-3. Calibrate prediction intervals / lower and upper bounds on disjoint calibration groups (or a pre-specified group-aware cross-fitting procedure).
-4. Accept only if the calibrated lower bound on Dice benefit exceeds a pre-specified margin and the calibrated upper bound on HD95 change stays below its harm margin. Otherwise restore the pre-case state.
+1. Train a small evaluator on training groups using offline `delta_dice_local` and `delta_hd95_local` targets.
+2. Fit the predictor using only unlabeled pre-update / candidate features.
+3. Calibrate prediction intervals on separate benefit-calibration groups, after the Stage 1 support rule is frozen.
+4. Accept only if the calibrated lower bound on Dice benefit exceeds a pre-specified margin and the calibrated upper bound on HD95 change stays below its harm margin. Otherwise restore the complete pre-case state.
 
-The exact interval method, group-level coverage target, and margins must be frozen before final-test labels are examined. A nominal conformal guarantee is not credible if calibration treats correlated frames as independent or if the calibration sample contains only a few independent sequences.
+The exact interval method, group-level coverage target, and margins must be frozen before final-test labels are examined. A nominal conformal guarantee is not credible if calibration treats correlated frames as independent or if the calibration sample contains only a few independent sequences. The two calibration roles must not be conflated without a pre-specified joint calibration argument.
 
 ## 5. Transactional state handling
 
@@ -91,7 +93,7 @@ The pinned SAM-TTA implementation is stateful across the stream. A rejected cand
 - RNG states if any stochastic operation is used;
 - model train/eval mode and stream position.
 
-A rollback that restores only model weights is insufficient. Measure snapshot / branch / restore runtime and memory overhead.
+A rollback that restores only model weights is insufficient. The generic snapshot / restore primitives now exist in `src/samtta_reliability/transaction.py`, but they are not yet integrated with the upstream runner. Measure snapshot / branch / restore runtime and memory overhead. See [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md).
 
 ## 6. Required five arms
 
@@ -123,7 +125,7 @@ A zero harmful-accepted rate achieved by rejecting every update is not success. 
 - Archived CVC baseline: 266 official cases, 3 seeds; mean Dice rises from 86.61 to 89.12, while 57/266 cases have negative mean Dice change and 49/266 worsen in all three seeds.
 - All 266 frames map to 15 documented video sequences. Use sequence ID as the grouping cluster; patient IDs are not separately verified.
 - The entire CVC cohort has already been explored, so it is development evidence, not an untouched confirmatory test.
-- The archived prompt is GT-derived oracle box. Track B is not yet implemented.
+- The archived prompt is GT-derived oracle box. Track B is not yet implemented. The pinned upstream loaders also construct box / point prompts from test GT and derive instance counts from test masks; the Track B inference loader must remove these paths entirely.
 - The ZIP has step-loss logs but no prediction masks. Re-run / instrument the pipeline to export unlabeled features before decision and prediction masks or derived fragmentation features.
 - Direct prior art includes COQR, AETTA, TEGDA, MORPHEUS, RALC, and TTA action-identifiability work. The two-stage combination is not itself a novelty claim.
 
