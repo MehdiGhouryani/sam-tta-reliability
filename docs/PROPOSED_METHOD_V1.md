@@ -1,0 +1,139 @@
+# Proposed method v1 — evidence support and calibrated update benefit
+
+**Status: design hypothesis for discussion and pilot implementation; not yet validated or claimed as novel.**
+
+## 1. Objective
+
+For each incoming image in a stateful SAM-TTA stream, decide whether to commit the candidate adaptation update or restore the complete pre-case state. The decision must use only image-derived / model-derived evidence available at test time. The target mask is used only to create training and calibration targets on their permitted partitions and to score the final experiment offline.
+
+For case (i), define paired outcomes:
+
+- `delta_dice_i = Dice(candidate_i, GT_i) - Dice(source_i, GT_i)`; positive is beneficial.
+- `delta_hd95_i = HD95(candidate_i, GT_i) - HD95(source_i, GT_i)`; negative is beneficial.
+
+These outcomes are never online features.
+
+## 2. Input and protocol gate
+
+Before reliability control, freeze one prompt source shared by all methods.
+
+- **Track A — oracle-box reproduction:** retain the archived GT-derived box protocol for paper-faithful reproduction only.
+- **Track B — prompt-independent:** use a train-only prompt proposer or documented human prompt. The test mask must not generate the test prompt. The prompt source, target-selection policy, and prompt-quality acceptance criteria are frozen before test evaluation.
+
+PATS's public protocol starts from mask-derived perturbed boxes, so it is a Track A comparator unless a genuinely independent initial prompt is substituted.
+
+## 3. Candidate feature vector (test-time, no GT)
+
+Candidate features are grouped by what they measure. Each feature must be computed and logged before the accept/reject decision.
+
+### A. Prediction quality / uncertainty
+- SAM predicted-IoU score before and after the candidate update.
+- MC-dropout prediction disagreement / variance where supported.
+- Entropy and confidence summaries, including disagreement-region entropy.
+
+### B. Source–candidate disagreement
+- Pixel disagreement ratio between source SAM and candidate SAM-TTA.
+- Connected-component count, size distribution, and fragmentation change.
+- Boundary displacement / contour consistency.
+
+### C. Evidence stability
+- Output sensitivity under small, pre-specified prompt perturbations.
+- Output stability under weak, label-free image perturbations.
+- KNN / embedding distance to the permitted training-reference feature bank.
+
+### D. Adaptation dynamics
+- Current-step IoU / Dice / entropy / total losses.
+- Gradient norm and update magnitude.
+- Candidate trajectory deltas across adaptation steps.
+- Student–anchor disagreement.
+
+The archived SAM-TTA code computes `loss_iou = 1 - mean(pred_iou_predictions)` before the current optimizer step. This is a possible online signal, but its CVC AUROC screen is exploratory and the GT-derived prompt limits that run.
+
+No feature may read target masks, offline Dice / HD95, HA, or any target-label-derived quantity.
+
+## 4. Two-stage decision
+
+### Stage 1 — Evidence Sufficiency
+
+Purpose: reject cases for which the observed evidence lies outside the region where the evaluator / calibration procedure has support.
+
+Candidate design:
+1. Build a frozen reference feature representation using permitted training data.
+2. Compute a support score (e.g. KNN distance / local density) and pre-specified uncertainty / prompt-stability checks.
+3. Calibrate the support threshold using only the designated calibration partition.
+4. If support is insufficient, do not commit the candidate update; restore the pre-case state.
+
+This stage is an operational support / applicability-domain check, not a claim that OOD detection or evidence identifiability is new. Its incremental value must be tested. Remove it if it does not improve risk–coverage over Stage 2 alone.
+
+### Stage 2 — Calibrated Benefit Prediction
+
+Purpose: estimate whether the candidate update improves quality relative to source SAM.
+
+Candidate design:
+1. Train a small evaluator on training groups. Targets are the paired `delta_dice` and `delta_hd95` computed offline from training masks.
+2. Fit a predictor from only the permitted unlabeled features.
+3. Calibrate prediction intervals / lower and upper bounds on disjoint calibration groups (or a pre-specified group-aware cross-fitting procedure).
+4. Accept only if the calibrated lower bound on Dice benefit exceeds a pre-specified margin and the calibrated upper bound on HD95 change stays below its harm margin. Otherwise restore the pre-case state.
+
+The exact interval method, group-level coverage target, and margins must be frozen before final-test labels are examined. A nominal conformal guarantee is not credible if calibration treats correlated frames as independent or if the calibration sample contains only a few independent sequences.
+
+## 5. Transactional state handling
+
+The pinned SAM-TTA implementation is stateful across the stream. A rejected candidate must restore all state that can affect later cases, including:
+
+- SAM student / LoRA and prompt-encoder parameters and buffers;
+- anchor / EMA teacher parameters and buffers;
+- learnable Bezier transform parameters;
+- main optimizer moments and learning rate;
+- Bezier optimizer moments;
+- scheduler state;
+- running `w_max` and any running loss / adaptation counters;
+- RNG states if any stochastic operation is used;
+- model train/eval mode and stream position.
+
+A rollback that restores only model weights is insufficient. Measure snapshot / branch / restore runtime and memory overhead.
+
+## 6. Required five arms
+
+1. Source SAM.
+2. Standard SAM-TTA.
+3. Evidence Sufficiency only.
+4. Calibrated Benefit Prediction only.
+5. Full method (both stages).
+
+Additional comparisons: prediction-fragmentation / COQR router, simple disagreement / predicted-IoU threshold, AETTA / TEGDA-style quality estimation where compatible, random matched-coverage routing, and no-adaptation. PATS is a prompt-refinement comparator only under a shared Track A oracle-box protocol.
+
+## 7. Evaluation
+
+Report both global quality and local update effects:
+
+- Dice, HD95, paired `delta_dice` / `delta_hd95`;
+- harmful updates prevented and harmful updates accepted;
+- useful updates retained and useful updates rejected;
+- acceptance / rollback coverage;
+- risk–coverage curve and calibrated interval coverage;
+- reliability diagrams / calibration error;
+- HA as an offline, GT-dependent local-edit outcome only;
+- runtime, memory, extra forward/backward passes, and rollback overhead.
+
+A zero harmful-accepted rate achieved by rejecting every update is not success. Always report coverage and retained useful updates beside harm.
+
+## 8. Current evidence and constraints
+
+- Archived CVC baseline: 266 official cases, 3 seeds; mean Dice rises from 86.61 to 89.12, while 57/266 cases have negative mean Dice change and 49/266 worsen in all three seeds.
+- All 266 frames map to 15 documented video sequences. Use sequence ID as the grouping cluster; patient IDs are not separately verified.
+- The entire CVC cohort has already been explored, so it is development evidence, not an untouched confirmatory test.
+- The archived prompt is GT-derived oracle box. Track B is not yet implemented.
+- The ZIP has step-loss logs but no prediction masks. Re-run / instrument the pipeline to export unlabeled features before decision and prediction masks or derived fragmentation features.
+- Direct prior art includes COQR, AETTA, TEGDA, MORPHEUS, RALC, and TTA action-identifiability work. The two-stage combination is not itself a novelty claim.
+
+## 9. Go / no-go logic
+
+Proceed only if:
+1. Track B prompt generation is frozen and shared across arms;
+2. the evaluator's paired benefit prediction generalizes across independent groups;
+3. Stage 1 adds measurable value over Stage 2 and direct routing baselines;
+4. calibrated bounds achieve the pre-specified risk target at useful coverage;
+5. full state rollback is exact and computationally feasible.
+
+If any component fails, simplify the method and report the negative result.
