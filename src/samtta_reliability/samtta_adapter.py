@@ -60,14 +60,15 @@ def build_samtta_state_registry(
     if type(stream_step) is not int or stream_step < 0:
         raise ValueError("counter stream_step must be a non-negative integer")
 
-    identities: dict[int, str] = {};
+    identities: dict[int, str] = {}
     for name in _REQUIRED_COMPONENTS:
         component = components[name]
         if component is None:
             raise ValueError(f"missing required SAM-TTA state component: {name}")
         if id(component) in identities:
+            previous = identities[id(component)]
             raise ValueError(
-                f"SAM-TTA components {identities[id(component)]!r} and {name!r} alias the same object"
+                f"SAM-TTA components {previous!r} and {name!r} alias the same object"
             )
         identities[id(component)] = name
         if not callable(getattr(component, "state_dict", None)):
