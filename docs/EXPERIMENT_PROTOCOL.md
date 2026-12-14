@@ -68,7 +68,7 @@ Create disjoint evaluator-training, calibration, and final-test groups. Prefer p
 
 **CVC status:** the 266-case CVC archive has already been used across all 15 video sequences for exploratory per-case harm and adaptation-loss screening. It is development evidence only; no subset of it may now be described as an untouched confirmatory test. The frame IDs are mapped to 15 video sequences using the published CVC README; see [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
 
-**Next confirmatory candidate:** audit REFUGE's subject / eye identifiers, train/calibration/test roles, and prompt provenance before using it. Do not assume image-level rows are independent or that a left/right eye pair can be split across partitions.
+**Next confirmatory candidate:** the archived EviATTA notebook loads only REFUGE's 400 Zeiss training + 400 Canon validation cases (`g/n` and `V` filename patterns), not the official 400-case `T` test subset. Obtain the official `T` images and masks, verify subject / paired-eye disjointness, and audit prompt provenance. The pinned SAM-TTA repository has no REFUGE loader, so implement and test one before the five-arm study.
 
 Calibration design must account for the two gates. If the Evidence Sufficiency threshold is tuned on a calibration set and the Benefit Predictor's conformal residual quantile is computed on the same selected cases, selection can invalidate nominal conditional coverage. Prefer separate group-level calibration roles or a pre-specified cross-fitting / joint calibration procedure. Report the number of independent calibration groups; do not claim precise 90% risk control from only a handful of groups.
 
