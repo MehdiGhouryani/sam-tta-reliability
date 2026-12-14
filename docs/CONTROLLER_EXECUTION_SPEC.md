@@ -142,18 +142,18 @@ Keep GT masks in a separate offline evaluator that cannot be imported or called 
 
 ## 10. Current implementation boundary
 
-Implemented:
-- deterministic evidence-threshold checks;
-- calibrated-bound acceptance policy interface;
-- generic state snapshot / rollback primitives;
-- unit tests for both modules.
+Implemented and unit-tested:
+- deterministic Evidence Sufficiency and calibrated-benefit decision interfaces;
+- group-level split-conformal interval utility (not fitted on project data);
+- named-component transactional snapshot / rollback, including submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, state-dict metadata, and RNG state;
+- SAM-TTA-specific registry adapter for student, anchor, SBCT, both optimizers, scheduler, and scalar counters;
+- mask-blind inference record contract and prompt-provenance checks.
 
-Not implemented:
-- predictor training;
-- interval calibration;
-- feature extraction from SAM-TTA outputs;
-- Track B prompt generation / loader;
-- integration with the official SAM-TTA training loop;
-- full five-arm execution.
+Not implemented / not verified:
+- benefit-predictor training and project-data calibration;
+- feature extraction from live SAM-TTA pre-update / candidate predictions;
+- Track B prompt proposer and real inference DataLoader;
+- wiring the adapter into the pinned Fabric runner and verifying rollback against real SAM-TTA objects;
+- complete five-arm experiment.
 
-The new modules are policy and transaction foundations, not experimental evidence that the method works.
+The implemented code is a tested controller foundation, not evidence that the proposed method improves segmentation or controls risk.
