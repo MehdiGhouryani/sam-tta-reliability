@@ -1,0 +1,27 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import samtta_reliability as package
+
+
+class PackageApiTests(unittest.TestCase):
+    def test_public_api_exports_core_controller_functions(self):
+        for name in (
+            "StateStore",
+            "capture_state",
+            "restore_state",
+            "run_trial",
+            "build_samtta_state_registry",
+            "run_samtta_trial",
+            "update_w_max",
+            "decide_update",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(callable(getattr(package, name)))
+
+
+if __name__ == "__main__":
+    unittest.main()
