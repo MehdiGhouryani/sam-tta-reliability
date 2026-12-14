@@ -59,11 +59,11 @@ def validate_unlabeled_features(features: Mapping[str, Any]) -> dict[str, float]
         normalised = _normalise_key(key)
         forbidden = (
             normalised in forbidden_exact
-            or any(token in normalised for token in ("groundtruth", "annotation", "label"))
-            or (
-                normalised.startswith("gt")
-                and any(token in normalised for token in ("mask", "bbox", "box", "point"))
+            or any(
+                token in normalised
+                for token in ("groundtruth", "annotation", "label", "oracle", "target")
             )
+            or normalised.startswith("gt")
         )
         if forbidden:
             raise ValueError(f"unlabeled feature vector contains forbidden field: {key}")
@@ -96,7 +96,7 @@ class PromptSpec:
         source_key = _normalise_key(self.source)
         if self.derived_from_test_gt or any(
             token in source_key
-            for token in ("oracle", "groundtruth", "gtmask", "gtbox", "gtpoint", "gtderived", "maskderived")
+            for token in ("oracle", "groundtruth", "gt", "gtderived", "maskderived", "target", "annotation", "label")
         ):
             raise ValueError("Track B prompt must not be derived from test Ground Truth")
 
