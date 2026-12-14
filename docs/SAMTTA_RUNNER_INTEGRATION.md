@@ -129,7 +129,7 @@ The upstream batch currently also includes GT masks and weak / strong mask augme
 
 Only after the decision and any rollback are complete may a separate evaluator read the test mask to compute Dice / HD95 / HA. The mask must never be passed to the trial, feature extractor, decision callback, or logger.
 
-## 5. Mandatory runtime checks before any dataset run
+## 6. Mandatory runtime checks before any dataset run
 
 1. Run one synthetic batch through the pinned Fabric 2.4.0 environment.
 2. Force a rejection after all updates and compare hashes / tensor values for student, anchor, SBCT, optimizer states, scheduler, counters, buffers, parameter gradients, train/eval modes, and RNG.
@@ -139,7 +139,7 @@ Only after the decision and any rollback are complete may a separate evaluator r
 6. Measure snapshot, candidate, rollback, and total per-case overhead.
 7. Run the five-arm protocol only after these checks pass.
 
-## 6. Known integration risks
+## 7. Known integration risks
 
 - Fabric's optimizer wrapper exposes `state_dict` / `load_state_dict`; its model wrapper delegates them to the wrapped module. The exact runtime behavior still needs the synthetic integration test.
 - Multi-device runs require a synchronized accept / reject decision across ranks. Start with a single-device integration test; do not claim DDP safety until all ranks share one decision and restore consistently.
