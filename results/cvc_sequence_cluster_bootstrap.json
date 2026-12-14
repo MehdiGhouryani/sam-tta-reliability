@@ -1,0 +1,25 @@
+{
+  "dataset": "CVC-ColonDB",
+  "protocol": "archived oracle-box SAM-TTA stream; exploratory only",
+  "outcome": "per-case mean delta Dice across seeds 0, 1, 2 relative to source-only E0",
+  "grouping": {
+    "unit": "documented video sequence",
+    "n_groups": 15,
+    "n_cases": 266
+  },
+  "cluster_bootstrap": {
+    "method": "resample 15 video-sequence clusters with replacement; retain all cases in each sampled cluster; calculate image-weighted statistic",
+    "n_resamples": 50000,
+    "random_seed": 42,
+    "harmful_case_rate": 0.2142857143,
+    "harmful_case_rate_ci95_percentile": [0.14726027, 0.32270916],
+    "mean_delta_dice_points": 2.51315008,
+    "mean_delta_dice_ci95_percentile": [1.05418134, 4.57557351]
+  },
+  "sequence_extremes": {
+    "highest_harm_share": {"sequence_id": 13, "n_cases": 14, "n_harmful": 12, "share_harmful": 0.8571428571},
+    "lowest_harm_share": {"sequence_id": 15, "n_cases": 17, "n_harmful": 1, "share_harmful": 0.0588235294},
+    "other_high_harm": {"sequence_id": 10, "n_cases": 4, "n_harmful": 3, "share_harmful": 0.75}
+  },
+  "interpretation": "Wide cluster-bootstrap intervals and strong between-sequence heterogeneity show that image-level binomial intervals would be overconfident. These are same-cohort exploratory estimates, not held-out risk estimates."
+}
