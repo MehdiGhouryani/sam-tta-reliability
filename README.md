@@ -31,14 +31,14 @@ The current candidate distinction is **quality-change prediction and transaction
 
 The supplied `BASELINE-.rar` archive was inspected. Its recorded outputs are summarized in [Baseline audit](docs/BASELINE_AUDIT.md); these are **archived notebook outputs**, not fresh runs from this repository.
 
-- CVC-ColonDB: 266 official image-mask pairs; three SAM-TTA seeds (0, 1, 2). Archived native 2-D Dice: Source 86.6106; SAM-TTA 89.1237 ± 0.1484. The recovered output shows 57/266 cases (21.4%) worsened by mean Dice across three seeds. The official list has no patient / video IDs, and the oracle-box prompt is GT-derived. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md). The separate 1024-padded metric path must not be mixed with native 2-D metrics.
+- CVC-ColonDB: 266 official image-mask pairs; three SAM-TTA seeds (0, 1, 2). Archived native 2-D Dice: Source 86.6106; SAM-TTA 89.1237 ± 0.1484. The recovered output shows 57/266 cases (21.4%) worsened by mean Dice across three seeds. The upstream CSV has no group column, but the published CVC README maps all 266 numeric frame IDs to 15 video sequences; sequence IDs are now attached to the per-case CSV. Patient IDs are not independently verified. The oracle-box prompt is GT-derived. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md) and [sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md). The separate 1024-padded metric path must not be mixed with native 2-D metrics.
 - Pancreas: one archived 1,000-case CSV-order run reports 742 improved and 258 worsened Dice cases after adaptation. This is motivation, not evidence of the CVC harm rate.
 
 The archived SAM ViT-B checkpoint hash is independently corroborated against multiple copies of the official `sam_vit_b_01ec64.pth` file. A separate code–paper audit identified an SBCT learning-rate discrepancy (pinned code 0.1 versus paper 0.01); see [Code–paper parity audit](docs/CODE_PAPER_PARITY.md).
 
 ## CVC feasibility status
 
-CVC-ColonDB is the selected first feasibility candidate, but the group-disjoint Train / Calibration / Test design is blocked until a documented frame-to-video / patient mapping is obtained for the exact 380-image release. The paper-faithful baseline uses GT-derived oracle boxes and is retained as a separate diagnostic track; it is not the prompt-independent primary evaluation. The historical output ZIP has been recovered; per-case harm is quantified. The remaining blockers are patient/video grouping, a prompt-independent evaluation track, and pre-commit feature export. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md) and [CVC grouping audit tool](scripts/audit_cvc_grouping.py).
+CVC-ColonDB sequence grouping is now mapped from the published 380-frame README to 15 video sequences. The current 266-case cohort has already been used for exploratory per-case and loss-signal analysis across all 15 groups, so it is development evidence, not an untouched confirmatory test. The paper-faithful baseline uses GT-derived oracle boxes and remains a separate Track A diagnostic; a prompt-independent Track B is still required. REFUGE is the next candidate for an untouched confirmatory split, subject to its own patient/eye grouping and prompt audit. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md), [sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), and [grouping tool](scripts/audit_cvc_grouping.py).
 
 ## Implemented research utilities
 
@@ -70,9 +70,9 @@ The fragmentation extractor is a transparent reference implementation; exact par
 
 ## Current milestone
 
-**M3 — CVC initial feasibility, exploratory stage.** The archived per-case baseline is recovered and analyzed. It shows aggregate improvement alongside 21.4% image-level Dice degradation. The primary experiment remains blocked by GT-derived oracle prompts and missing verified patient/video groups.
+**M3 — CVC exploratory feasibility complete.** The archived baseline shows aggregate improvement alongside 21.4% image-level Dice degradation. All 266 cases map to 15 video sequences. The primary confirmatory experiment remains blocked by GT-derived oracle prompts, reuse of the full CVC cohort for exploration, and the need to audit an untouched dataset.
 
-See [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
+See [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [CVC sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), [sequence-level outcomes](results/cvc_sequence_group_summary.csv), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
 
 ## Status language
 
