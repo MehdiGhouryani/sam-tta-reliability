@@ -1,0 +1,77 @@
+"""Prediction selection around transactional test-time adaptation."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import copy
+from typing import Any, Callable, Mapping
+
+from .inference import validate_unlabeled_features
+from .transaction import TrialOutcome, run_trial
+
+
+@dataclass(frozen=True)
+class CandidateEvaluation:
+    """Candidate output and only the unlabeled features used for its decision."""
+
+    prediction: Any
+    features: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class PredictionOutcome:
+    """Prediction selected for deployment after commit or rollback."""
+
+    prediction: Any
+    decision: Any
+    rolled_back: bool
+    feature_names: tuple[str, ...]
+
+
+def _clone_prediction(value: Any) -> Any:
+    if callable(getattr(value, "detach", None)) and callable(getattr(value, "clone", None)):
+        return value.detach().clone()
+    return copy.deepcopy(value)
+
+
+def run_prediction_trial(
+    components: Mapping[str, Any],
+    *,
+    pre_update_prediction: Any,
+    trial: Callable[[], CandidateEvaluation],
+    decide_features: Callable[[Mapping[str, float]], Any],
+    include_rng: bool = True,
+) -> PredictionOutcome:
+    """Commit a candidate prediction or deploy the pre-update prediction.
+
+    The decision callback receives only a validated scalar feature mapping.
+    Ground-truth evaluation must happen after this function returns.
+    """
+    source_prediction = _clone_prediction(pre_update_prediction)
+    feature_names: tuple[str, ...] = ()
+
+    def decide(candidate: CandidateEvaluation) -> Any:
+        nonlocal feature_names
+        if not isinstance(candidate, CandidateEvaluation):
+            raise TypeError("trial must return CandidateEvaluation")
+        features = validate_unlabeled_features(candidate.features)
+        feature_names = tuple(sorted(features))
+        return decide_features(features)
+
+    outcome: TrialOutcome = run_trial(
+        components,
+        trial,
+        decide,
+        include_rng=include_rng,
+    )
+    prediction = (
+        source_prediction
+        if outcome.rolled_back
+        else _clone_prediction(outcome.value.prediction)
+    )
+    return PredictionOutcome(
+        prediction=prediction,
+        decision=outcome.decision,
+        rolled_back=outcome.rolled_back,
+        feature_names=feature_names,
+    )
