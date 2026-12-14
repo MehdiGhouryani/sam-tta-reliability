@@ -43,6 +43,39 @@ def _find_forbidden_keys(value: Any, prefix: str = "") -> list[str]:
     return found
 
 
+def validate_unlabeled_features(features: Mapping[str, Any]) -> dict[str, float]:
+    """Validate a flat scalar feature vector without test-label provenance."""
+    if not isinstance(features, Mapping) or not features:
+        raise ValueError("unlabeled feature vector must be a non-empty mapping")
+    validated: dict[str, float] = {}
+    forbidden_exact = {
+        "gt", "gtmask", "gtmasks", "mask", "masks", "label", "labels",
+        "maskpath", "labelpath", "groundtruth", "groundtruthmask",
+        "annotation", "annotations",
+    }
+    for key, value in features.items():
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError("feature names must be non-empty strings")
+        normalised = _normalise_key(key)
+        forbidden = (
+            normalised in forbidden_exact
+            or any(token in normalised for token in ("groundtruth", "annotation", "label"))
+            or (
+                normalised.startswith("gt")
+                and any(token in normalised for token in ("mask", "bbox", "box", "point"))
+            )
+        )
+        if forbidden:
+            raise ValueError(f"unlabeled feature vector contains forbidden field: {key}")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"feature {key!r} must be a numeric scalar")
+        numeric = float(value)
+        if not math.isfinite(numeric):
+            raise ValueError(f"feature {key!r} must be finite")
+        validated[key] = numeric
+    return validated
+
+
 @dataclass(frozen=True)
 class PromptSpec:
     kind: str
