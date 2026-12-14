@@ -90,6 +90,28 @@ class MaskBlindInferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "coordinates must be finite"):
             validate_unlabeled_record(record)
 
+
+    def test_rejects_indirect_mask_path_field(self):
+        record = {
+            "case_id": "c001",
+            "image": object(),
+            "group_id": "sequence-1",
+            "prompt": PromptSpec("box", (1.0, 2.0, 3.0, 4.0), "human_prompt"),
+            "metadata": {"gt_mask_path": "private/mask.png"},
+        }
+        with self.assertRaisesRegex(ValueError, "metadata.gt_mask_path"):
+            validate_unlabeled_record(record)
+
+    def test_rejects_oracle_prompt_source_even_without_flag(self):
+        record = {
+            "case_id": "c001",
+            "image": object(),
+            "group_id": "sequence-1",
+            "prompt": PromptSpec("box", (1.0, 2.0, 3.0, 4.0), "oracle_box"),
+        }
+        with self.assertRaisesRegex(ValueError, "not be derived"):
+            validate_unlabeled_record(record)
+
     def test_rejects_unknown_prompt_kind(self):
         record = {
             "case_id": "c001",
