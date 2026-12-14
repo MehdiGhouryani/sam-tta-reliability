@@ -3,9 +3,15 @@
 **Target upstream:** `JianghaoWu/SAM-TTA`, commit `f69bcdbade016dd2508352ea7e247a82aaa74c7f`.
 **Status:** exact integration points audited; this patch map is not yet applied to or executed against the upstream runner.
 
-## 1. Import and registry setup
+## 1. Install and import
 
-In `methods/adaptation_samtta.py`, add imports:
+With both repositories available locally and the pinned SAM-TTA virtual environment active, install this package in editable mode:
+
+\`\`\`bash
+pip install -e /path/to/sam-tta-reliability
+\`\`\`
+
+Then, in `methods/adaptation_samtta.py`, add imports:
 
 ```python
 from samtta_reliability import (
