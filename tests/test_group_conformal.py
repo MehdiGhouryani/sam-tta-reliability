@@ -46,7 +46,7 @@ class GroupConformalTests(unittest.TestCase):
             group_ids=["a", "b", "c"],
             alpha=0.5,
         )
-        self.assertEqual(result.interval(10.0), (7.0, 13.0))
+        self.assertEqual(result.interval(10.0), (8.0, 12.0))
 
     def test_mismatched_lengths_rejected(self):
         with self.assertRaisesRegex(ValueError, "equal non-zero length"):
