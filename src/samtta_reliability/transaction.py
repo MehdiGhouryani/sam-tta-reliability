@@ -245,9 +245,10 @@ def run_trial(
         accepted = getattr(decision, "accepted", None)
         if not isinstance(accepted, bool):
             raise TypeError("decision must expose a boolean accepted attribute")
-        if not accepted:
-            restore_state(components, snapshot, restore_rng=include_rng)
-        return TrialOutcome(value=value, decision=decision, rolled_back=not accepted)
     except BaseException:
         restore_state(components, snapshot, restore_rng=include_rng)
         raise
+
+    if not accepted:
+        restore_state(components, snapshot, restore_rng=include_rng)
+    return TrialOutcome(value=value, decision=decision, rolled_back=not accepted)
