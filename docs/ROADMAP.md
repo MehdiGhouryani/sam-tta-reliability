@@ -85,7 +85,8 @@ Status: IN PROGRESS
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
 - [ ] Integrate the snapshot registry with SAM-TTA student, anchor, SBCT, both optimizers, scheduler, running state, and stream counters.
-- [ ] Add group-conformal interval calibration and tests for small calibration-group counts.
+- [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
+- [ ] Fit the calibrator on permitted, untouched group-level calibration data after a benefit predictor exists.
 - [ ] Add unit tests for end-to-end leakage boundaries and exact rollback in the pinned SAM-TTA runtime.
 
 Exit condition: deterministic, testable proof of concept with a reproducible report.
