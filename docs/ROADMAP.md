@@ -7,6 +7,7 @@ Status: IN PROGRESS
 
 - [x] Create the GitHub repository.
 - [x] Initialize research scope and protocol documents.
+- [x] Add minimal package metadata for editable installation into the pinned SAM-TTA environment.
 - [x] Inspect the supplied baseline archive and record its file inventory / hashes.
 - [ ] Import the three original notebooks byte-for-byte into `notebooks/baselines/`.
 - [ ] Add a reproducibility manifest for checkpoint hashes, source revisions, runtime, and data-list hashes.
@@ -83,6 +84,7 @@ Status: IN PROGRESS
 - [ ] Add calibration and risk–coverage evaluation.
 - [x] Implement generic named-component state snapshots / rollback, scalar state storage, atomic trial commit / rollback, RNG restoration, per-submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, and state-dict metadata preservation.
 - [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
+- [x] Audit exact insertion points and document the pinned runner integration / synthetic rollback test plan.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
