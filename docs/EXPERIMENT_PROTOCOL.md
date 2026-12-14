@@ -66,7 +66,13 @@ Create disjoint evaluator-training, calibration, and final-test groups. Prefer p
 - operating threshold;
 - primary metrics and statistical analysis.
 
-If the dataset is too small for a reliable three-way split, use a pre-declared grouped cross-validation / nested development design and retain an untouched final test group if feasible. Explain limitations.
+**CVC status:** the 266-case CVC archive has already been used across all 15 video sequences for exploratory per-case harm and adaptation-loss screening. It is development evidence only; no subset of it may now be described as an untouched confirmatory test. The frame IDs are mapped to 15 video sequences using the published CVC README; see [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
+
+**Next confirmatory candidate:** audit REFUGE's subject / eye identifiers, train/calibration/test roles, and prompt provenance before using it. Do not assume image-level rows are independent or that a left/right eye pair can be split across partitions.
+
+Calibration design must account for the two gates. If the Evidence Sufficiency threshold is tuned on a calibration set and the Benefit Predictor's conformal residual quantile is computed on the same selected cases, selection can invalidate nominal conditional coverage. Prefer separate group-level calibration roles or a pre-specified cross-fitting / joint calibration procedure. Report the number of independent calibration groups; do not claim precise 90% risk control from only a handful of groups.
+
+If the dataset is too small for a reliable three-way split, use a pre-declared grouped cross-validation / nested development design and retain an untouched final test group if feasible. Any CVC grouped-CV result is exploratory because the full CVC cohort has already been examined. Explain limitations.
 
 ## Phase E — Required initial five-arm feasibility experiment
 
