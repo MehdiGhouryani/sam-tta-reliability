@@ -30,7 +30,8 @@ class PredictionControllerTests(unittest.TestCase):
             model.value = "candidate"
             counters.set("stream_step", 1)
             return CandidateEvaluation(
-                prediction="candidate-mask",
+                pre_update_prediction="source-mask",
+                candidate_prediction="candidate-mask",
                 features={"uncertainty": 0.2, "mask_disagreement": 0.1},
             )
 
@@ -40,7 +41,6 @@ class PredictionControllerTests(unittest.TestCase):
 
         outcome = run_prediction_trial(
             components,
-            pre_update_prediction="source-mask",
             trial=trial,
             decide_features=decide,
             include_rng=False,
@@ -59,13 +59,13 @@ class PredictionControllerTests(unittest.TestCase):
         def trial():
             model.value = "candidate"
             return CandidateEvaluation(
-                prediction="candidate-mask",
+                pre_update_prediction="source-mask",
+                candidate_prediction="candidate-mask",
                 features={"predicted_iou": 0.8},
             )
 
         outcome = run_prediction_trial(
             {"model": model},
-            pre_update_prediction="source-mask",
             trial=trial,
             decide_features=lambda _: type("Decision", (), {"accepted": True})(),
             include_rng=False,
@@ -81,14 +81,14 @@ class PredictionControllerTests(unittest.TestCase):
         def trial():
             model.value = "candidate"
             return CandidateEvaluation(
-                prediction="candidate-mask",
+                pre_update_prediction="source-mask",
+                candidate_prediction="candidate-mask",
                 features={"gt_mask_path": "private/mask.png"},
             )
 
         with self.assertRaisesRegex(ValueError, "forbidden field"):
             run_prediction_trial(
                 {"model": model},
-                pre_update_prediction="source-mask",
                 trial=trial,
                 decide_features=lambda _: type("Decision", (), {"accepted": True})(),
                 include_rng=False,
@@ -102,7 +102,8 @@ class PredictionControllerTests(unittest.TestCase):
         def trial():
             model.value = "candidate"
             return CandidateEvaluation(
-                prediction="secret-candidate-prediction",
+                pre_update_prediction="source-mask",
+                candidate_prediction="secret-candidate-prediction",
                 features={"uncertainty": 0.4},
             )
 
@@ -114,7 +115,6 @@ class PredictionControllerTests(unittest.TestCase):
 
         run_prediction_trial(
             {"model": model},
-            pre_update_prediction="source-mask",
             trial=trial,
             decide_features=decide,
             include_rng=False,
@@ -126,12 +126,11 @@ class PredictionControllerTests(unittest.TestCase):
 
         def trial():
             model.value = "candidate"
-            return CandidateEvaluation("candidate-mask", {"uncertainty": 0.4})
+            return CandidateEvaluation("source-mask", "candidate-mask", {"uncertainty": 0.4})
 
         with self.assertRaisesRegex(RuntimeError, "decision failed"):
             run_prediction_trial(
                 {"model": model},
-                pre_update_prediction="source-mask",
                 trial=trial,
                 decide_features=lambda _: (_ for _ in ()).throw(RuntimeError("decision failed")),
                 include_rng=False,
