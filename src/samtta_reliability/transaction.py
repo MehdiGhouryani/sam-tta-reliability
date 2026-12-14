@@ -26,6 +26,22 @@ def _to_cpu(value: Any) -> Any:
     return copy.deepcopy(value)
 
 
+
+def _copy_tensor(target: Any, source: Any) -> None:
+    """Copy a saved tensor onto its live device without tracking gradients."""
+    if not callable(getattr(target, "copy_", None)):
+        raise TypeError("captured module state must support in-place copy_")
+    try:
+        import torch
+        if isinstance(target, torch.Tensor):
+            with torch.no_grad():
+                target.copy_(source.to(device=target.device, dtype=target.dtype))
+            return
+    except ImportError:
+        pass
+    target.copy_(source)
+
+
 def _optional_rng_snapshot() -> dict[str, Any]:
     state: dict[str, Any] = {"python": random.getstate()}
     try:
@@ -86,6 +102,7 @@ class StateStore:
 class StateSnapshot:
     component_states: dict[str, Any]
     training_modes: dict[str, dict[str, bool]]
+    module_runtime: dict[str, dict[str, Any]]
     rng_state: dict[str, Any] | None
 
 
@@ -99,6 +116,7 @@ def capture_state(
         raise ValueError("at least one stateful component is required")
     states: dict[str, Any] = {}
     modes: dict[str, dict[str, bool]] = {}
+    runtime: dict[str, dict[str, Any]] = {}
     for name, component in components.items():
         if not name or not callable(getattr(component, "state_dict", None)):
             raise TypeError(f"component {name!r} must expose state_dict()")
@@ -111,11 +129,26 @@ def capture_state(
                 for module_name, module in component.named_modules()
                 if hasattr(module, "training")
             }
+            buffers_fn = getattr(component, "named_buffers", None)
+            parameters_fn = getattr(component, "named_parameters", None)
+            buffers = {
+                buffer_name: _to_cpu(buffer)
+                for buffer_name, buffer in buffers_fn()
+            } if callable(buffers_fn) else {}
+            parameters = {
+                parameter_name: {
+                    "requires_grad": bool(parameter.requires_grad),
+                    "grad": _to_cpu(parameter.grad) if parameter.grad is not None else None,
+                }
+                for parameter_name, parameter in parameters_fn()
+            } if callable(parameters_fn) else {}
+            runtime[name] = {"buffers": buffers, "parameters": parameters}
         elif hasattr(component, "training"):
             modes[name] = {"": bool(component.training)}
     return StateSnapshot(
         component_states=states,
         training_modes=modes,
+        module_runtime=runtime,
         rng_state=_optional_rng_snapshot() if include_rng else None,
     )
 
@@ -135,6 +168,7 @@ def restore_state(
             f"unexpected={sorted(actual - expected)}"
         )
     module_maps: dict[str, dict[str, Any]] = {}
+    runtime_maps: dict[str, dict[str, Any]] = {}
     for name, component in components.items():
         saved_modes = snapshot.training_modes.get(name, {})
         if callable(getattr(component, "named_modules", None)):
@@ -142,6 +176,20 @@ def restore_state(
             if set(modules) != set(saved_modes):
                 raise ValueError(f"module structure differs for component {name!r}")
             module_maps[name] = modules
+            saved_runtime = snapshot.module_runtime.get(name, {"buffers": {}, "parameters": {}})
+            buffers_fn = getattr(component, "named_buffers", None)
+            parameters_fn = getattr(component, "named_parameters", None)
+            buffers = dict(buffers_fn()) if callable(buffers_fn) else {}
+            parameters = dict(parameters_fn()) if callable(parameters_fn) else {}
+            if set(buffers) != set(saved_runtime["buffers"]):
+                raise ValueError(f"buffer structure differs for component {name!r}")
+            if set(parameters) != set(saved_runtime["parameters"]):
+                raise ValueError(f"parameter structure differs for component {name!r}")
+            runtime_maps[name] = {
+                "buffers": buffers,
+                "parameters": parameters,
+                "saved": saved_runtime,
+            }
         elif saved_modes and not (set(saved_modes) == {""} and hasattr(component, "training")):
             raise ValueError(f"component {name!r} cannot restore nested training modes")
 
@@ -149,6 +197,17 @@ def restore_state(
         component.load_state_dict(_to_cpu(snapshot.component_states[name]))
         saved_modes = snapshot.training_modes.get(name, {})
         if name in module_maps:
+            runtime = runtime_maps[name]
+            for buffer_name, buffer in runtime["buffers"].items():
+                _copy_tensor(buffer, runtime["saved"]["buffers"][buffer_name])
+            for parameter_name, parameter in runtime["parameters"].items():
+                saved_parameter = runtime["saved"]["parameters"][parameter_name]
+                parameter.requires_grad_(saved_parameter["requires_grad"])
+                saved_grad = saved_parameter["grad"]
+                parameter.grad = (
+                    None if saved_grad is None
+                    else saved_grad.to(device=parameter.device, dtype=parameter.dtype).clone()
+                )
             for module_name, mode in saved_modes.items():
                 module_maps[name][module_name].training = mode
         elif saved_modes:
