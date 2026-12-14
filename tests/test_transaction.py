@@ -85,6 +85,13 @@ class FakeModule(FakeStateful):
         self.running = FakeTensor(2)
         self.weight = FakeParameter(3, grad=FakeTensor(4))
 
+    def state_dict(self):
+        return {"value": self.value, "weight": self.weight.clone()}
+
+    def load_state_dict(self, state):
+        self.value = state["value"]
+        self.weight.copy_(state["weight"])
+
     def named_modules(self, prefix=""):
         yield prefix, self
         for name, child in self.children.items():
