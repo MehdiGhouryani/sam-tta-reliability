@@ -46,11 +46,12 @@ CVC-ColonDB sequence grouping is now mapped from the published 380-frame README 
 - [Controller execution specification](docs/CONTROLLER_EXECUTION_SPEC.md): defines temporary trial updates, incremental benefit targets, two-stage decisions, and exact rollback requirements.
 - [Group-level calibration design](docs/CALIBRATION_DESIGN.md): implements finite-sample group-conformal bounds and documents why the small CVC sequence count cannot support a finite 90% interval with only three calibration groups.
 - **Mask-blind inference contract:** `src/samtta_reliability/inference.py` rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
+- **SAM-TTA transaction adapter:** `src/samtta_reliability/samtta_adapter.py` enforces a complete registry for student, anchor, SBCT, both optimizers, scheduler, and mutable counters.
 - [Prediction-fragmentation extractor](docs/FRAGMENTATION_BASELINE.md): computes disagreement ratio, component statistics, trajectory deltas, and optional disagreement-region entropy.
 - **Offline HA evaluator:** computes harmful accepted area from source / adapted masks and ground truth. HA is strictly an offline outcome, never an online feature.
 - [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
 
-The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, generic transaction snapshot / restore, and group-conformal calibrator are now implemented and unit-tested, but none is yet integrated with the upstream SAM-TTA loop or trained on a benefit-prediction dataset.
+The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, expanded transaction snapshot / restore, SAM-TTA state registry adapter, and group-conformal calibrator are implemented and unit-tested. They are not yet wired into the pinned upstream SAM-TTA loop, and no benefit predictor has been trained.
 
 ## Repository map
 
