@@ -52,7 +52,7 @@ class SamTTAAdapterTests(unittest.TestCase):
                 optimizer=FakeStateful("optimizer"),
                 sbct_optimizer=FakeStateful("sbct_optimizer"),
                 scheduler=FakeStateful("scheduler"),
-                counters=StateStore(w_max=0.0),
+                counters=StateStore(w_max=0.0, stream_step=0),
             )
 
 
