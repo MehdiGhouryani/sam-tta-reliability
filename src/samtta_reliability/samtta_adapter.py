@@ -53,9 +53,11 @@ def build_samtta_state_registry(
         raise ValueError(
             f"counters missing required keys: {sorted(required_counters - set(counter_state))}"
         )
-    if not isinstance(counter_state["w_max"], (int, float)) or not math.isfinite(counter_state["w_max"]) or counter_state["w_max"] < 0:
+    w_max = counter_state["w_max"]
+    if type(w_max) not in (int, float) or not math.isfinite(w_max) or w_max < 0:
         raise ValueError("counter w_max must be finite and non-negative")
-    if not isinstance(counter_state["stream_step"], int) or counter_state["stream_step"] < 0:
+    stream_step = counter_state["stream_step"]
+    if type(stream_step) is not int or stream_step < 0:
         raise ValueError("counter stream_step must be a non-negative integer")
 
     identities: dict[int, str] = {};
