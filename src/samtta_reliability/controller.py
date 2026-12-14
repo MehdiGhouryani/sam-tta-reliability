@@ -14,7 +14,8 @@ from .transaction import TrialOutcome, run_trial
 class CandidateEvaluation:
     """Candidate output and only the unlabeled features used for its decision."""
 
-    prediction: Any
+    pre_update_prediction: Any
+    candidate_prediction: Any
     features: Mapping[str, Any]
 
 
@@ -31,23 +32,28 @@ class PredictionOutcome:
 def _clone_prediction(value: Any) -> Any:
     if callable(getattr(value, "detach", None)) and callable(getattr(value, "clone", None)):
         return value.detach().clone()
+    if isinstance(value, dict):
+        return {key: _clone_prediction(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_clone_prediction(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_clone_prediction(item) for item in value)
     return copy.deepcopy(value)
 
 
 def run_prediction_trial(
     components: Mapping[str, Any],
     *,
-    pre_update_prediction: Any,
     trial: Callable[[], CandidateEvaluation],
     decide_features: Callable[[Mapping[str, float]], Any],
     include_rng: bool = True,
 ) -> PredictionOutcome:
     """Commit a candidate prediction or deploy the pre-update prediction.
 
+    The trial must return both predictions and the unlabeled feature vector.
     The decision callback receives only a validated scalar feature mapping.
     Ground-truth evaluation must happen after this function returns.
     """
-    source_prediction = _clone_prediction(pre_update_prediction)
     feature_names: tuple[str, ...] = ()
 
     def decide(candidate: CandidateEvaluation) -> Any:
@@ -64,10 +70,10 @@ def run_prediction_trial(
         decide,
         include_rng=include_rng,
     )
-    prediction = (
-        source_prediction
+    prediction = _clone_prediction(
+        outcome.value.pre_update_prediction
         if outcome.rolled_back
-        else _clone_prediction(outcome.value.prediction)
+        else outcome.value.candidate_prediction
     )
     return PredictionOutcome(
         prediction=prediction,
