@@ -73,18 +73,19 @@ Exact duplicates must never be split across Train / Calibration / Test. A publis
 
 ## 6. Exploratory unlabeled-signal screen
 
-The archive also contains one per-case adaptation-loss record for each seed. The loss terms are computed from the anchor / student model outputs in the adaptation loop; the logging patch records the same loss tensors and does not change their computation. The current GT-derived box prompt remains a protocol limitation.
+The archive also contains one per-case adaptation-loss record for each seed. In the pinned upstream loop (`methods/adaptation_samtta.py`, commit `f69bcdb`), `loss_iou` is computed as `1 - mean(pred_iou_predictions)` from the current student prediction before `fabric.backward` and `optimizer.step`. The logging patch writes that same tensor after the step but does not change its computation. Thus this particular signal is available before the current optimizer update and does not directly read the target mask. However, the run's box prompt is still GT-derived, and the recorded three-seed average is not available in a single deployment run.
 
 For a purely exploratory screen, each loss was averaged over the three seeds and compared with the offline label `mean delta_dice < 0`. Treating a higher loss as a higher harm score gave:
 
 | Logged adaptation signal | AUROC for harmful Dice cases | Spearman correlation with delta Dice |
 |---|---:|---:|
-| IoU loss | 0.685 | −0.049 |
-| Total loss | 0.671 | −0.040 |
+| IoU loss (mean over three seeds) | 0.685 | −0.049 |
+| Total loss (mean over three seeds) | 0.671 | −0.040 |
+| IoU loss (single-seed AUROC: seed 0 / 1 / 2) | 0.659 / 0.660 / 0.680 | — |
 | Dice loss | 0.531 | +0.036 |
 | Entropy loss | 0.435 | +0.113 |
 
-Interpretation: IoU / total loss are possible weak candidate signals, but their monotonic association with the size of Dice change is negligible in this cohort. A sequence-cluster bootstrap gives broad 95% intervals (IoU loss AUROC 0.536–0.791; total loss 0.546–0.759), and leave-one-sequence-out AUROC ranges are 0.651–0.720 and 0.632–0.688 respectively. This is an **exploratory same-cohort screen**, not held-out validation, calibration, or evidence of a useful gate. No threshold was selected.
+Interpretation: IoU / total loss are possible weak candidate signals, but their monotonic association with the size of Dice change is negligible in this cohort. In a single-seed setting, IoU-loss AUROC ranges from 0.659 to 0.680. A sequence-cluster bootstrap of the three-seed mean gives broad 95% intervals (IoU loss AUROC 0.536–0.791; total loss 0.546–0.759), and leave-one-sequence-out AUROC ranges are 0.651–0.720 and 0.632–0.688 respectively. This is an **exploratory same-cohort screen**, not held-out validation, calibration, or evidence of a useful gate. No threshold was selected.
 
 ## 7. Critical limitations
 
