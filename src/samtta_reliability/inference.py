@@ -26,7 +26,15 @@ def _find_forbidden_keys(value: Any, prefix: str = "") -> list[str]:
         for key, child in value.items():
             normalised = _normalise_key(key)
             path = f"{prefix}.{key}" if prefix else str(key)
-            if normalised in {_normalise_key(item) for item in _FORBIDDEN_KEYS}:
+            forbidden_exact = {_normalise_key(item) for item in _FORBIDDEN_KEYS}
+            forbidden_token = any(
+                token in normalised
+                for token in ("mask", "label", "groundtruth", "annotation")
+            )
+            gt_prompt_key = normalised.startswith("gt") and any(
+                token in normalised for token in ("bbox", "box", "point")
+            )
+            if normalised in forbidden_exact or forbidden_token or gt_prompt_key:
                 found.append(path)
             found.extend(_find_forbidden_keys(child, path))
     elif isinstance(value, (list, tuple)):
@@ -52,7 +60,10 @@ class PromptSpec:
             raise ValueError("prompt coordinates must be finite")
         if not self.source.strip():
             raise ValueError("prompt source must be recorded")
-        if self.derived_from_test_gt:
+        source_key = _normalise_key(self.source)
+        if self.derived_from_test_gt or any(
+            token in source_key for token in ("oracle", "groundtruth", "gtmask", "maskderived")
+        ):
             raise ValueError("Track B prompt must not be derived from test Ground Truth")
 
 
