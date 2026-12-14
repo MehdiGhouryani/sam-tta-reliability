@@ -12,7 +12,13 @@ def _to_cpu(value: Any) -> Any:
     if hasattr(value, "detach") and hasattr(value, "cpu") and hasattr(value, "clone"):
         return value.detach().cpu().clone()
     if isinstance(value, dict):
-        return type(value)((key, _to_cpu(item)) for key, item in value.items())
+        result = copy.copy(value)
+        result.clear()
+        for key, item in value.items():
+            result[key] = _to_cpu(item)
+        if hasattr(value, "_metadata"):
+            result._metadata = copy.deepcopy(value._metadata)
+        return result
     if isinstance(value, list):
         return [_to_cpu(item) for item in value]
     if isinstance(value, tuple):
