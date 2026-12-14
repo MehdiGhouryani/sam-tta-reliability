@@ -43,32 +43,27 @@ Status: IN PROGRESS
 Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
 
 ## M3 — CVC-ColonDB initial feasibility study
-Status: BLOCKED pending sequence metadata, output recovery, and prompt protocol
+Status: BLOCKED pending verified sequence metadata and prompt-independent protocol
 
 - [x] Select CVC-ColonDB as the first feasibility candidate.
-- [x] Reopen and inspect the exact archived CVC notebook; verify its historical E0 + three-seed run completed.
-- [x] Confirm the notebook already writes per-case E0 / seed CSVs into its Kaggle output ZIP.
-- [x] Record that the official 266-row list has image / mask pairs but no patient / video identifiers.
-- [x] Add [CVC feasibility audit](CVC_FEASIBILITY_AUDIT.md) and a fail-closed [source-mapping grouping auditor](../scripts/audit_cvc_grouping.py).
-- [x] Recover the historical `samtta_v1_cvc_outputs.zip` and validate all four 266-row per-case CSVs.
-- [x] Quantify image-level harm / benefit across the three seeds; 57/266 cases (21.4%) have negative mean Dice change.
-- [x] Screen logged unsupervised adaptation losses as exploratory candidate signals; no threshold or calibration selected.
-- [ ] Obtain and verify a documented frame-to-sequence / patient mapping for the exact 380-image release; do not infer groups from numeric frame IDs.
-- [ ] Review repeated image-mask pairs and same-image / different-mask pairs.
-- [ ] Freeze a prompt source independent of test Ground Truth for the primary track; retain the existing oracle-box run as Track A only.
+- [x] Inspect the archived CVC notebook and confirm its historical E0 + three-seed run completed.
+- [x] Recover the Kaggle output ZIP and validate all four aligned 266-row per-case CSVs.
+- [x] Quantify image-level harm / benefit: 57/266 cases (21.4%) have negative mean Dice change across three seeds; 49/266 worsen in all three.
+- [x] Screen logged adaptation losses as exploratory candidate signals; no threshold or calibration selected.
+- [x] Add per-case effects CSV, aggregate JSON, and [CVC per-case report](CVC_PER_CASE_RESULTS.md).
+- [x] Extend the grouping auditor to detect exact duplicate image-mask pairs and identical-image / different-mask cases.
+- [ ] Review repeated image-mask pairs and resolve same-image / different-mask cases.
+- [ ] Obtain and verify documented frame-to-sequence / patient IDs for this exact 380-image release; do not infer groups from numeric frame IDs.
+- [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
-- [ ] Verify group-disjoint Train / Calibration / Test feasibility; report the actual number of groups and images per group.
-- [ ] Freeze the final-test protocol before inspecting final-test labels.
-
-Detailed findings: [CVC per-case results](CVC_PER_CASE_RESULTS.md).
+- [ ] Verify group-disjoint Train / Calibration / Test feasibility and report the number of groups and images per group.
 - [ ] Freeze the final-test protocol before inspecting final-test labels.
 - [ ] Run the five required arms: SAM, SAM-TTA, Evidence Sufficiency only, Calibrated Benefit Prediction only, and Full method.
-- [ ] Quantify per-case Dice / HD95 gains and losses under the chosen prompt track.
-- [ ] Compare harmful updates prevented, useful updates retained, acceptance rate, improvement, risk calibration, and computational cost.
-- [ ] Compare candidate unlabeled signals against development labels only and remove Evidence Sufficiency if it adds no value.
+- [ ] Compare harmful updates prevented, useful updates retained, acceptance rate, net improvement, calibration, and computation cost.
+- [ ] Remove Evidence Sufficiency if it adds no meaningful value.
 - [ ] Report a go / no-go recommendation.
 
-Exit condition: feasibility report with per-case distributions, paired tests, and explicit prompt provenance.
+Exit condition: a leakage-safe five-arm feasibility report with per-case distributions, group-level protocol, and explicit prompt provenance.
 
 ## M4 — Proof of concept
 Status: IN PROGRESS
