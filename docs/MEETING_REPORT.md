@@ -37,10 +37,10 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 
 - Two-gate decision policy interface implemented.
 - Generic transactional snapshot / restore now preserves state-dict metadata, submodule train/eval modes, non-persistent buffers, parameter gradients / requires-grad flags, and Python / NumPy / PyTorch RNG state.
-- SAM-TTA registry adapter implemented for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; real upstream runner wiring remains open.
+- SAM-TTA registry adapter implemented for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; it normalizes the upstream tensor-valued `w_max` into a rollback-safe scalar and protects the zero-weight denominator. Real upstream runner wiring remains open.
 - Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
 - Mask-blind inference input contract rejects nested GT / label / mask paths, oracle prompt provenance, and missing group / prompt provenance.
-- **77 automated tests pass** on GitHub Actions (Python 3.11).
+- **83 automated tests pass** on GitHub Actions (Python 3.11).
 - Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
