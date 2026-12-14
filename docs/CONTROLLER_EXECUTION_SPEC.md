@@ -98,6 +98,33 @@ At minimum, the snapshot registry for the pinned upstream code must include:
 
 The new `samtta_reliability.transaction` module provides `capture_state` / `restore_state`, a `StateStore` wrapper for scalar state such as `w_max`, and `run_trial` to execute a candidate update, commit it on acceptance, and restore on rejection or exception. It is not yet wired into the upstream runner. Every mutable scalar / counter must be included in the snapshot registry; it must never be left outside.
 
+## 8. SAM-TTA state registry adapter
+
+The repository now provides `src/samtta_reliability/samtta_adapter.py` to require an explicit registry of the mutable upstream components:
+
+| Registry key | Pinned upstream object |
+|---|---|
+| `student` | `model` |
+| `anchor` | `anchor_model` |
+| `sbct` | `transform_auto` |
+| `optimizer` | Fabric-wrapped main optimizer |
+| `sbct_optimizer` | `optimizer_auto` |
+| `scheduler` | main scheduler |
+| `counters` | `StateStore(w_max=0.0, stream_step=0)` |
+
+The adapter rejects missing components, duplicate object aliases, and incomplete registries. Use `run_samtta_trial(...)` around the complete update / teacher-update / candidate-inference callback. The decision callback must receive only unlabeled features and return an object with a boolean `accepted` field.
+
+The transaction layer now snapshots:
+- every registered component's `state_dict`, preserving PyTorch-style state-dict metadata;
+- every submodule's individual train / eval mode (not just the root module);
+- named module buffers, including non-persistent buffers;
+- parameter `requires_grad` flags and existing gradients;
+- Python, NumPy, PyTorch CPU, and CUDA RNG state where available.
+
+It validates component and module topology before restoring. This is a stronger generic foundation, but it is **not yet a verified integration with the actual Fabric-wrapped SAM-TTA objects**. The next integration test must run against the pinned upstream environment and compare exact hashes / values before and after a deliberately rejected update.
+
+The trial callback must retain both pre-update and candidate predictions. If accepted, deploy the candidate prediction; if rejected, deploy the pre-update prediction after restoring the state. Never compute either the decision or candidate features from the test mask.
+
 ## 8. Test-time data-loader separation
 
 The pinned upstream test loader constructs boxes from the GT mask in `datasets/ISIC_test.py` and `datasets/NII_test.py`. `get_prompts()` uses those boxes for box prompts and the GT masks for point prompts. The SAM-TTA loop also reads `gt_masks_test` to derive `num_insts`. Therefore the upstream test loader is not a valid Track B inference interface.
