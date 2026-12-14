@@ -112,6 +112,17 @@ class MaskBlindInferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not be derived"):
             validate_unlabeled_record(record)
 
+
+    def test_rejects_gt_box_source_alias(self):
+        record = {
+            "case_id": "c001",
+            "image": object(),
+            "group_id": "sequence-1",
+            "prompt": PromptSpec("box", (1.0, 2.0, 3.0, 4.0), "gt_box"),
+        }
+        with self.assertRaisesRegex(ValueError, "not be derived"):
+            validate_unlabeled_record(record)
+
     def test_rejects_unknown_prompt_kind(self):
         record = {
             "case_id": "c001",
