@@ -48,11 +48,13 @@ The notebook itself marked the file `verified=false` because its pin manifest ha
 | Method / metric basis | Dice mean | Dice SD | HD95 mean | HD95 SD |
 |---|---:|---:|---:|---:|
 | Source-only, native 2-D | 86.6106 | — | 27.3156 | — |
-| SAM-TTA, native 2-D, 3 seeds | 89.1276 | 0.1557 | 20.3608 | 0.3623 |
+| SAM-TTA, native 2-D, 3 seeds | 89.1237 | 0.1484 | 20.3678 | 0.3566 |
 | Source-only, repository-compatible 1024-padded | 86.5912 | — | 9.1997 | — |
-| SAM-TTA, repository-compatible 1024-padded, 3 seeds | 89.1094 | 0.1536 | 7.7712 | 0.1162 |
+| SAM-TTA, repository-compatible 1024-padded, 3 seeds | 89.1058 | 0.1472 | 7.7743 | 0.1093 |
 
 The SAM-TTA paper's arXiv v2 Table III reports CVC-ColonDB: Source SAM Dice / HD95 = 87.58 / 8.20; SAM-TTA = 89.08 / 7.28. The paper is published in IEEE Transactions on Image Processing (2026, volume 35, pages 10745–10756; DOI 10.1109/TIP.2026.3732647). These paper values are a reference, not proof that our archived run reproduces the paper.
+
+**Per-case finding:** the recovered output bundle contains aligned E0 and three-seed per-case CSVs. Mean Dice gain is +2.5132 points, but 57/266 cases (21.4%) have a negative mean Dice change across seeds and 49/266 worsen in all three seeds. See [CVC per-case results](CVC_PER_CASE_RESULTS.md).
 
 **Metric caution:** native true-2D HD95 and the repository-compatible padded HD95 are different calculations. The pinned upstream `Model.decode` returns each mask with shape `(1,H,W)`, and `utils/eval_utils.py:calculate_metrics` passes this directly to MedPy's `binary.hd95` without squeezing the singleton dimension. The official-code path therefore computes a depth-1 3-D surface distance for a 2-D image. The notebook flags this artefact. The paper defines HD95 only at a high level and does not specify enough geometry / implementation detail to identify the exact table calculation. The padded value is numerically closer to the paper table, but must not be selected solely because of that match.
 
