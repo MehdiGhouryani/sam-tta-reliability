@@ -60,29 +60,69 @@ The stored `w_max` is a Python float and is included in the transaction. The den
 
 ## 3. Per-case transaction boundary
 
-The following operations must be inside one `trial` callback:
+The pinned `train_sam` already computes a student prediction before the optimizer steps (`pred_masks`) and another prediction after the update. The first prediction is currently used for the adaptation loss but is not retained for deployment if a candidate update is rejected. Preserve both outputs explicitly.
+
+Use `run_prediction_trial` from this package. Its trial callback must perform, in order:
 
 1. candidate SBCT image transform;
-2. student and anchor forward passes;
+2. student and anchor forward passes, retaining the pre-update student prediction;
 3. unsupervised loss construction;
 4. backward and main optimizer step;
 5. SBCT optimizer step;
 6. scheduler step and gradient clearing;
 7. EMA / anchor update;
-8. post-update candidate prediction and unlabeled feature extraction.
+8. post-update candidate prediction;
+9. extraction of scalar unlabeled features from pre-update / candidate predictions.
 
-The pre-update prediction is computed before this callback and retained separately. The callback returns both predictions plus the unlabeled feature record. The decision callback receives only those features and frozen calibration objects.
+Return a `CandidateEvaluation`:
 
-`run_samtta_trial(state_registry, trial, decide)` then:
-- keeps the candidate state if accepted;
-- restores student, anchor, SBCT, both optimizers, scheduler, counters, modes, buffers, gradients, and RNG if rejected or if trial / decision raises.
+```python
+CandidateEvaluation(
+    pre_update_prediction=pre_update_prediction,
+    candidate_prediction=candidate_prediction,
+    features={
+        "predicted_iou_before": float(...),
+        "predicted_iou_after": float(...),
+        "mask_disagreement": float(...),
+        "fragmentation_delta": float(...),
+    },
+)
+```
+
+Then call:
+
+```python
+outcome = run_prediction_trial(
+    state_registry,
+    trial=trial_callback,
+    decide_features=lambda features: decide_update_from_features(features),
+)
+deployed_prediction = outcome.prediction
+```
+
+The controller snapshots before the trial, validates the feature vector, and passes **only the scalar feature mapping** to the decision callback. On rejection it restores the registered state and returns the pre-update prediction; on acceptance it keeps the candidate state and returns the candidate prediction. If feature validation or decision-making raises, it restores state and re-raises.
 
 After the transaction returns, increment `counters.stream_step` regardless of acceptance. It represents consumed cases, not accepted updates; do not increment it inside the trial callback.
 
-## 4. Prediction used for offline scoring
+## 4. Prompt and Ground-Truth separation
 
-- Accepted: score the candidate prediction.
-- Rejected: score the retained pre-update prediction.
+The pinned upstream helper `utils.eval_utils.get_prompts` has two behaviors:
+- `box`: returns the loader's `bboxes`, which `datasets/NII_test.py` derives from the test mask;
+- `point`: calls `get_point_prompts(gt_masks, ...)`, directly reading the test mask.
+
+Both are oracle prompts. The current `NIIDataset` also reads each test mask and creates instance boxes before the model sees the case. Therefore, the current loader cannot be called Track B merely because the controller itself receives no mask argument.
+
+- **Track A:** retain the official oracle-box protocol for paper-faithful reproduction; label it explicitly.
+- **Track B:** use an image-only test dataset and a frozen human-provided or image-only prompt provider. The prompt provider must not load mask paths or derive coordinates from masks. All five arms receive the same prompt record.
+- For Track B, do not use the current point-prompt path. Do not use the current GT-derived box path.
+- Ground-truth masks belong to a separate evaluator keyed by `case_id`. The evaluator runs only after the prediction has been selected and committed / rolled back. It must not share its mask object with the trial, feature extractor, decision callback, or online logger.
+
+The upstream batch currently also includes GT masks and weak / strong mask augmentations, plus instance counts used only for an unused reduction path in `train_sam`. Remove these unused label-dependent operations from the Track B runner rather than retaining them as hidden dependencies.
+
+## 5. Prediction used for offline scoring
+
+- Accepted: score the candidate prediction returned by `outcome.prediction`.
+- Rejected: score the retained pre-update prediction returned by `outcome.prediction`.
 - Source-SAM arm: score the frozen source prediction without creating a trial.
 - Standard SAM-TTA arm: use the same transaction boundary but a decision callback that always accepts.
 - Evidence-only, Benefit-only, and Full: use the corresponding frozen gate configuration.
@@ -103,5 +143,5 @@ Only after the decision and any rollback are complete may a separate evaluator r
 
 - Fabric's optimizer wrapper exposes `state_dict` / `load_state_dict`; its model wrapper delegates them to the wrapped module. The exact runtime behavior still needs the synthetic integration test.
 - Multi-device runs require a synchronized accept / reject decision across ranks. Start with a single-device integration test; do not claim DDP safety until all ranks share one decision and restore consistently.
-- The upstream loader currently returns GT-derived prompts and mask-derived instance counts. This patch map does not solve Track B prompt generation; that loader must be replaced separately.
+- The upstream loader currently returns GT-derived prompts and mask-derived instance counts. Track B requires the separate image-only loader and prompt provider specified above.
 - The original per-case metric block currently uses variables left over from a loop over prediction masks. Refactor it to score each case explicitly before using it in the five-arm runner.
