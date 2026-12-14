@@ -1,42 +1,72 @@
-# Supervisor meeting brief — draft
+# Supervisor meeting brief — 15 December 2026
 
-## Project objective
+## Objective
 
-Investigate whether harmful per-case updates occur during SAM-TTA on medical image segmentation and whether an unlabeled controller can prevent those updates without rejecting too many useful updates.
+Test whether a controller can reject harmful SAM-TTA updates without discarding too many useful updates. The required method remains:
 
-## Proposed approach
+1. Evidence Sufficiency.
+2. Calibrated Benefit Prediction.
 
-A two-stage controller is being considered:
+The five required arms are Source SAM, standard SAM-TTA, Evidence-only, Benefit-only, and Full method. The two-stage combination is a hypothesis, not an established novelty claim.
 
-1. Evidence Sufficiency: reject cases whose unlabeled signals fall outside a validated evidence region.
-2. Calibrated Benefit/Risk Prediction: estimate the change in segmentation quality relative to source SAM and accept an update only when a pre-defined calibrated criterion is met.
+## What the archived CVC run shows
 
-The method is a hypothesis, not a finalized contribution. Gate 1 will be removed if it does not add measurable value.
+The recovered Kaggle output contains four aligned 266-case CSVs (source SAM and SAM-TTA seeds 0/1/2).
 
-## What the existing archive tells us
+| Result | Archived CVC outcome |
+|---|---:|
+| Source Dice | 86.61 |
+| SAM-TTA Dice, mean ± SD | 89.12 ± 0.15 |
+| Mean Dice gain | +2.51 points |
+| Cases with negative mean Dice change | 57 / 266 (21.4%) |
+| Cases worse in all three seeds | 49 / 266 (18.4%) |
 
-- CVC-ColonDB archived run: 266 official pairs; source-only native Dice 86.61; SAM-TTA native Dice 89.13 ± 0.16 over three seeds.
-- The CVC notebook reports a separate padded metric path; its HD95 is not directly interchangeable with native 2-D HD95.
-- The Pancreas archived CSV-order run reports 258/1,000 cases with lower Dice after SAM-TTA despite an aggregate Dice gain.
-- Existing EviATTA code uses ground-truth-derived boxes and annotated GT pixels; those runs need protocol changes before being used as strict unlabeled TTA evidence.
+All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap gives a 95% interval of 14.7%–32.3% for the harmful-case rate. Harm is highly heterogeneous: sequence 13 has 12/14 harmful cases; sequence 15 has 1/17.
 
-All figures are archived notebook outputs, not yet freshly reproduced in this repository.
+**Interpretation:** the archived run confirms that aggregate improvement coexists with per-case degradation under the paper's oracle-box protocol. This does not prove that a controller can predict or prevent harm.
 
-## First experiment
+## Critical limitations
 
-Before implementing a controller:
-1. Verify CVC prompt provenance and data independence.
-2. Reproduce the source SAM and SAM-TTA baseline on the same frozen stream.
-3. Export per-case paired Dice / HD95.
-4. Quantify the rate and severity of harmful updates.
-5. Test whether candidate unlabeled signals can predict harm on development data.
+- The archived CVC prompts are boxes derived from test GT masks. This is Track A reproduction, not prompt-independent inference.
+- The original SAM-TTA loader also reads test masks to build prompts and derive instance counts. Track B requires a new mask-blind inference loader.
+- All 15 CVC sequences have already been used in exploratory analysis. CVC is development evidence, not an untouched final test.
+- With only 15 independent CVC sequences, a 9/3/3 group split leaves three benefit-calibration groups; group-conformal 90% intervals are then infinite. CVC cannot support a strong finite-sample risk-control claim with that split.
+- REFUGE's prior EviATTA notebook used 400 training and 400 validation cases, not T. The official challenge page documents GT for training; authorized GT access for the 400-case T subset remains unverified.
 
-## Planned comparison
+## Implementation progress
 
-Source SAM; standard SAM-TTA; Evidence-only; Benefit-prediction-only; Full method. A direct published selective-adaptation baseline will be added if its protocol can be matched fairly.
+- Two-gate decision policy interface implemented.
+- Generic full-state snapshot / restore and atomic trial commit / rollback utilities implemented, including scalar state storage and RNG restoration.
+- Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
+- Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
+- No benefit predictor has been trained; no five-arm experiment has been run.
 
-## Decisions requested
+## Research-positioning
 
-- Confirm CVC-ColonDB as the first feasibility dataset, subject to prompt-provenance audit.
-- Confirm whether the study should prioritize per-case rollback or also consider partial / local update acceptance.
-- Confirm the desired primary harm definition and clinically meaningful Dice degradation threshold before final-test analysis.
+Direct overlap exists with:
+- COQR / prediction-fragmentation case routing;
+- AETTA and TEGDA label-free segmentation quality estimation;
+- MORPHEUS post-adaptation accuracy prediction / TTA method selection;
+- TTA action-identifiability work;
+- RALC calibrated local adoption of segmentation updates.
+
+A generic evidence gate plus calibrated benefit prediction is not a sufficient novelty claim. The testable distinction is incremental per-case benefit prediction for a stateful SAM-TTA update, calibrated commit / rollback, and exact restoration of the full SAM-TTA state. This must be compared against the direct baselines.
+
+## Decisions / next actions
+
+1. Verify a labelled, authorized, untouched evaluation set among the four existing datasets; do not assume REFUGE T masks are available.
+2. Freeze a prompt-independent source shared by all five arms (train-only prompt proposer or documented user-supplied prompt).
+3. Implement the mask-blind Track B loader and pre-commit feature export.
+4. Integrate the transaction helper with student, EMA anchor, SBCT, both optimizers, scheduler, running variables, and RNG.
+5. Train the benefit predictor on training groups; freeze Stage 1 on support-calibration groups; calibrate Stage 2 on separate eligible groups.
+6. Run the five required arms and report harm prevented, useful updates retained, coverage, Dice / HD95, calibration, and compute.
+7. Remove Evidence Sufficiency if it adds no measurable value over Benefit-only and direct routing baselines.
+
+## Key repository documents
+
+- [Professor requirements](PROFESSOR_REQUIREMENTS.md)
+- [CVC per-case results](CVC_PER_CASE_RESULTS.md)
+- [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md)
+- [Calibration design](CALIBRATION_DESIGN.md)
+- [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md)
+- [Roadmap](ROADMAP.md)
