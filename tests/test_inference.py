@@ -14,7 +14,6 @@ class MaskBlindInferenceTests(unittest.TestCase):
             "image": object(),
             "group_id": "sequence-1",
             "prompt": PromptSpec("box", (10.0, 20.0, 80.0, 90.0), "frozen_train_only_proposer"),
-            "group_id": "sequence-1",
         })
         self.assertEqual(case.case_id, "c001")
         self.assertEqual(case.group_id, "sequence-1")
