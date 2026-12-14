@@ -116,6 +116,8 @@ The adapter rejects missing components, duplicate object aliases, and incomplete
 
 The pinned upstream requirements specify Lightning Fabric 2.4.0. Its `_FabricOptimizer` exposes `state_dict()` and `load_state_dict()`, while `_FabricModule` delegates those calls to its wrapped model. Source checked: [Fabric 2.4.0 wrappers.py](https://github.com/Lightning-AI/pytorch-lightning/blob/2.4.0/src/lightning/fabric/wrappers.py). This confirms the wrapper interfaces, but does not replace a runtime integration test with the exact SAM-TTA environment.
 
+For the upstream `w_max`, use `update_w_max(counters, w)` inside the trial callback and divide the detached IoU weight by its returned denominator. The upstream currently stores a scalar tensor in the local `w_max`; the adapter normalizes this to a Python float so it is explicitly snapshotted. It also applies an epsilon denominator when all observed weights are zero, avoiding a possible (0/0). Keep `stream_step` as the processed-case counter and increment it **after** the trial decision, so a rejected update does not rewind the data stream.
+
 The transaction layer now snapshots:
 - every registered component's `state_dict`, preserving PyTorch-style state-dict metadata;
 - every submodule's individual train / eval mode (not just the root module);
