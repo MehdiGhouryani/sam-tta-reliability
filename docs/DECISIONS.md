@@ -72,6 +72,22 @@ Status: ACCEPTED
 
 TEGDA, AETTA, MORPHEUS, COQR, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA.
 
+
+## D-015 — Predict incremental action benefit
+Status: ACCEPTED
+
+For each candidate update in the stateful stream, train and calibrate against the incremental outcome relative to the current pre-update state: `delta_dice_local` and `delta_hd95_local`. Also report cumulative change relative to frozen source SAM, but do not use that source-relative quantity as the rollback target after earlier updates have been committed. See [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md).
+
+## D-016 — REFUGE T-mask access is unresolved
+Status: OPEN
+
+The official REFUGE challenge page documents GT provision for the 400 training images and describes the other 800 as testing images. Third-party data-preparation documentation lists a `REFUGE-Test-GT.zip`, but its provenance / authorization is not verified. Do not treat the 400-case T split as a scored confirmatory set until the reference masks are obtained from an authorized source and verified. See [REFUGE prior-run audit](REFUGE_PRIOR_RUN_AUDIT.md).
+
+## D-017 — Trial-state rollback and grouped calibration foundations
+Status: IMPLEMENTED AS GENERIC UTILITIES; SAM-TTA INTEGRATION OPEN
+
+The repository now contains a fail-closed two-gate decision policy, named-component state snapshot / restore primitives, and group-level split-conformal interval calibration. These are generic tested foundations only. They are not yet connected to the SAM-TTA runner, and no benefit predictor has been trained. Group-level conformal calibration also makes the CVC limitation explicit: three benefit-calibration sequences cannot produce a finite 90% group-level radius.
+
 ## Open questions
 
 - Does the exact CVC 380-image release's sequence mapping also correspond one-to-one with patients? Sequence groups are verified; patient IDs are not.
@@ -82,4 +98,6 @@ TEGDA, AETTA, MORPHEUS, COQR, RALC, and sequential risk monitoring overlap with 
 - Which prompt-independent protocol is appropriate for the intended application?
 - Can the proposed evaluator predict global metric change better than prediction-fragmentation / disagreement features?
 - Can complete SAM-TTA state be snapshotted and restored without prohibitive runtime / memory overhead?
+- Can an authorized, scored REFUGE T-mask package be obtained, or should another existing labelled dataset serve as the confirmatory set?
+- Is the test inference path fully mask-blind after replacing the upstream GT-derived prompt / instance-count loader?
 - What are the licensing / citation conditions for each dataset and upstream implementation?
