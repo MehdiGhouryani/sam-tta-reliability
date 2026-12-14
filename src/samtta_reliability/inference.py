@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
+import math
 from typing import Any, Mapping
 
 
@@ -11,6 +12,7 @@ _FORBIDDEN_KEYS = {
     "mask", "masks", "gt", "gtmask", "gtmasks", "gt_mask", "gt_masks",
     "groundtruth", "ground_truth", "label", "labels", "label_path",
     "mask_path", "bbox_gt", "gt_bbox", "point_gt", "gt_point",
+    "target_mask", "targetmask", "annotation", "annotations", "ground_truth_path", "gt_path",
 }
 
 
@@ -46,6 +48,8 @@ class PromptSpec:
         expected = 4 if self.kind == "box" else 2
         if len(self.coordinates) != expected:
             raise ValueError(f"{self.kind} prompt requires {expected} coordinates")
+        if any(not math.isfinite(value) for value in self.coordinates):
+            raise ValueError("prompt coordinates must be finite")
         if not self.source.strip():
             raise ValueError("prompt source must be recorded")
         if self.derived_from_test_gt:
@@ -57,7 +61,7 @@ class UnlabeledCase:
     case_id: str
     image: Any
     prompt: PromptSpec
-    group_id: str | None = None
+    group_id: str
 
 
 def validate_unlabeled_record(record: Mapping[str, Any]) -> UnlabeledCase:
@@ -75,12 +79,12 @@ def validate_unlabeled_record(record: Mapping[str, Any]) -> UnlabeledCase:
     case_id = str(record["case_id"]).strip()
     if not case_id:
         raise ValueError("case_id must not be empty")
-    group_id = record.get("group_id")
-    if group_id is not None and not str(group_id).strip():
-        raise ValueError("group_id must be non-empty when supplied")
+    if "group_id" not in record or not str(record["group_id"]).strip():
+        raise ValueError("group_id is required for group-disjoint evaluation")
+    group_id = record["group_id"]
     return UnlabeledCase(
         case_id=case_id,
         image=record["image"],
         prompt=prompt,
-        group_id=None if group_id is None else str(group_id),
+        group_id=str(group_id),
     )
