@@ -18,6 +18,7 @@ Pinned upstream repository: https://github.com/JianghaoWu/SAM-TTA/tree/f69bcdbad
 4. For each decoded mask, the loader calls `cv2.boundingRect(mask)`, then `expand_bbox(..., expand_ratio=0.0)`, and appends the resulting rectangle to `bboxes`.
 5. `utils/eval_utils.py:get_prompts` returns `bboxes` whenever `cfg.prompt == "box"`. The alternative `point` path calls `get_point_prompts(gt_masks, ...)`, which is also ground-truth-derived.
 6. `methods/adaptation_samtta.py:train_sam` calls `get_prompts(cfg, bboxes_test, gt_masks_test)` and passes the resulting prompt to both anchor and student model forwards.
+7. The same loop derives `num_insts` from `gt_masks_test` before optional instance reduction. This is another test-mask-dependent control path, even though CVC has one foreground instance per image and the mask is not used as a direct adaptation loss target.
 
 For the box setting, the prompt returned to SAM is therefore the bounding rectangle of the target mask. The adaptation losses are formed from model / teacher predictions and do not directly optimize against the target mask, but the model still receives a target-location prompt derived from that mask. Ground truth is also used for offline metric calculation.
 
@@ -54,7 +55,7 @@ Purpose: reproduce the published SAM-TTA benchmark and measure per-case adaptati
 - Use the same oracle-box convention for every method in this track.
 - Clearly label every result as `oracle-box`.
 - Do not describe this track as fully annotation-free end-to-end inference.
-- The controller may use only permitted unlabeled predictions and model-state signals; it must not read the mask behind the prompt for its features or decision.
+- The controller may use only permitted unlabeled predictions and model-state signals; it must not read the mask behind the prompt for its features or decision. For the archived runner, GT-derived prompt generation and the `num_insts` path must be explicitly isolated as Track A.
 - The PATS PAL method can be compared here using the same shared initial boxes and perturbation protocol, if its exact configuration and implementation are reproduced.
 
 ### Track B — prompt-independent / deployment-oriented evaluation
@@ -76,8 +77,8 @@ The archived EviATTA notebook explicitly calls `Oracle.box(i)` for initial promp
 
 ## Remaining checks
 
-- [ ] Determine whether CVC-ColonDB images can be grouped by patient / procedure / video; image count alone does not establish independent cases.
+- [x] Map CVC-ColonDB frame IDs to 15 documented video-sequence groups; patient IDs remain unverified. See [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
 - [ ] Confirm the exact upstream code and paper version used for every baseline notebook.
 - [ ] Choose and freeze a Track B prompt policy with the supervisor before implementing a non-oracle prompt experiment.
-- [ ] Ensure no target-mask-derived values enter the controller feature vector, calibration inputs, thresholds, or online decision.
+- [ ] Build a Track B test loader that never exposes target masks, mask-derived prompts, or mask-derived instance counts to the model / controller.
 - [ ] Verify PATS's paper identifier / publication status and reproduce its prompt-refinement method before using it as a formal comparator.
