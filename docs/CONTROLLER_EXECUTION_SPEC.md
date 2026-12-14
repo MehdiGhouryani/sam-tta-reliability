@@ -104,8 +104,10 @@ The pinned upstream test loader constructs boxes from the GT mask in `datasets/I
 
 For Track B, build a separate inference dataset / loader that yields only:
 - image;
-- independently generated / supplied prompt;
-- stable case ID and non-sensitive metadata needed for grouping / logging.
+- independently generated / supplied prompt with recorded provenance;
+- stable case ID and verified sequence / patient / volume group ID.
+
+The new `samtta_reliability.inference` contract validates this shape and rejects GT / label fields recursively, GT-derived prompts, missing prompt provenance, and missing group IDs. It is a guard at the Python record boundary, not a replacement for auditing the underlying loader.
 
 Keep GT masks in a separate offline evaluator that cannot be imported or called by the controller. For CVC's single-polyp task, the target count must be fixed by the task protocol, not inferred from the test mask. For multi-instance tasks, the prompt proposer must determine candidate instances without reading GT.
 
