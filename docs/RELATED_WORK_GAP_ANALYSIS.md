@@ -87,6 +87,17 @@ This is not a direct SAM comparator, but it is relevant to prompt adaptation and
 
 ## Additional direct prior art: quality estimation, calibrated monitoring, and SAM-specific TTA
 
+### When Is Test-Time Adaptation Identifiable from Unlabeled Evidence?
+
+- Jhawar and Wang, arXiv:2609.11235v1, 10 September 2026.
+- Paper: https://arxiv.org/abs/2609.11235
+
+This paper asks whether the unlabeled evidence channel is sufficient to identify the best TTA action at all. It formalizes **oracle-action identifiability** and proves that if two deployment worlds look identical through the permitted evidence but have different best actions, no selector using that evidence can reliably choose correctly—even with a perfect predictor and unlimited data. It also shows that order-blind summaries can fail when stateful TTA is sensitive to stream order, and that richer evidence can sometimes resolve the ambiguity.
+
+**Overlap:** extremely direct conceptual overlap with the professor's Evidence Sufficiency stage. The general principle “check whether the available unlabeled evidence is enough before trusting a selector” is already formalized. We must not claim this principle alone as new.
+
+**Difference to test:** this paper studies identifiability of deployment-level TTA actions and evidence channels, mainly on classification benchmarks. The SAM-TTA project could operationalize a case-conditional support test for a completed medical-segmentation update and combine it with a calibrated prediction of paired per-case `delta_dice` / `delta_hd95`. This is an application / operationalization hypothesis, not a proven theoretical novelty. We should derive testable ambiguity checks rather than merely adding a KNN distance threshold.
+
 ### TEGDA: Test-time Evaluation-Guided Dynamic Adaptation for Medical Image Segmentation
 
 - Zhou et al., MICCAI 2025, LNCS 15965, pp. 628–637.
@@ -113,8 +124,9 @@ AETTA estimates the accuracy of an adapted model from prediction disagreement be
 
 ### MORPHEUS: Meta Test-Time Adaptation via Neural Collapse Geometry
 
-- Danilowski et al., ICLR 2026 Test-Time Updates Workshop.
-- Paper: https://openreview.net/pdf/473e8f90937d31743c83344255ebd9e3189c69d6.pdf
+- Danilowski et al., ICLR 2026 (OpenReview listing; final proceedings metadata should be rechecked before submission).
+- Paper: https://openreview.net/forum?id=YfyApJH1Rj
+- Indexed paper summary: https://lacuna.tiptreesystems.com/work/morpheus-meta-test-time-adaptation-via-neural-collapse
 
 MORPHEUS uses source-model entropy and neural-collapse-inspired embedding geometry to predict post-adaptation accuracy and select among candidate TTA methods before running adaptation, using regression models and one forward pass.
 
