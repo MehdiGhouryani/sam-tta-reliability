@@ -79,7 +79,7 @@ class StateStore:
 @dataclass(frozen=True)
 class StateSnapshot:
     component_states: dict[str, Any]
-    training_modes: dict[str, bool]
+    training_modes: dict[str, dict[str, bool]]
     rng_state: dict[str, Any] | None
 
 
@@ -99,8 +99,14 @@ def capture_state(
         if not callable(getattr(component, "load_state_dict", None)):
             raise TypeError(f"component {name!r} must expose load_state_dict()")
         states[name] = _to_cpu(component.state_dict())
-        if hasattr(component, "training"):
-            modes[name] = bool(component.training)
+        if callable(getattr(component, "named_modules", None)):
+            modes[name] = {
+                module_name: bool(module.training)
+                for module_name, module in component.named_modules()
+                if hasattr(module, "training")
+            }
+        elif hasattr(component, "training"):
+            modes[name] = {"": bool(component.training)}
     return StateSnapshot(
         component_states=states,
         training_modes=modes,
@@ -125,7 +131,17 @@ def restore_state(
     for name, component in components.items():
         component.load_state_dict(_to_cpu(snapshot.component_states[name]))
         if name in snapshot.training_modes:
-            component.train(snapshot.training_modes[name])
+            saved_modes = snapshot.training_modes[name]
+            if callable(getattr(component, "named_modules", None)):
+                modules = dict(component.named_modules())
+                if set(modules) != set(saved_modes):
+                    raise ValueError(f"module structure differs for component {name!r}")
+                for module_name, mode in saved_modes.items():
+                    modules[module_name].training = mode
+            elif set(saved_modes) == {""} and hasattr(component, "training"):
+                component.training = saved_modes[""]
+            elif saved_modes:
+                raise ValueError(f"component {name!r} cannot restore nested training modes")
     if restore_rng and snapshot.rng_state is not None:
         _restore_rng(snapshot.rng_state)
 
