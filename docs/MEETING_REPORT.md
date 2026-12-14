@@ -38,6 +38,8 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Two-gate decision policy interface implemented.
 - Generic full-state snapshot / restore and atomic trial commit / rollback utilities implemented, including scalar state storage and RNG restoration.
 - Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
+- Mask-blind inference input contract implemented; it rejects test GT / label fields, GT-derived prompts, and missing group / prompt provenance.
+- **67 automated tests pass** on GitHub Actions.
 - Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
