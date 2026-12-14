@@ -81,15 +81,17 @@ Status: IN PROGRESS
 - [ ] Integrate fragmentation features and HA with exported CVC per-case metrics.
 - [ ] Implement the benefit / risk evaluator only if development results justify it.
 - [ ] Add calibration and risk–coverage evaluation.
-- [x] Implement generic named-component state snapshots / rollback, scalar state storage, and atomic trial commit / rollback with RNG restoration; upstream SAM-TTA integration remains open.
+- [x] Implement generic named-component state snapshots / rollback, scalar state storage, atomic trial commit / rollback, RNG restoration, per-submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, and state-dict metadata preservation.
+- [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
-- [ ] Integrate the snapshot registry with SAM-TTA student, anchor, SBCT, both optimizers, scheduler, running state, and stream counters.
+- [ ] Wire the SAM-TTA registry into the pinned upstream Fabric runner and verify exact rollback against real model / optimizer / scheduler objects.
 - [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
 - [ ] Fit the calibrator on permitted, untouched group-level calibration data after a benefit predictor exists.
 - [x] Add unit tests for the mask-blind inference contract.
-- [ ] Add unit tests for end-to-end leakage boundaries and exact rollback in the pinned SAM-TTA runtime.
+- [x] Add unit tests for the SAM-TTA registry, alias rejection, and all-component rollback using stateful test doubles.
+- [ ] Add end-to-end leakage tests and exact rollback in the pinned SAM-TTA runtime.
 
 Exit condition: deterministic, testable proof of concept with a reproducible report.
 
