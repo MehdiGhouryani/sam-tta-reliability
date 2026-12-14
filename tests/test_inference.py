@@ -12,6 +12,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         case = validate_unlabeled_record({
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("box", (10.0, 20.0, 80.0, 90.0), "frozen_train_only_proposer"),
             "group_id": "sequence-1",
         })
@@ -22,6 +23,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("box", (1.0, 2.0, 3.0, 4.0), "human_prompt"),
             "gt_mask": object(),
         }
@@ -32,6 +34,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("point", (1.0, 2.0), "human_prompt"),
             "metadata": {"label_path": "private/mask.png"},
         }
@@ -42,6 +45,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("box", (1.0, 2.0, 3.0, 4.0), "oracle_box", True),
         }
         with self.assertRaisesRegex(ValueError, "not be derived"):
@@ -51,6 +55,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("point", (1.0, 2.0), ""),
         }
         with self.assertRaisesRegex(ValueError, "source must be recorded"):
@@ -60,15 +65,37 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("box", (1.0, 2.0), "human_prompt"),
         }
         with self.assertRaisesRegex(ValueError, "requires 4 coordinates"):
+            validate_unlabeled_record(record)
+
+
+    def test_requires_group_id(self):
+        record = {
+            "case_id": "c001",
+            "image": object(),
+            "prompt": PromptSpec("point", (1.0, 2.0), "human_prompt"),
+        }
+        with self.assertRaisesRegex(ValueError, "group_id is required"):
+            validate_unlabeled_record(record)
+
+    def test_rejects_nonfinite_prompt_coordinates(self):
+        record = {
+            "case_id": "c001",
+            "image": object(),
+            "group_id": "sequence-1",
+            "prompt": PromptSpec("point", (float("nan"), 2.0), "human_prompt"),
+        }
+        with self.assertRaisesRegex(ValueError, "coordinates must be finite"):
             validate_unlabeled_record(record)
 
     def test_rejects_unknown_prompt_kind(self):
         record = {
             "case_id": "c001",
             "image": object(),
+            "group_id": "sequence-1",
             "prompt": PromptSpec("mask", (1.0,), "human_prompt"),
         }
         with self.assertRaisesRegex(ValueError, "prompt kind"):
