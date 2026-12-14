@@ -47,6 +47,17 @@ For each case, `delta_dice` is the mean of its three SAM-TTA seed Dice values mi
 
 This is direct evidence that the archived SAM-TTA run improves the aggregate while degrading a material subset of cases. It supports the *existence* of the reliability problem under the archived oracle-box setup; it does not show that a controller can predict or prevent those failures.
 
+### Sequence-cluster uncertainty
+
+Because the 266 images come from 15 video sequences, the image-level harm fraction is not an independent-binomial estimate. A 50,000-resample cluster bootstrap (resampling the 15 sequences and retaining all frames in each selected sequence) gives:
+
+- Harmful-case rate: 21.4%; 95% percentile interval **14.7%–32.3%**.
+- Mean Dice change: +2.51 points; 95% percentile interval **+1.05 to +4.58** points.
+
+Harm is heterogeneous across sequences: sequence 13 has 12/14 harmful cases (85.7%), sequence 10 has 3/4 (75.0%), and sequence 15 has 1/17 (5.9%). The dataset README describes sequence 13 as having poor viewpoints and sequence 10 as short with few viewpoints. This is consistent with a possible sequence / image-quality effect, but does not establish causation.
+
+Machine-readable bootstrap output: [cvc_sequence_cluster_bootstrap.json](../results/cvc_sequence_cluster_bootstrap.json). These intervals are exploratory and do not turn the fully examined CVC cohort into a confirmatory test.
+
 ## 4. Per-case HD95
 
 Using native `hd95_pool` (lower is better):
