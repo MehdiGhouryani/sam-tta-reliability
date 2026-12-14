@@ -76,6 +76,52 @@ EATA-C combines EATA's reliable / non-redundant sample selection and Fisher anti
 
 **Implication:** PATS is a relevant comparator for prompt refinement and robustness to perturbed boxes under an oracle-box protocol. It is not a ready-made prompt-independent Track B solution.
 
+## Recent medical-segmentation TTA and stopping baselines (2025–2026)
+
+### SicTTA: Single-image continual test-time adaptation for medical image segmentation
+
+- Wu et al., *Medical Image Analysis*, Volume 108, Article 103859, February 2026.
+- DOI: https://doi.org/10.1016/j.media.2025.103859
+- PubMed: https://pubmed.ncbi.nlm.nih.gov/41207141/
+
+SicTTA targets single-image continual medical segmentation. It selects source-friendly target images using class-compact-density analysis, maintains a FIFO pool of source-friendly images / features, and uses similarity-driven feature fusion with source-aligned batch enhancement for later images. It reports results on fundus and heart segmentation.
+
+**Overlap:** it is a direct contemporary continual medical-segmentation TTA baseline and already addresses per-image suitability / selection for adaptation. A broad claim that the project introduces evidence-based sample selection for medical TTA would overlap.
+
+**Difference to test:** SicTTA selects source-friendly samples and stabilizes feature statistics; it does not, in the published abstract, estimate the paired counterfactual effect of a completed SAM-TTA update and transactionally restore the full student / anchor / SBCT / optimizer state. Include it as an external method only if the dataset, model, and prompt protocol can be matched fairly.
+
+### CertainTTA: Estimating uncertainty for test-time adaptation on medical image segmentation
+
+- Dong et al., DOI: https://doi.org/10.1016/j.inffus.2025.103300
+- Publisher record: https://www.sciencedirect.com/science/article/pii/S1566253525003732
+
+CertainTTA constructs a probabilistic source model using variational inference and Gaussian parameter priors, then estimates target-prediction uncertainty from the predictive posterior.
+
+**Overlap:** uncertainty estimation for medical segmentation TTA is already established. Entropy or uncertainty alone cannot be presented as a novel Evidence Sufficiency signal.
+
+**Difference to test:** the proposed SAM-TTA controller would use uncertainty only as one feature and would have to demonstrate added value for predicting incremental paired quality change and deciding whether to commit a completed update. Compare its uncertainty signal / calibration where implementation permits.
+
+### Uncertainty-guided test-time optimization for longitudinal medical imaging
+
+- Chun et al., *Medical Physics*, 53(1), e70206, January 2026.
+- DOI: https://doi.org/10.1002/mp.70206
+- PubMed: https://pubmed.ncbi.nlm.nih.gov/41423658/
+
+This work selects a patient-specific personalization checkpoint by minimizing predictive uncertainty (MC Dropout or deep ensembles) using longitudinal prior scans.
+
+**Overlap:** uncertainty-guided stopping / checkpoint selection for patient-specific segmentation is already published. A generic uncertainty-based stop rule is not a novel contribution.
+
+**Difference to test:** the setting relies on longitudinal patient-specific prior scans and selects a checkpoint along a personalization trajectory; our candidate is a per-case accept / rollback decision in a SAM-TTA stream, where a rejected update must restore all optimizer, teacher, SBCT, and running state. This distinction needs a direct experiment.
+
+### When Online Adaptation Hurts: Parameter-Frozen Test-Time Ensembling for Continual Medical Image Segmentation
+
+- Huang, arXiv:2609.21412, 18 September 2026.
+- Preprint: https://arxiv.org/abs/2609.21412
+
+This work proposes parameter-frozen inference enhancement through anatomy-preserving scale / flip views and probability averaging, reporting improved cardiac MRI stream results over source-only and several online-adaptation baselines in its reported setup.
+
+**Implication:** source-only and standard SAM-TTA are not enough as the only non-adaptive references. If feasible under the same architecture / prompt constraints, include a parameter-frozen multi-view ensemble as a strong inference-only control. Do not assume adaptation is necessarily preferable.
+
 ## Other related direction
 
 ### Balanced Prompt Adaptation against Entropy-Induced Collapse for Episodic Test-Time Binary Segmentation
@@ -152,6 +198,9 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 The combined ingredients are already represented across prior work:
 
 - evidence sufficiency / action identifiability: Jhawar & Wang (arXiv:2609.11235);
+- single-image continual medical TTA / source-friendly sample selection: SicTTA (MedIA 2026);
+- uncertainty-based medical TTA and checkpoint stopping: CertainTTA and Chun et al. (Medical Physics 2026);
+- parameter-frozen continual inference enhancement: Huang (arXiv:2609.21412);
 - per-case accept / rollback routing: COQR;
 - prediction-fragmentation risk signals: COQR;
 - label-free accuracy estimation and recovery: AETTA;
@@ -196,4 +245,6 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 - [ ] Verify PATS paper identifier / venue; code-level prompt provenance is now audited.
 - [ ] Inspect PATS's full PAL / E-SBCT ablations and reproduce its shared-box protocol if used as a comparator.
 - [ ] Verify EATA-C's segmentation datasets, adaptation unit, and official implementation.
+- [x] Add SicTTA (MedIA 2026), CertainTTA, and uncertainty-guided longitudinal TTO (Medical Physics 2026) to the overlap audit.
+- [x] Add parameter-frozen multi-view inference as a possible strong non-adaptive control.
 - [ ] Search for any additional work published after these preprints before finalizing novelty.
