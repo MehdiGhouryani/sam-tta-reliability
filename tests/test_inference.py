@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from samtta_reliability.inference import PromptSpec, validate_unlabeled_record
+from samtta_reliability.inference import PromptSpec, validate_unlabeled_features, validate_unlabeled_record
 
 
 class MaskBlindInferenceTests(unittest.TestCase):
@@ -122,6 +122,25 @@ class MaskBlindInferenceTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "not be derived"):
             validate_unlabeled_record(record)
+
+
+    def test_accepts_scalar_mask_derived_prediction_features(self):
+        features = validate_unlabeled_features({
+            "mask_disagreement": 0.12,
+            "pred_mask_entropy": 0.31,
+            "predicted_iou": 0.87,
+        })
+        self.assertEqual(features["mask_disagreement"], 0.12)
+
+    def test_rejects_gt_feature_names(self):
+        with self.assertRaisesRegex(ValueError, "gt_mask_area"):
+            validate_unlabeled_features({"gt_mask_area": 120.0})
+
+    def test_rejects_non_scalar_or_nonfinite_features(self):
+        with self.assertRaisesRegex(TypeError, "numeric scalar"):
+            validate_unlabeled_features({"uncertainty": [0.1, 0.2]})
+        with self.assertRaisesRegex(ValueError, "must be finite"):
+            validate_unlabeled_features({"uncertainty": float("inf")})
 
     def test_rejects_unknown_prompt_kind(self):
         record = {
