@@ -81,7 +81,7 @@ Status: IN PROGRESS
 - [ ] Integrate fragmentation features and HA with exported CVC per-case metrics.
 - [ ] Implement the benefit / risk evaluator only if development results justify it.
 - [ ] Add calibration and risk–coverage evaluation.
-- [x] Implement generic named-component state snapshots / rollback with RNG restoration primitives; upstream SAM-TTA integration remains open.
+- [x] Implement generic named-component state snapshots / rollback, scalar state storage, and atomic trial commit / rollback with RNG restoration; upstream SAM-TTA integration remains open.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
 - [ ] Integrate the snapshot registry with SAM-TTA student, anchor, SBCT, both optimizers, scheduler, running state, and stream counters.
