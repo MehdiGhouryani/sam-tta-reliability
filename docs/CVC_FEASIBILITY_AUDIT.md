@@ -1,6 +1,6 @@
 # CVC-ColonDB feasibility audit — initial findings
 
-**Status: archived output recovered and per-case baseline analyzed; group-disjoint, prompt-independent feasibility remains blocked pending protocol evidence.**
+**Status: archived output recovered; per-case harm quantified; all selected frames mapped to 15 documented video sequences. Prompt-independent evaluation and an untouched confirmatory test remain open.**
 
 ## 1. Exact archived artifacts inspected
 
@@ -48,20 +48,17 @@ Therefore this archived run is a **Track A paper-faithful oracle-box baseline**.
 
 This baseline remains useful for reproducing the paper and diagnosing update harm under oracle prompts. It cannot, by itself, satisfy the professor's prompt-independent final-test requirement. A separate Track B prompt source must be frozen and shared by all five methods before the primary five-arm study.
 
-## 5. Grouping and independence — currently blocked
+## 5. Grouping and independence — documented video groups recovered
 
-The pinned upstream `data/CVC/train.csv` contains only `image,label` columns. Its 266 rows identify image/mask pairs; they do not contain patient, procedure, video, or sequence IDs. The numeric filename/frame ID is not a verified patient/video group.
+The upstream SAM-TTA CSV has only `image,label` columns, but the CVC-ColonDB dataset README supplies a separate frame-number-to-sequence table. It states that the 380-image collection was extracted from 15 video studies and maps inclusive frame-number ranges to sequence IDs.
 
-Published descriptions of CVC-ColonDB are inconsistent across dataset versions / papers:
-- one review describes 380 sequential images from 15 videos;
-- another paper describes 380 images from 13 polyp video sequences / 13 patients;
-- the 2017 EndoSceneStill benchmark describes an earlier 300-image CVC-ColonDB collection from 13 sequences / 13 patients.
+The archived source mapping contains numeric filenames from this 380-image release; all 266 official SAM-TTA frame IDs fall inside the published ranges. We therefore mapped all 266 cases to 15 documented video-sequence groups. The per-sequence counts range from 4 to 39 selected cases.
 
-These differences must be resolved against the exact 380-image release used by the archived notebook. Do not infer patient/video identity from frame-number ranges or from arbitrary directory names.
+This is video-sequence grouping, not an independently verified patient-ID manifest. Use `sequence_id` as the split and bootstrap cluster; do not relabel it as patient ID without separate provenance. See [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
 
-The helper `scripts/audit_cvc_grouping.py` examines `cvc_source_mapping.csv`. It reports source directory structure, duplicate image hashes, duplicate mask hashes, repeated exact image-mask pairs, and identical-image / different-mask cases. It deliberately does not treat numeric frame IDs or unverified folder names as sequence IDs. It keeps the Train / Calibration / Test split blocked until a documented frame-to-sequence mapping is supplied and verified.
+Hash review also found 9 exact-duplicate image groups (31 rows), 7 exact-duplicate mask groups (27 rows), 7 repeated exact image-mask pair groups (27 rows), and two identical-image / different-mask pairs (108/139 and 276/289). These pairs are both within a single documented sequence (6 and 15 respectively). They require review / sensitivity analysis and must not be treated as independent observations.
 
-## 6. Prompt-independent and group-disjoint feasibility
+## 6. Prompt-independent and confirmatory evaluation
 
 The professor's requested five-arm experiment remains:
 
@@ -71,21 +68,23 @@ The professor's requested five-arm experiment remains:
 4. Calibrated Benefit Prediction only.
 5. Full method.
 
-Before this five-arm experiment can be interpreted as a leakage-safe final evaluation, two independent protocol items remain unresolved:
+The sequence grouping metadata is now available for a group-disjoint design, but the current 266-case labels have already been used across all 15 sequences for exploratory harm and signal analysis. Do not describe a newly selected subset of these cases as an untouched final test.
 
-- **Prompt:** a prompt-generation source independent of test masks must be frozen. The archived oracle-box track is retained only as a clearly labelled reproduction / diagnostic track.
-- **Groups:** obtain and verify frame-to-video / patient group IDs for the exact dataset release. Only then assign disjoint Train / Calibration / Test groups.
+Two separate requirements remain:
 
-The CVC collection has only a small number of underlying video / patient groups relative to its image count. Even if a verified mapping is recovered, the effective sample size for three group-disjoint partitions may be limited. Report group counts and images per group before deciding whether the evaluator can be trained and calibrated credibly.
+- **Prompt:** freeze a prompt-generation source independent of test masks. The archived oracle-box run remains Track A reproduction / diagnostic only. A train-only prompt proposer or documented human-provided prompts are possible Track B candidates; all five arms must share identical prompts.
+- **Confirmatory test:** use an untouched dataset / split for confirmatory claims. REFUGE is the next candidate, subject to its own patient/eye grouping and prompt audit. CVC can continue as exploratory development evidence and grouped-CV pilot data, with that status stated explicitly.
+
+Fifteen sequence groups are a small effective sample for a three-way train/calibration/test design. Report sequence counts and sizes, and avoid overconfident calibration claims from only a few calibration sequences.
 
 ## 7. Immediate actions
 
-1. Review the repeated image/mask pairs and the two identical-image / different-mask pairs.
-2. Obtain a documented sequence/patient mapping for this exact CVC release.
-3. Freeze the prompt-independent Track B protocol.
-4. Only after steps 2–3, freeze group-disjoint Train / Calibration / Test assignments.
-5. Modify the runner to export pre-commit unlabeled features; the recovered ZIP does not retain prediction masks.
-6. Execute the professor's five required arms only after the protocol is frozen.
+1. Visually review the two identical-image / different-mask pairs (108/139 and 276/289) using the original Kaggle input data.
+2. Preserve the recovered CVC 266-case results as exploratory development evidence; do not claim an untouched CVC test set.
+3. Audit REFUGE patient/eye grouping and prompt provenance for a confirmatory evaluation.
+4. Freeze a prompt-independent Track B source, preferably a train-only prompt proposer or documented human prompts.
+5. Modify the SAM-TTA runner to export pre-commit unlabeled features and predictions; the recovered ZIP does not retain prediction masks.
+6. Freeze the train/calibration/test protocol before running the five required arms on the confirmatory split.
 
 ## 8. External dataset evidence reviewed
 
@@ -109,3 +108,9 @@ The recovered per-case exports show:
 - An exploratory screen of the logged adaptation losses found AUROC 0.685 for IoU loss and 0.671 for total loss when ranking Dice-harm cases, but Spearman correlations with the magnitude of Dice change were close to zero. This is same-cohort exploration, not held-out validation or calibration.
 
 The archive's prompt is GT-derived oracle box and its mapping has no verified patient/video IDs. Therefore these findings support the existence of per-case harm under the paper-faithful oracle-box protocol, but do not satisfy the professor's prompt-independent, group-disjoint final-test requirements. The output also has no prediction masks, so mask-fragmentation and uncertainty features cannot be reconstructed. Full details and machine-readable files: [per-case report](CVC_PER_CASE_RESULTS.md), [case effects CSV](../results/cvc_colondb_case_effects.csv), and [summary JSON](../results/cvc_colondb_initial_feasibility_summary.json).
+
+## 10. Sequence-level grouping result
+
+The published frame-range mapping assigns all 266 official cases to 15 video sequences. Case counts for sequence IDs 1–15 are: 23, 12, 15, 15, 14, 38, 6, 15, 32, 4, 39, 14, 14, 8, and 17. Sequence 13 contains 12 Dice-harm cases among 14 selected images, while sequence 15 contains 1 among 17. This variation reinforces that image-level percentages must not be treated as independent-patient estimates. The per-sequence table is in [sequence summary CSV](../results/cvc_sequence_group_summary.csv), and the per-case CSV now includes `sequence_id`.
+
+All 15 groups have already appeared in the exploratory outcome / loss-signal screen. The current CVC cohort is therefore development-only for future feature selection and threshold fitting; use an untouched dataset / split for confirmatory claims.
