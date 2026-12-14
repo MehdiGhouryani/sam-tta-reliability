@@ -1,5 +1,6 @@
 """Utilities for reliability analysis of SAM-TTA experiments."""
 
+from .controller import CandidateEvaluation, PredictionOutcome, run_prediction_trial
 from .decision import (
     BenefitBounds,
     BenefitPolicy,
@@ -9,6 +10,7 @@ from .decision import (
     decide_update,
     evidence_sufficient,
 )
+from .inference import validate_unlabeled_features
 from .samtta_adapter import (
     build_samtta_state_registry,
     run_samtta_trial,
@@ -27,8 +29,10 @@ __version__ = "0.1.0"
 __all__ = [
     "BenefitBounds",
     "BenefitPolicy",
+    "CandidateEvaluation",
     "EvidenceLimits",
     "EvidenceObservation",
+    "PredictionOutcome",
     "StateStore",
     "TrialOutcome",
     "UpdateDecision",
@@ -37,7 +41,9 @@ __all__ = [
     "decide_update",
     "evidence_sufficient",
     "restore_state",
+    "run_prediction_trial",
     "run_samtta_trial",
     "run_trial",
     "update_w_max",
+    "validate_unlabeled_features",
 ]
