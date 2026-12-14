@@ -59,7 +59,7 @@ Published descriptions of CVC-ColonDB are inconsistent across dataset versions /
 
 These differences must be resolved against the exact 380-image release used by the archived notebook. Do not infer patient/video identity from frame-number ranges or from arbitrary directory names.
 
-A new helper, `scripts/audit_cvc_grouping.py`, examines `cvc_source_mapping.csv`. It reports source directory structure and exact duplicate image hashes but deliberately does not treat numeric frame IDs or unverified folder names as sequence IDs. It will keep the Train / Calibration / Test split blocked until a documented frame-to-sequence mapping is supplied and verified.
+The helper `scripts/audit_cvc_grouping.py` examines `cvc_source_mapping.csv`. It reports source directory structure, duplicate image hashes, duplicate mask hashes, repeated exact image-mask pairs, and identical-image / different-mask cases. It deliberately does not treat numeric frame IDs or unverified folder names as sequence IDs. It keeps the Train / Calibration / Test split blocked until a documented frame-to-sequence mapping is supplied and verified.
 
 ## 6. Prompt-independent and group-disjoint feasibility
 
