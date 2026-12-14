@@ -25,7 +25,7 @@ Status: IN PROGRESS
 - [ ] Reconcile source-only Dice and HD95 metric-definition gaps against the paper.
 - [ ] Re-run or independently validate source SAM and SAM-TTA on the frozen CVC stream.
 - [ ] Export aligned per-case source and post-adaptation predictions / metrics.
-- [ ] Determine patient / procedure / video grouping for CVC.
+- [x] Map all 266 CVC frame IDs to 15 documented video-sequence groups; keep sequence IDs distinct from unverified patient IDs.
 
 Exit condition: trusted per-case CVC tables with protocol, metric, and independence caveats resolved or documented.
 
@@ -42,8 +42,8 @@ Status: IN PROGRESS
 
 Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
 
-## M3 — CVC-ColonDB initial feasibility study
-Status: BLOCKED pending verified sequence metadata and prompt-independent protocol
+## M3 — CVC-ColonDB exploratory feasibility / confirmatory protocol
+Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by prompt and untouched-test requirements
 
 - [x] Select CVC-ColonDB as the first feasibility candidate.
 - [x] Inspect the archived CVC notebook and confirm its historical E0 + three-seed run completed.
@@ -52,12 +52,15 @@ Status: BLOCKED pending verified sequence metadata and prompt-independent protoc
 - [x] Screen logged adaptation losses as exploratory candidate signals; no threshold or calibration selected.
 - [x] Add per-case effects CSV, aggregate JSON, and [CVC per-case report](CVC_PER_CASE_RESULTS.md).
 - [x] Extend the grouping auditor to detect exact duplicate image-mask pairs and identical-image / different-mask cases.
-- [ ] Review repeated image-mask pairs and resolve same-image / different-mask cases.
-- [ ] Obtain and verify documented frame-to-sequence / patient IDs for this exact 380-image release; do not infer groups from numeric frame IDs.
+- [ ] Review repeated image-mask pairs and resolve same-image / different-mask cases (108/139 and 276/289).
+- [x] Recover documented frame-number-to-video-sequence mapping for the 380-image CVC release and assign all 266 cases to 15 groups.
+- [x] Record sequence-level outcome counts and identify the small effective group count (15 sequences).
+- [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
 - [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
-- [ ] Verify group-disjoint Train / Calibration / Test feasibility and report the number of groups and images per group.
-- [ ] Freeze the final-test protocol before inspecting final-test labels.
+- [ ] Audit REFUGE patient/eye grouping and prompt provenance as the next untouched confirmatory candidate.
+- [ ] Freeze the prompt-independent source shared by all five methods.
+- [ ] Freeze a group-disjoint Train / Calibration / Test protocol on an untouched dataset before inspecting its final-test labels.
 - [ ] Run the five required arms: SAM, SAM-TTA, Evidence Sufficiency only, Calibrated Benefit Prediction only, and Full method.
 - [ ] Compare harmful updates prevented, useful updates retained, acceptance rate, net improvement, calibration, and computation cost.
 - [ ] Remove Evidence Sufficiency if it adds no meaningful value.
