@@ -43,11 +43,13 @@ CVC-ColonDB sequence grouping is now mapped from the published 380-frame README 
 ## Implemented research utilities
 
 - [Per-case CVC export merger](docs/BASELINE_EXPORT.md): combines E0 and seed CSVs while enforcing exact case order and complete metrics.
+- [Controller execution specification](docs/CONTROLLER_EXECUTION_SPEC.md): defines temporary trial updates, incremental benefit targets, two-stage decisions, and exact rollback requirements.
+- [Group-level calibration design](docs/CALIBRATION_DESIGN.md): implements finite-sample group-conformal bounds and documents why the small CVC sequence count cannot support a finite 90% interval with only three calibration groups.
 - [Prediction-fragmentation extractor](docs/FRAGMENTATION_BASELINE.md): computes disagreement ratio, component statistics, trajectory deltas, and optional disagreement-region entropy.
 - **Offline HA evaluator:** computes harmful accepted area from source / adapted masks and ground truth. HA is strictly an offline outcome, never an online feature.
 - [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
 
-The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed.
+The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, generic transaction snapshot / restore, and group-conformal calibrator are now implemented and unit-tested, but none is yet integrated with the upstream SAM-TTA loop or trained on a benefit-prediction dataset.
 
 ## Repository map
 
