@@ -36,10 +36,11 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 ## Implementation progress
 
 - Two-gate decision policy interface implemented.
-- Generic full-state snapshot / restore and atomic trial commit / rollback utilities implemented, including scalar state storage and RNG restoration.
+- Generic transactional snapshot / restore now preserves state-dict metadata, submodule train/eval modes, non-persistent buffers, parameter gradients / requires-grad flags, and Python / NumPy / PyTorch RNG state.
+- SAM-TTA registry adapter implemented for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; real upstream runner wiring remains open.
 - Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
-- Mask-blind inference input contract implemented; it rejects test GT / label fields, GT-derived prompts, and missing group / prompt provenance.
-- **67 automated tests pass** on GitHub Actions.
+- Mask-blind inference input contract rejects nested GT / label / mask paths, oracle prompt provenance, and missing group / prompt provenance.
+- **77 automated tests pass** on GitHub Actions (Python 3.11).
 - Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
@@ -50,7 +51,10 @@ Direct overlap exists with:
 - AETTA and TEGDA label-free segmentation quality estimation;
 - MORPHEUS post-adaptation accuracy prediction / TTA method selection;
 - TTA action-identifiability work;
-- RALC calibrated local adoption of segmentation updates.
+- RALC calibrated local adoption of segmentation updates;
+- SicTTA (MedIA 2026) single-image continual medical TTA;
+- CertainTTA and uncertainty-guided longitudinal stopping (Medical Physics 2026);
+- parameter-frozen multi-view inference as a strong non-adaptive reference.
 
 A generic evidence gate plus calibrated benefit prediction is not a sufficient novelty claim. The testable distinction is incremental per-case benefit prediction for a stateful SAM-TTA update, calibrated commit / rollback, and exact restoration of the full SAM-TTA state. This must be compared against the direct baselines.
 
@@ -59,7 +63,7 @@ A generic evidence gate plus calibrated benefit prediction is not a sufficient n
 1. Verify a labelled, authorized, untouched evaluation set among the four existing datasets; do not assume REFUGE T masks are available.
 2. Freeze a prompt-independent source shared by all five arms (train-only prompt proposer or documented user-supplied prompt).
 3. Implement the mask-blind Track B loader and pre-commit feature export.
-4. Integrate the transaction helper with student, EMA anchor, SBCT, both optimizers, scheduler, running variables, and RNG.
+4. Wire the explicit SAM-TTA state registry into the pinned Fabric runner and verify exact rollback against real modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
 5. Train the benefit predictor on training groups; freeze Stage 1 on support-calibration groups; calibrate Stage 2 on separate eligible groups.
 6. Run the five required arms and report harm prevented, useful updates retained, coverage, Dice / HD95, calibration, and compute.
 7. Remove Evidence Sufficiency if it adds no measurable value over Benefit-only and direct routing baselines.
