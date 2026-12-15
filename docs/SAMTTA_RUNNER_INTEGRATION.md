@@ -194,7 +194,7 @@ With the pinned SAM-TTA environment active, run from the upstream repository roo
 ```bash
 PYTHONPATH=/path/to/sam-tta-reliability/src python /path/to/sam-tta-reliability/scripts/run_track_b_smoke.py \
   --upstream-root . \
-  --cfg configs/config_brats.py \
+  --cfg configs/config.py \
   --dataset CVC \
   --manifest /path/to/track_b.jsonl \
   --image-root /path/to/CVC \
