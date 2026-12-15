@@ -4,7 +4,7 @@
 
 Implement a transparent signal extractor for source-versus-adapted binary masks before training a learned evaluator. This is required because prediction fragmentation is the closest existing prior-art signal for per-case TTA reliability.
 
-Implementation: `src/samtta_reliability/fragmentation.py`.
+Implementation: `src/samtta_reliability/fragmentation.py`; scalar online feature assembly: `src/samtta_reliability/features.py`.
 
 ## Prediction-only signals
 
@@ -38,10 +38,15 @@ The paper's separate two-term z-score risk `r_k = 0.5 z(n_k) + 0.5 z(delta_k)` i
 
 - Minimum component area defaults to 16 pixels, following the medical-area threshold described in the preprint.
 - Connectivity is explicit and currently defaults to 4-neighbour connectivity. The exact connectivity convention in the reference must be verified before claiming parity.
+- Inputs must be thresholded binary masks containing only 0 / 1 values; probability maps are rejected rather than silently coerced. Threshold choice must be frozen in the experiment config.
 - Predictive entropy is binary entropy in nats, computed from the adapted foreground probability on disagreement pixels only.
 - All conventions are exposed in the output and must be stored in experiment manifests.
 
 **Important:** this is a transparent 2-D reference implementation, not a faithful COQR reproduction yet. The published preprint spans 2-D / 3-D datasets and its exact component connectivity and entropy convention must be matched before a direct numerical comparison.
+
+## Scalar prediction feature vector
+
+`build_prediction_features(...)` combines disagreement geometry, component statistics, optional entropy over disagreement pixels, optional within-case trajectory deltas, and pre-update / candidate predicted-IoU scores. It has no Ground-Truth argument and returns finite scalar features accepted by the mask-blind controller contract. This is a transparent baseline feature vector, not a trained benefit predictor.
 
 ## Offline harmful accepted area (HA)
 
