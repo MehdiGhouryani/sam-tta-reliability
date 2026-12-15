@@ -10,7 +10,7 @@ from .samtta_adapter import run_samtta_prediction_trial, update_w_max
 
 
 def _single_mask_logits(values: Any, name: str) -> Any:
-    if len(values) != 1:
+    if not isinstance(values, (list, tuple)) or len(values) != 1:
         raise ValueError(f"Track B expects exactly one {name} per image prompt")
     logits = values[0]
     if logits.ndim == 3 and logits.shape[0] == 1:
@@ -53,11 +53,43 @@ def run_pinned_samtta_case(
     }
     if set(state_registry) != required:
         raise ValueError("state_registry must be the complete seven-component SAM-TTA registry")
-    if not hasattr(image, "ndim") or image.ndim != 3 or image.shape[0] != 3:
-        raise ValueError("image must be a single CHW RGB tensor")
     if not callable(getattr(fabric, "to_device", None)):
         raise TypeError("fabric must expose to_device()")
+    if not all(callable(item) for item in (
+        dice_loss, feature_alignment_loss, momentum_update, decide_features
+    )):
+        raise TypeError("loss, EMA, and decision callbacks must be callable")
+    if not isinstance(image, torch.Tensor) or image.ndim != 3 or image.shape[0] != 3:
+        raise ValueError("image must be a single CHW RGB tensor")
+    if image.shape[1] <= 0 or image.shape[2] <= 0 or not image.is_floating_point():
+        raise ValueError("image must have positive spatial dimensions and floating-point pixels")
     image = fabric.to_device(image)
+    if not torch.isfinite(image).all():
+        raise FloatingPointError("image contains non-finite pixel values")
+
+    if isinstance(prompt, torch.Tensor):
+        if prompt.shape != (1, 4):
+            raise ValueError("box prompt must have shape [1, 4]")
+        prompt = fabric.to_device(prompt)
+        if not torch.isfinite(prompt).all():
+            raise FloatingPointError("box prompt contains non-finite coordinates")
+    elif isinstance(prompt, tuple) and len(prompt) == 2:
+        point_coords, point_labels = prompt
+        if (
+            not isinstance(point_coords, torch.Tensor)
+            or not isinstance(point_labels, torch.Tensor)
+            or point_coords.ndim != 3
+            or point_coords.shape[0] != 1
+            or point_coords.shape[2] != 2
+            or point_labels.shape != point_coords.shape[:2]
+        ):
+            raise ValueError("point prompt must contain [1, N, 2] coordinates and [1, N] labels")
+        prompt = (fabric.to_device(point_coords), fabric.to_device(point_labels))
+        if not torch.isfinite(prompt[0]).all():
+            raise FloatingPointError("point prompt contains non-finite coordinates")
+    else:
+        raise TypeError("prompt must be one SAM box tensor or point (coordinates, labels) tuple")
+
     if type(min_component_area) is not int or min_component_area < 1:
         raise ValueError("min_component_area must be a positive integer")
     if type(connectivity) is not int or connectivity not in (4, 8):
