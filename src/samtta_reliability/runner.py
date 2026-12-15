@@ -121,6 +121,26 @@ def run_pinned_samtta_case(
         transformed, _ = sbct(image)
         transformed_batch = transformed.unsqueeze(0)
 
+        pre_modes = {
+            name: bool(child.training)
+            for name, child in student.named_modules()
+        }
+        try:
+            student.eval()
+            with torch.no_grad():
+                _, pre_masks, pre_ious, _ = student(transformed_batch, [prompt])
+                if len(pre_ious) != 1:
+                    raise ValueError("Track B expects one pre-update IoU score per case")
+                pre_logits = _single_mask_logits(
+                    pre_masks, "pre-update prediction"
+                ).detach().clone()
+                pre_iou = torch.clamp(pre_ious[0].detach(), min=0, max=1).mean()
+        finally:
+            _restore_module_modes(student, pre_modes)
+
+        if not torch.isfinite(pre_logits).all():
+            raise FloatingPointError("pre-update SAM prediction contains non-finite values")
+
         with torch.no_grad():
             anchor_embeds, anchor_masks, _, anchor_res_masks = anchor(
                 transformed_batch, [prompt]
@@ -133,16 +153,12 @@ def run_pinned_samtta_case(
             len(anchor_embeds) != 1
             or len(student_embeds) != 1
             or len(anchor_masks) != 1
+            or len(student_masks) != 1
             or len(student_ious) != 1
             or len(anchor_res_masks) != 1
             or len(student_res_masks) != 1
         ):
             raise ValueError("Track B expects one prediction and one IoU score per case")
-
-        pre_logits = _single_mask_logits(student_masks, "student prediction").detach().clone()
-        if not torch.isfinite(pre_logits).all():
-            raise FloatingPointError("pre-update SAM prediction contains non-finite values")
-        pre_iou = torch.clamp(student_ious[0].detach(), min=0, max=1).mean()
 
         loss_ent = torch.zeros((), device=fabric.device)
         loss_dice = torch.zeros((), device=fabric.device)
