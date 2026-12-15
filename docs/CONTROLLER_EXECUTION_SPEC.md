@@ -150,6 +150,8 @@ Implemented and unit-tested:
 - named-component transactional snapshot / rollback, including submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, state-dict metadata, and RNG state;
 - SAM-TTA-specific registry adapter for student, anchor, SBCT, both optimizers, scheduler, and scalar counters;
 - transactional prediction selection: retain pre-update and candidate predictions, expose only validated scalar unlabeled features to the decision callback, and deploy the correct prediction after commit / rollback;
+- per-case SAM-TTA wrapper that advances `stream_step` exactly once after commit / rollback, but not after an exception;
+- Track B manifest image-size metadata and exact original-pixel to SAM resized / padded prompt coordinate conversion;
 - mask-blind inference record contract and prompt-provenance checks;
 - prediction-only scalar feature builder for disagreement geometry, fragmentation, entropy, and predicted-IoU deltas.
 
