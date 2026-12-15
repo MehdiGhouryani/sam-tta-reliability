@@ -173,7 +173,7 @@ def main() -> None:
             "features": outcome.features,
         }
         with results_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, sort_keys=True) + "\\n")
+            handle.write(json.dumps(record, sort_keys=True) + "\n")
 
         fabric.print(
             f"case={case.case_id} accepted={outcome.decision.accepted} "
