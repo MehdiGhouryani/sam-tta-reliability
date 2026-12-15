@@ -86,9 +86,12 @@ outcome = run_pinned_samtta_case(
     ),
 )
 deployed_prediction = outcome.prediction
+pre_update_prediction = outcome.pre_update_prediction
+candidate_prediction = outcome.candidate_prediction
+unlabeled_features = outcome.features
 ```
 
-The adapter moves the image to the Fabric device, then performs SBCT, anchor / student forward passes, the original unsupervised losses, both optimizer steps, scheduler step, gradient clearing, EMA update, post-update prediction, and prediction-only feature extraction inside the transaction. It clones the pre-update prediction before optimizer steps and returns the selected binary mask after commit / rollback.
+The adapter moves the image to the Fabric device, then performs SBCT, anchor / student forward passes, the original unsupervised losses, both optimizer steps, scheduler step, gradient clearing, EMA update, post-update prediction, and prediction-only feature extraction inside the transaction. It clones the pre-update prediction before optimizer steps and returns the selected binary mask, both paired predictions, and the validated scalar feature vector. The paired predictions and features are for post-decision offline evaluation / training export; never feed Ground Truth back into the decision callback.
 
 For Evidence-only, Benefit-only, and Full arms, replace the always-accept callback with the frozen evidence policy and calibrated benefit predictor. Those models and calibration thresholds do not exist yet; do not use a hand-written threshold as a substitute or report a method result before calibration.
 
