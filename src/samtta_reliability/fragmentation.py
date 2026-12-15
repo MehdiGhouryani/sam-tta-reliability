@@ -170,8 +170,8 @@ def fragmentation_features(
         truth. The exact connectivity / entropy convention must be matched
         against a reference implementation before claiming paper-level parity.
     """
-    if min_component_area < 1:
-        raise ValueError("min_component_area must be at least 1")
+    if type(min_component_area) is not int or min_component_area < 1:
+        raise ValueError("min_component_area must be a positive integer")
     if not (0.0 < entropy_eps < 0.5):
         raise ValueError("entropy_eps must be between 0 and 0.5")
 
@@ -241,8 +241,8 @@ def harmful_accepted_area(
     The numerator sums harmful retained-component area; the denominator is
     the full disagreement area, including components below the size threshold.
     """
-    if min_component_area < 1:
-        raise ValueError("min_component_area must be at least 1")
+    if type(min_component_area) is not int or min_component_area < 1:
+        raise ValueError("min_component_area must be a positive integer")
     source = _rows(source_mask, "source_mask")
     adapted = _rows(adapted_mask, "adapted_mask")
     gt = _rows(ground_truth, "ground_truth")
