@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+from pathlib import Path
 import re
 import math
 from typing import Any, Mapping
@@ -99,6 +101,74 @@ class PromptSpec:
             for token in ("oracle", "groundtruth", "gt", "gtderived", "maskderived", "target", "annotation", "label")
         ):
             raise ValueError("Track B prompt must not be derived from test Ground Truth")
+
+
+def load_unlabeled_manifest(path: str | Path) -> list["UnlabeledCase"]:
+    """Load a strict JSONL Track B manifest with no mask or label fields."""
+    entries: list[UnlabeledCase] = []
+    seen_ids: set[str] = set()
+    allowed_fields = {"case_id", "image_path", "group_id", "prompt"}
+    prompt_fields = {"kind", "coordinates", "source"}
+
+    with Path(path).open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid JSON on line {line_number}") from exc
+            if not isinstance(record, Mapping):
+                raise TypeError(f"manifest line {line_number} must contain a JSON object")
+            forbidden = _find_forbidden_keys(record)
+            if forbidden:
+                raise ValueError(
+                    f"manifest line {line_number} contains forbidden fields: {forbidden}"
+                )
+            extra = set(record) - allowed_fields
+            missing = allowed_fields - set(record)
+            if extra or missing:
+                raise ValueError(
+                    f"manifest line {line_number} fields differ: "
+                    f"missing={sorted(missing)}, extra={sorted(extra)}"
+                )
+            prompt_data = record["prompt"]
+            if not isinstance(prompt_data, Mapping):
+                raise TypeError(f"manifest line {line_number} prompt must be an object")
+            prompt_extra = set(prompt_data) - prompt_fields
+            prompt_missing = prompt_fields - set(prompt_data)
+            if prompt_extra or prompt_missing:
+                raise ValueError(
+                    f"manifest line {line_number} prompt fields differ: "
+                    f"missing={sorted(prompt_missing)}, extra={sorted(prompt_extra)}"
+                )
+            if not isinstance(record["image_path"], str) or not record["image_path"].strip():
+                raise ValueError(f"manifest line {line_number} image_path must be non-empty")
+            coordinates = prompt_data["coordinates"]
+            if not isinstance(coordinates, list):
+                raise TypeError(f"manifest line {line_number} prompt coordinates must be a list")
+            try:
+                prompt = PromptSpec(
+                    kind=str(prompt_data["kind"]),
+                    coordinates=tuple(float(value) for value in coordinates),
+                    source=str(prompt_data["source"]),
+                )
+                case = validate_unlabeled_record({
+                    "case_id": record["case_id"],
+                    "image": record["image_path"],
+                    "group_id": record["group_id"],
+                    "prompt": prompt,
+                })
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"invalid manifest line {line_number}: {exc}") from exc
+            if case.case_id in seen_ids:
+                raise ValueError(f"duplicate case_id on line {line_number}: {case.case_id}")
+            seen_ids.add(case.case_id)
+            entries.append(case)
+
+    if not entries:
+        raise ValueError("Track B manifest contains no cases")
+    return entries
 
 
 @dataclass(frozen=True)
