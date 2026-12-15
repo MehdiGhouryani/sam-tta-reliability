@@ -76,6 +76,7 @@ Exit condition: a leakage-safe five-arm feasibility report with per-case distrib
 Status: IN PROGRESS
 
 - [x] Implement a transparent 2-D prediction-fragmentation signal extractor (disagreement ratio, components, trajectory deltas, optional entropy).
+- [x] Add a prediction-only feature builder that combines fragmentation, disagreement entropy, and pre/post predicted-IoU deltas into validated scalar features.
 - [x] Implement offline harmful accepted area (HA) evaluation, explicitly separated from online features.
 - [x] Add unit tests for connectivity, area filtering, entropy, trajectory signals, and HA.
 - [x] Add a strict merger for E0 and per-seed CVC exports, preserving case order and rejecting missing / non-finite rows.
