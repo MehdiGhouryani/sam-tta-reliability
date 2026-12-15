@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from samtta_reliability.controller import CandidateEvaluation, run_prediction_trial
+from samtta_reliability.features import build_prediction_features
 from samtta_reliability.transaction import StateStore
 
 
@@ -137,6 +138,35 @@ class PredictionControllerTests(unittest.TestCase):
                 include_rng=False,
             )
         self.assertEqual(model.value, "source")
+
+
+    def test_prediction_features_drive_transactional_rejection(self):
+        model = FakeStateful("before")
+        pre_mask = [[0, 0], [0, 1]]
+        candidate_mask = [[1, 0], [0, 1]]
+
+        def trial():
+            model.value = "after"
+            features = build_prediction_features(
+                pre_mask,
+                candidate_mask,
+                pre_update_iou=0.6,
+                candidate_iou=0.4,
+                min_component_area=1,
+            )
+            return CandidateEvaluation(pre_mask, candidate_mask, features)
+
+        outcome = run_prediction_trial(
+            {"model": model},
+            trial=trial,
+            decide_features=lambda features: type(
+                "Decision", (), {"accepted": features["predicted_iou_delta"] >= 0}
+            )(),
+            include_rng=False,
+        )
+        self.assertTrue(outcome.rolled_back)
+        self.assertEqual(outcome.prediction, pre_mask)
+        self.assertEqual(model.value, "before")
 
     def test_decision_exception_rolls_back(self):
         model = FakeStateful("source")
