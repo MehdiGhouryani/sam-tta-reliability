@@ -41,7 +41,8 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Package is editable-installable; exact upstream insertion points and synthetic rollback requirements are documented in `SAMTTA_RUNNER_INTEGRATION.md`.
 - Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
 - Mask-blind inference input contract rejects nested GT / label / mask paths, oracle prompt provenance, and missing group / prompt provenance.
-- **83 automated tests pass** on GitHub Actions (Python 3.11).
+- Transactional prediction controller added: the trial retains both pre-update and candidate predictions, decision callbacks receive only validated scalar unlabeled features, and rejection deploys the pre-update prediction.
+- **92 automated tests pass** on GitHub Actions (Python 3.11).
 - Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
@@ -64,7 +65,7 @@ A generic evidence gate plus calibrated benefit prediction is not a sufficient n
 1. Verify a labelled, authorized, untouched evaluation set among the four existing datasets; do not assume REFUGE T masks are available.
 2. Freeze a prompt-independent source shared by all five arms (train-only prompt proposer or documented user-supplied prompt).
 3. Implement the mask-blind Track B loader and pre-commit feature export.
-4. Wire the explicit SAM-TTA state registry into the pinned Fabric runner and verify exact rollback against real modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
+4. Wire the state registry and prediction selector into the pinned Fabric runner and verify exact rollback against real modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
 5. Train the benefit predictor on training groups; freeze Stage 1 on support-calibration groups; calibrate Stage 2 on separate eligible groups.
 6. Run the five required arms and report harm prevented, useful updates retained, coverage, Dice / HD95, calibration, and compute.
 7. Remove Evidence Sufficiency if it adds no measurable value over Benefit-only and direct routing baselines.
