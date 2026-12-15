@@ -13,15 +13,17 @@ import shutil
 import sys
 
 
-
-def _prepare_output_artifacts(output: Path, *, overwrite: bool = False) -> tuple[Path, Path, Path, Path]:
+def _prepare_output_artifacts(
+    output: Path, *, overwrite: bool = False
+) -> tuple[Path, Path, Path, Path]:
     """Create known outputs without silently destroying an earlier smoke run."""
     output.mkdir(parents=True, exist_ok=True)
     selected = output / "selected"
     pre_update = output / "pre_update"
     candidate = output / "candidate"
     results = output / "cases.jsonl"
-    existing = [path for path in (selected, pre_update, candidate, results) if path.exists()]
+    known_paths = (selected, pre_update, candidate, results)
+    existing = [path for path in known_paths if path.exists()]
     if existing and not overwrite:
         names = ", ".join(path.name for path in existing)
         raise FileExistsError(
