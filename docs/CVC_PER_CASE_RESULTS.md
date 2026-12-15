@@ -119,7 +119,7 @@ Next:
 1. Review the two identical-image / different-mask pairs (108/139 and 276/289) using the original Kaggle input data.
 2. Audit REFUGE as the next untouched confirmatory dataset, including patient/eye grouping and prompt provenance.
 3. Freeze a prompt-independent source shared by all five methods. Keep this oracle-box result as a separate paper-reproduction track.
-4. Modify the runner to export per-case **pre-commit** unlabeled signals (at minimum disagreement / fragmentation, uncertainty, prompt perturbation sensitivity, and logged losses) without exposing test masks to the controller. Full prediction-mask retention is not required if these features are computed and exported online.
+4. Replace the upstream `train_sam` loop with the implemented single-case Track B adapter. Extend its current paired-prediction / fragmentation / predicted-IoU feature export with uncertainty and prompt-perturbation sensitivity, without exposing test masks to the controller.
 5. Run the five required arms on an untouched, group-disjoint development/calibration/test protocol and report harmful updates prevented, useful updates retained, acceptance rate, net improvement, calibration, and computation cost.
 
 Machine-readable case effects are stored in `results/cvc_colondb_case_effects.csv`; aggregate details are in `results/cvc_colondb_initial_feasibility_summary.json`.
