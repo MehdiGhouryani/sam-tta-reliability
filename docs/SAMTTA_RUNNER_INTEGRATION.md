@@ -133,7 +133,7 @@ coords = transform_prompt_to_sam_canvas(
 # point: (torch.tensor([[coords]], ...), torch.ones((1, 1), dtype=torch.int64, ...))
 ```
 
-The image-only dataset adapter now performs that check and returns the transformed image plus the transformed prompt coordinates. It never accepts a mask path or mask loader:
+The image-only dataset adapter now performs that check and returns the transformed image plus the transformed prompt coordinates. A controlled smoke stream must use one prompt kind throughout; the script infers it from the manifest and rejects mixed box / point streams. The adapter never accepts a mask path or mask loader:
 
 ```python
 import cv2
