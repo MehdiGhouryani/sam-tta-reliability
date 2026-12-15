@@ -1,6 +1,6 @@
 # Controller execution specification — trial, decide, commit or rollback
 
-**Status: implementation contract for the first controller prototype. The learned evaluator and SAM-TTA integration are not yet implemented.**
+**Status: controller foundation implemented and unit-tested; learned evaluator training, Track B prompt pipeline, and runtime SAM-TTA integration remain open.**
 
 ## 1. Confirmed upstream execution semantics
 
@@ -149,11 +149,12 @@ Implemented and unit-tested:
 - group-level split-conformal interval utility (not fitted on project data);
 - named-component transactional snapshot / rollback, including submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, state-dict metadata, and RNG state;
 - SAM-TTA-specific registry adapter for student, anchor, SBCT, both optimizers, scheduler, and scalar counters;
+- transactional prediction selection: retain pre-update and candidate predictions, expose only validated scalar unlabeled features to the decision callback, and deploy the correct prediction after commit / rollback;
 - mask-blind inference record contract and prompt-provenance checks.
 
 Not implemented / not verified:
 - benefit-predictor training and project-data calibration;
-- feature extraction from live SAM-TTA pre-update / candidate predictions;
+- implementation and validation of live feature extraction from SAM-TTA pre-update / candidate predictions;
 - Track B prompt proposer and real inference DataLoader;
 - wiring the adapter into the pinned Fabric runner and verifying rollback against real SAM-TTA objects;
 - complete five-arm experiment.
