@@ -113,8 +113,9 @@ def main() -> None:
     upstream_root = args.upstream_root.resolve()
     if not (upstream_root / "methods" / "adaptation_samtta.py").is_file():
         parser.error("--upstream-root must point to the pinned SAM-TTA repository")
-    if len([item for item in args.gpu_ids.split(",") if item.strip()]) != 1:
-        parser.error("this smoke test is single-device only; provide one GPU ID")
+    gpu_ids = [item.strip() for item in args.gpu_ids.split(",")]
+    if len(gpu_ids) != 1 or not gpu_ids[0].isdigit():
+        parser.error("this smoke test is single-device only; provide one numeric GPU ID")
     if args.max_cases < 1:
         parser.error("--max-cases must be positive")
     try:
@@ -124,7 +125,7 @@ def main() -> None:
     except (FileExistsError, NotADirectoryError) as exc:
         parser.error(str(exc))
 
-    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu_ids
+    os.environ["CUDA_VISIBLE_DEVICES"] = gpu_ids[0]
     sys.path.insert(0, str(upstream_root))
 
     import lightning as L
@@ -151,7 +152,7 @@ def main() -> None:
     cfg_args = argparse.Namespace(
         dataset=args.dataset,
         prompt="box",
-        gpu_ids=args.gpu_ids,
+        gpu_ids=gpu_ids[0],
     )
     cfg = load_config(args.cfg, cfg_args)
     cfg.out_dir = str(args.output)
@@ -197,9 +198,8 @@ def main() -> None:
     )
 
     dice_loss = DiceLoss()
-    for index, case in enumerate(dataset):
-        if index >= args.max_cases:
-            break
+    for index in range(min(len(dataset), args.max_cases)):
+        case = dataset[index]
         prompt = case.to_sam_prompt(device=fabric.device)
 
         if args.decision == "accept":
