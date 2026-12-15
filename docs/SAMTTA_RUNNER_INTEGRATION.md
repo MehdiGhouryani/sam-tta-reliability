@@ -187,7 +187,26 @@ The upstream batch currently also includes GT masks and weak / strong mask augme
 
 Only after the decision and any rollback are complete may a separate evaluator read the test mask to compute Dice / HD95 / HA. The mask must never be passed to the trial, feature extractor, decision callback, or logger.
 
-## 6. Mandatory runtime checks before any dataset run
+## 6. One-case Track B smoke test
+
+With the pinned SAM-TTA environment active, run from the upstream repository root:
+
+```bash
+PYTHONPATH=/path/to/sam-tta-reliability/src python /path/to/sam-tta-reliability/scripts/run_track_b_smoke.py \
+  --upstream-root . \
+  --cfg configs/config_brats.py \
+  --dataset CVC \
+  --manifest /path/to/track_b.jsonl \
+  --image-root /path/to/CVC \
+  --max-cases 1 \
+  --decision reject
+```
+
+The rejection path hashes the real student, anchor, SBCT, both optimizers, scheduler, counters (excluding only the expected stream-step increment), module modes, buffers, gradients, and RNG before / after the case. It aborts if the restored state differs. It also saves the pre-update, candidate, and selected masks plus the prediction-only feature vector under the output directory.
+
+Repeat with `--decision accept` to verify the commit path. This is a smoke test, not a calibrated method experiment; it does not read or score Ground Truth.
+
+## 7. Mandatory runtime checks before any dataset run
 
 1. Run one synthetic batch through the pinned Fabric 2.4.0 environment.
 2. Force a rejection after all updates and compare hashes / tensor values for student, anchor, SBCT, optimizer states, scheduler, counters, buffers, parameter gradients, train/eval modes, and RNG.
@@ -197,7 +216,7 @@ Only after the decision and any rollback are complete may a separate evaluator r
 6. Measure snapshot, candidate, rollback, and total per-case overhead.
 7. Run the five-arm protocol only after these checks pass.
 
-## 7. Known integration risks
+## 8. Known integration risks
 
 - Fabric's optimizer wrapper exposes `state_dict` / `load_state_dict`; its model wrapper delegates them to the wrapped module. The exact runtime behavior still needs the synthetic integration test.
 - Multi-device runs require a synchronized accept / reject decision across ranks. Start with a single-device integration test; do not claim DDP safety until all ranks share one decision and restore consistently.
