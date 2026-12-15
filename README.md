@@ -48,13 +48,14 @@ CVC-ColonDB sequence grouping is now mapped from the published 380-frame README 
 - [Group-level calibration design](docs/CALIBRATION_DESIGN.md): implements finite-sample group-conformal bounds and documents why the small CVC sequence count cannot support a finite 90% interval with only three calibration groups.
 - **Mask-blind inference contract:** `src/samtta_reliability/inference.py` rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance; scalar feature vectors are checked for GT / target / oracle aliases. `load_unlabeled_manifest()` validates the strict image-only Track B JSONL schema; `scripts/validate_track_b_manifest.py` checks group / prompt counts and optional image paths.
 - **Transactional prediction controller:** `src/samtta_reliability/controller.py` keeps pre-update and candidate predictions inside the trial, gives the decision callback only validated unlabeled features, and deploys the correct prediction after commit / rollback.
+- **Prediction-only feature builder:** `src/samtta_reliability/features.py` derives disagreement, fragmentation, entropy, and predicted-IoU deltas from prediction pairs without accepting Ground Truth.
 - **SAM-TTA transaction adapter:** `src/samtta_reliability/samtta_adapter.py` enforces a complete registry for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; it also normalizes the upstream running `w_max` tensor and guards its zero denominator.
 - **Installable package:** `pip install -e .` exposes the controller foundations to the separate pinned SAM-TTA environment.
 - [Prediction-fragmentation extractor](docs/FRAGMENTATION_BASELINE.md): computes disagreement ratio, component statistics, trajectory deltas, and optional disagreement-region entropy.
 - **Offline HA evaluator:** computes harmful accepted area from source / adapted masks and ground truth. HA is strictly an offline outcome, never an online feature.
 - [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
 
-The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, expanded transaction snapshot / restore, SAM-TTA state registry adapter, transactional prediction selector, and group-conformal calibrator are implemented and unit-tested. They are not yet wired into the pinned upstream SAM-TTA loop, and no benefit predictor has been trained.
+The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, expanded transaction snapshot / restore, SAM-TTA state registry adapter, transactional prediction selector, prediction-only feature builder, and group-conformal calibrator are implemented and unit-tested. They are not yet wired into the pinned upstream SAM-TTA loop, and no benefit predictor has been trained.
 
 ## Repository map
 
