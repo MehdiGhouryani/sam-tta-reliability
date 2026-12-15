@@ -155,7 +155,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
             "prompt": {
                 "kind": "box",
                 "coordinates": [10, 12, 80, 90],
-                "source": "human_annotation_manifest",
+                "source": "human_prompt",
             },
         }
         with tempfile.TemporaryDirectory() as directory:
