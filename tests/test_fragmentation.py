@@ -104,6 +104,11 @@ class FragmentationFeaturesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identical shapes"):
             fragmentation_features([[0, 0]], [[0]])
 
+
+    def test_rejects_non_integer_component_area(self):
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            fragmentation_features([[0]], [[1]], min_component_area=True)
+
     def test_bad_probability_rejected(self):
         with self.assertRaisesRegex(ValueError, "in \\[0, 1\\]"):
             fragmentation_features([[0]], [[1]], probabilities=[[1.5]], min_component_area=1)
