@@ -90,13 +90,14 @@ Status: IN PROGRESS
 - [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
 - [x] Add a per-case SAM-TTA transaction wrapper that advances stream_step once after either commit or rollback and preserves it on failure.
 - [x] Implement a single-case adapter for the pinned unsupervised loss, optimizer, scheduler, EMA, candidate inference, and prediction-only feature sequence.
+- [x] Add a one-device Track B smoke runner that can force accept / reject and compare real-model state hashes after rollback.
 - [x] Audit exact insertion points and document the pinned runner integration / synthetic rollback test plan.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
 - [x] Implement transactional prediction selection: decision callbacks receive only validated scalar unlabeled features; rejection deploys the retained pre-update prediction.
 - [x] Preserve both paired predictions and validated features in the post-decision outcome for isolated offline scoring / predictor training.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
-- [ ] Replace the pinned upstream per-case loop with the Track B dataset and single-case adapter; verify exact rollback and deployed predictions against real Fabric model / optimizer / scheduler objects.
+- [ ] Run the smoke runner in the pinned Fabric 2.4.0 environment on one real case; then replace the pinned upstream per-case loop and verify full-stream behavior.
 - [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
 - [ ] Fit the calibrator on permitted, untouched group-level calibration data after a benefit predictor exists.
 - [x] Add unit tests for the mask-blind inference contract.
