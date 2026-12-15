@@ -162,11 +162,16 @@ def load_unlabeled_manifest(path: str | Path) -> list["UnlabeledCase"]:
             coordinates = prompt_data["coordinates"]
             if not isinstance(coordinates, list):
                 raise TypeError(f"manifest line {line_number} prompt coordinates must be a list")
+            if any(
+                isinstance(value, bool) or not isinstance(value, (int, float))
+                for value in coordinates
+            ):
+                raise TypeError(f"manifest line {line_number} coordinates must be numeric")
             try:
                 prompt = PromptSpec(
-                    kind=str(prompt_data["kind"]),
+                    kind=prompt_data["kind"],
                     coordinates=tuple(float(value) for value in coordinates),
-                    source=str(prompt_data["source"]),
+                    source=prompt_data["source"],
                 )
                 case = validate_unlabeled_record({
                     "case_id": record["case_id"],
