@@ -21,6 +21,16 @@ class FakeStateful:
 
 
 class PredictionControllerTests(unittest.TestCase):
+
+    def test_candidate_evaluation_clones_predictions_at_capture_time(self):
+        pre_update = [[0, 1]]
+        candidate = [[1, 1]]
+        evaluation = CandidateEvaluation(pre_update, candidate, {"uncertainty": 0.2})
+        pre_update[0][0] = 9
+        candidate[0][0] = 9
+        self.assertEqual(evaluation.pre_update_prediction, [[0, 1]])
+        self.assertEqual(evaluation.candidate_prediction, [[1, 1]])
+
     def test_rejection_restores_state_and_deploys_pre_update_prediction(self):
         model = FakeStateful("source")
         counters = StateStore(stream_step=0)
