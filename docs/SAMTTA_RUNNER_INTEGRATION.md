@@ -127,6 +127,15 @@ Example row:
 ```
 
 Use a documented human-provided prompt source or a frozen image-only proposer trained without final-test labels. The string in `source` is provenance metadata, not independent proof; preserve the actual prompt-generation records separately.
+
+Validate the manifest before loading the runner:
+
+```bash
+PYTHONPATH=src python scripts/validate_track_b_manifest.py --manifest track_b.jsonl --image-root /path/to/CVC/images
+```
+
+Omit `--image-root` to validate only the schema and group / prompt metadata. The CLI reports case, group, prompt-kind, and prompt-source counts without exposing image paths.
+
 - Ground-truth masks belong to a separate evaluator keyed by `case_id`. The evaluator runs only after the prediction has been selected and committed / rolled back. It must not share its mask object with the trial, feature extractor, decision callback, or online logger.
 
 The upstream batch currently also includes GT masks and weak / strong mask augmentations, plus instance counts used only for an unused reduction path in `train_sam`. Remove these unused label-dependent operations from the Track B runner rather than retaining them as hidden dependencies.
