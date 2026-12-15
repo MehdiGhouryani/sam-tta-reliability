@@ -57,6 +57,7 @@ class TrackBDatasetTests(unittest.TestCase):
         self.assertEqual(item.group_id, "sequence-01")
         self.assertEqual(item.image, "transformed-image")
         self.assertEqual(item.prompt_kind, "box")
+        self.assertEqual(item.prompt_source, "human_prompt")
         self.assertAlmostEqual(item.prompt_coordinates[0], 10 * (100 / 101))
         self.assertAlmostEqual(item.prompt_coordinates[1], 5 * (66 / 67) + 17)
 
