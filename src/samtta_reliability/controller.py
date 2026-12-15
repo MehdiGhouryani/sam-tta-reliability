@@ -10,25 +10,6 @@ from .inference import validate_unlabeled_features
 from .transaction import TrialOutcome, run_trial
 
 
-@dataclass(frozen=True)
-class CandidateEvaluation:
-    """Candidate output and only the unlabeled features used for its decision."""
-
-    pre_update_prediction: Any
-    candidate_prediction: Any
-    features: Mapping[str, Any]
-
-
-@dataclass(frozen=True)
-class PredictionOutcome:
-    """Prediction selected for deployment after commit or rollback."""
-
-    prediction: Any
-    decision: Any
-    rolled_back: bool
-    feature_names: tuple[str, ...]
-
-
 def _clone_prediction(value: Any) -> Any:
     if callable(getattr(value, "detach", None)) and callable(getattr(value, "clone", None)):
         return value.detach().clone()
@@ -39,6 +20,33 @@ def _clone_prediction(value: Any) -> Any:
     if isinstance(value, tuple):
         return tuple(_clone_prediction(item) for item in value)
     return copy.deepcopy(value)
+
+
+@dataclass(frozen=True)
+class CandidateEvaluation:
+    """Retain pre-update and candidate outputs plus unlabeled decision features."""
+
+    pre_update_prediction: Any
+    candidate_prediction: Any
+    features: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "pre_update_prediction", _clone_prediction(self.pre_update_prediction)
+        )
+        object.__setattr__(
+            self, "candidate_prediction", _clone_prediction(self.candidate_prediction)
+        )
+
+
+@dataclass(frozen=True)
+class PredictionOutcome:
+    """Prediction selected for deployment after commit or rollback."""
+
+    prediction: Any
+    decision: Any
+    rolled_back: bool
+    feature_names: tuple[str, ...]
 
 
 def run_prediction_trial(
