@@ -45,9 +45,10 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Strict image-only Track B JSONL manifest loader and validation CLI added; it checks prompt geometry / provenance, unique case IDs, group IDs, forbidden GT fields, and optional image-path existence.
 - Prediction-only feature builder added for pre-update / candidate disagreement, fragmentation, optional disagreement entropy, trajectory deltas, and predicted-IoU changes. Binary mask inputs are now validated explicitly.
 - Track B now has strict image-size metadata, safe relative paths, original-pixel prompt coordinates, exact resize / pad conversion, and an image-only RGB dataset adapter that verifies actual image dimensions.
-- A single-case runner adapter now implements the pinned SAM-TTA loss, both optimizer steps, scheduler, EMA, post-update inference, and transactional prediction selection. It moves images to the Fabric device and rejects non-finite predictions / losses. The upstream `train_sam` loop itself has not yet been replaced.
-- **122 automated tests pass** on GitHub Actions (Python 3.11).
-- The single-case adapter and Track B loader are implemented, but **the upstream `train_sam` loop has not yet been switched over**; real Fabric / model rollback has not been executed.
+- A single-case runner adapter now implements the pinned SAM-TTA loss, both optimizer steps, scheduler, EMA, post-update inference, and transactional prediction selection. It moves images to the Fabric device and rejects non-finite predictions / losses. Its outcome retains pre-update / candidate masks and the validated feature vector for separate offline scoring.
+- A one-device Track B smoke script was added; it can force accept / reject and compare complete state / RNG hashes after rollback. The script has not yet been run against the user's local checkpoint and dataset.
+- **124 automated tests pass** on GitHub Actions (Python 3.11).
+- The single-case adapter and Track B loader are implemented, but **the upstream `train_sam` loop has not yet been switched over**; real Fabric / model rollback remains unverified until the smoke script is run in the pinned environment.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
 ## Research-positioning
