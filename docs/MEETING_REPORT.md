@@ -43,7 +43,8 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Mask-blind inference input contract rejects nested GT / label / mask paths, oracle prompt provenance, and missing group / prompt provenance.
 - Transactional prediction controller added: the trial retains both pre-update and candidate predictions, decision callbacks receive only validated scalar unlabeled features, and rejection deploys the pre-update prediction.
 - Strict image-only Track B JSONL manifest loader and validation CLI added; it checks prompt geometry / provenance, unique case IDs, group IDs, forbidden GT fields, and optional image-path existence.
-- **97 automated tests pass** on GitHub Actions (Python 3.11).
+- Prediction-only feature builder added for pre-update / candidate disagreement, fragmentation, optional disagreement entropy, trajectory deltas, and predicted-IoU changes. Binary mask inputs are now validated explicitly.
+- **103 automated tests pass** on GitHub Actions (Python 3.11).
 - Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
