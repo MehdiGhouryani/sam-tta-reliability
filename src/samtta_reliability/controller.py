@@ -87,7 +87,7 @@ def run_prediction_trial(
     )
     pre_update_prediction = _clone_prediction(outcome.value.pre_update_prediction)
     candidate_prediction = _clone_prediction(outcome.value.candidate_prediction)
-    prediction = (
+    prediction = _clone_prediction(
         pre_update_prediction if outcome.rolled_back else candidate_prediction
     )
     return PredictionOutcome(
