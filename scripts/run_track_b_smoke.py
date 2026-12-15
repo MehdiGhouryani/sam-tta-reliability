@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 
 
@@ -165,6 +166,8 @@ def main() -> None:
     pre_dir = args.output / "pre_update"
     candidate_dir = args.output / "candidate"
     for directory in (selected_dir, pre_dir, candidate_dir):
+        if directory.exists():
+            shutil.rmtree(directory)
         directory.mkdir(parents=True, exist_ok=True)
     if results_path.exists():
         results_path.unlink()
@@ -209,6 +212,7 @@ def main() -> None:
                 raise RuntimeError("real-model rollback state mismatch")
 
         safe_id = re.sub(r"[^A-Za-z0-9_.-]+", "_", case.case_id)
+        safe_id = f"{safe_id}_{hashlib.sha256(case.case_id.encode()).hexdigest()[:8]}"
         _save_mask(selected_dir / f"{safe_id}.png", outcome.prediction)
         _save_mask(pre_dir / f"{safe_id}.png", outcome.pre_update_prediction)
         _save_mask(candidate_dir / f"{safe_id}.png", outcome.candidate_prediction)
