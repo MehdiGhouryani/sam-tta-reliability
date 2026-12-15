@@ -17,6 +17,7 @@ class PackageApiTests(unittest.TestCase):
             "restore_state",
             "run_prediction_trial",
             "run_trial",
+            "load_unlabeled_manifest",
             "validate_unlabeled_features",
             "build_samtta_state_registry",
             "run_samtta_trial",
