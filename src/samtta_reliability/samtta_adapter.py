@@ -86,6 +86,10 @@ def update_w_max(counters: StateStore, value: Any, *, eps: float = 1e-6) -> floa
     The upstream code assigns a detached scalar tensor to w_max. Storing its
     numeric value avoids carrying an unregistered tensor outside the snapshot.
     """
+    if not isinstance(counters, StateStore):
+        raise TypeError("counters must be a StateStore")
+    if isinstance(eps, bool) or not isinstance(eps, (int, float)):
+        raise TypeError("eps must be a numeric scalar")
     if not math.isfinite(eps) or eps <= 0:
         raise ValueError("eps must be finite and positive")
     if hasattr(value, "detach"):
@@ -95,6 +99,8 @@ def update_w_max(counters: StateStore, value: Any, *, eps: float = 1e-6) -> floa
     if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
         raise ValueError("w value must be a finite non-negative scalar")
     current = counters.get("w_max")
+    if type(current) not in (int, float) or not math.isfinite(current) or current < 0:
+        raise ValueError("stored w_max must be finite and non-negative")
     updated = max(float(current), float(value))
     counters.set("w_max", updated)
     return max(updated, eps)
