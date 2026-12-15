@@ -13,6 +13,7 @@ from .decision import (
 from .features import build_prediction_features
 from .inference import load_unlabeled_manifest, validate_unlabeled_features
 from .prompts import transform_prompt_to_sam_canvas
+from .track_b import PreparedTrackBCase, TrackBManifestDataset
 from .samtta_adapter import (
     build_samtta_state_registry,
     run_samtta_prediction_trial,
@@ -36,7 +37,9 @@ __all__ = [
     "EvidenceLimits",
     "EvidenceObservation",
     "PredictionOutcome",
+    "PreparedTrackBCase",
     "StateStore",
+    "TrackBManifestDataset",
     "TrialOutcome",
     "UpdateDecision",
     "build_prediction_features",
