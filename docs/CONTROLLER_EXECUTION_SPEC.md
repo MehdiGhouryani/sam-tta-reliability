@@ -96,7 +96,7 @@ At minimum, the snapshot registry for the pinned upstream code must include:
 - `w_max` and every mutable adaptation counter / running statistic;
 - Python, NumPy, PyTorch CPU, and CUDA RNG states when used.
 
-The new `samtta_reliability.transaction` module provides `capture_state` / `restore_state`, a `StateStore` wrapper for scalar state such as `w_max`, and `run_trial` to execute a candidate update, commit it on acceptance, and restore on rejection or exception. It is not yet wired into the upstream runner. Every mutable scalar / counter must be included in the snapshot registry; it must never be left outside.
+The `samtta_reliability.transaction` module provides `capture_state` / `restore_state`, a `StateStore` wrapper for scalar state such as `w_max`, and `run_trial` to execute a candidate update, commit it on acceptance, and restore on rejection or exception. The new single-case `runner.py` adapter uses these primitives for the pinned update sequence. The upstream `train_sam` loop has not yet been replaced, so live Fabric integration remains unverified. Every mutable scalar / counter must be included in the snapshot registry; it must never be left outside.
 
 ## 8. SAM-TTA state registry adapter
 
