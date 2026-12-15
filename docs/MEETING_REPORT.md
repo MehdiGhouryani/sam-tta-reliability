@@ -69,7 +69,7 @@ A generic evidence gate plus calibrated benefit prediction is not a sufficient n
 
 1. Verify a labelled, authorized, untouched evaluation set among the four existing datasets; do not assume REFUGE T masks are available.
 2. Freeze a prompt-independent source shared by all five arms (train-only prompt proposer or documented user-supplied prompt).
-3. Implement the mask-blind Track B loader and pre-commit feature export.
+3. Wire the implemented Track B loader and paired pre-commit feature / prediction export into the upstream `train_sam` loop.
 4. Replace the pinned `train_sam` per-case loop with the Track B dataset and single-case adapter; verify exact rollback against real Fabric modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
 5. Train the benefit predictor on training groups; freeze Stage 1 on support-calibration groups; calibrate Stage 2 on separate eligible groups.
 6. Run the five required arms and report harm prevented, useful updates retained, coverage, Dice / HD95, calibration, and compute.
