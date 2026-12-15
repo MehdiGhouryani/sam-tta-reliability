@@ -29,10 +29,10 @@ class SmokeOutputSafetyTests(unittest.TestCase):
             paths = _prepare_output_artifacts(output, overwrite=True)
 
             self.assertEqual(len(paths), 4)
-            self.assertTrue(all(path.exists() for path in paths))
+            self.assertTrue(all(path.is_dir() for path in paths[:3]))
+            self.assertFalse(paths[3].exists())
             self.assertEqual(list((output / "selected").iterdir()), [])
             self.assertEqual(unrelated.read_text(encoding="utf-8"), "keep")
-            self.assertEqual(paths[3].read_text(encoding="utf-8") if paths[3].is_file() else "", "")
 
 
 if __name__ == "__main__":
