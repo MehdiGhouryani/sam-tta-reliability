@@ -74,6 +74,24 @@ class TrackBDatasetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "dimensions mismatch"):
                 dataset[0]
 
+
+    def test_rejects_non_rgb_image_layout(self):
+        class GrayImage:
+            shape = (67, 101)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = self.write_manifest(root)
+            dataset = TrackBManifestDataset(
+                manifest,
+                root,
+                image_loader=lambda _: GrayImage(),
+                image_transform=lambda image: image,
+                target_size=100,
+            )
+            with self.assertRaisesRegex(ValueError, "HWC three-channel"):
+                dataset[0]
+
     def test_rejects_missing_image_pixels(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
