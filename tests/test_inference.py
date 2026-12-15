@@ -232,7 +232,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "track_b.jsonl"
-            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "safe relative POSIX path"):
                 load_unlabeled_manifest(path)
 
@@ -251,7 +251,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "track_b.jsonl"
-            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "exceed original image bounds"):
                 load_unlabeled_manifest(path)
 
