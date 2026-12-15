@@ -59,6 +59,7 @@ Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by pr
 - [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
 - [x] Implement a strict image-only Track B JSONL manifest loader with safe relative paths, image dimensions, and original-pixel prompt coordinates.
 - [x] Add exact ResizeLongestSide + center-pad prompt coordinate conversion and CLI checks for image existence / dimensions.
+- [x] Add an image-only Track B dataset adapter that checks actual RGB image dimensions and emits SAM-compatible box / point prompt tensors.
 - [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points from GT masks.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
 - [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
@@ -93,7 +94,7 @@ Status: IN PROGRESS
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
 - [x] Implement transactional prediction selection: decision callbacks receive only validated scalar unlabeled features; rejection deploys the retained pre-update prediction.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
-- [ ] Implement the actual image-only Track B dataset / prompt adapter and wire the state registry and prediction selector into the pinned upstream Fabric runner; verify exact rollback and deployed predictions against real model / optimizer / scheduler objects.
+- [ ] Wire the Track B dataset adapter, state registry, and prediction selector into the pinned upstream Fabric runner; verify exact rollback and deployed predictions against real model / optimizer / scheduler objects.
 - [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
 - [ ] Fit the calibrator on permitted, untouched group-level calibration data after a benefit predictor exists.
 - [x] Add unit tests for the mask-blind inference contract.
