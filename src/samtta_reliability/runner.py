@@ -55,6 +55,9 @@ def run_pinned_samtta_case(
         raise ValueError("state_registry must be the complete seven-component SAM-TTA registry")
     if not hasattr(image, "ndim") or image.ndim != 3 or image.shape[0] != 3:
         raise ValueError("image must be a single CHW RGB tensor")
+    if not callable(getattr(fabric, "to_device", None)):
+        raise TypeError("fabric must expose to_device()")
+    image = fabric.to_device(image)
     if type(min_component_area) is not int or min_component_area < 1:
         raise ValueError("min_component_area must be a positive integer")
     if type(connectivity) is not int or connectivity not in (4, 8):
