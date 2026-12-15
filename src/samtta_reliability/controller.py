@@ -41,9 +41,12 @@ class CandidateEvaluation:
 
 @dataclass(frozen=True)
 class PredictionOutcome:
-    """Prediction selected for deployment after commit or rollback."""
+    """Selected output plus candidate evidence for isolated offline evaluation."""
 
     prediction: Any
+    pre_update_prediction: Any
+    candidate_prediction: Any
+    features: Mapping[str, float]
     decision: Any
     rolled_back: bool
     feature_names: tuple[str, ...]
@@ -63,6 +66,7 @@ def run_prediction_trial(
     Ground-truth evaluation must happen after this function returns.
     """
     feature_names: tuple[str, ...] = ()
+    validated_features: dict[str, float] = {}
 
     def decide(candidate: CandidateEvaluation) -> Any:
         nonlocal feature_names
@@ -72,6 +76,7 @@ def run_prediction_trial(
             raise ValueError("trial must retain both pre-update and candidate predictions")
         features = validate_unlabeled_features(candidate.features)
         feature_names = tuple(sorted(features))
+        validated_features.update(features)
         return decide_features(features)
 
     outcome: TrialOutcome = run_trial(
@@ -80,13 +85,16 @@ def run_prediction_trial(
         decide,
         include_rng=include_rng,
     )
-    prediction = _clone_prediction(
-        outcome.value.pre_update_prediction
-        if outcome.rolled_back
-        else outcome.value.candidate_prediction
+    pre_update_prediction = _clone_prediction(outcome.value.pre_update_prediction)
+    candidate_prediction = _clone_prediction(outcome.value.candidate_prediction)
+    prediction = (
+        pre_update_prediction if outcome.rolled_back else candidate_prediction
     )
     return PredictionOutcome(
         prediction=prediction,
+        pre_update_prediction=pre_update_prediction,
+        candidate_prediction=candidate_prediction,
+        features=dict(validated_features),
         decision=outcome.decision,
         rolled_back=outcome.rolled_back,
         feature_names=feature_names,
