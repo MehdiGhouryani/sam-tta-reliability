@@ -93,7 +93,7 @@ The pinned SAM-TTA implementation is stateful across the stream. A rejected cand
 - RNG states if any stochastic operation is used;
 - model train/eval mode and stream position.
 
-A rollback that restores only model weights is insufficient. The generic snapshot / restore primitives now exist in `src/samtta_reliability/transaction.py`, but they are not yet integrated with the upstream runner. Measure snapshot / branch / restore runtime and memory overhead. See [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md).
+A rollback that restores only model weights is insufficient. The generic snapshot / restore primitives now exist in `src/samtta_reliability/transaction.py` and are used by the single-case adapter in `src/samtta_reliability/runner.py`. The upstream `train_sam` stream loop is not yet replaced, and real Fabric rollback remains unverified. Measure snapshot / candidate / restore runtime and memory overhead. See [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md).
 
 ## 6. Required five arms
 
