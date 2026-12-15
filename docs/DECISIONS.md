@@ -84,9 +84,9 @@ Status: OPEN
 The official REFUGE challenge page documents GT provision for the 400 training images and describes the other 800 as testing images. Third-party data-preparation documentation lists a `REFUGE-Test-GT.zip`, but its provenance / authorization is not verified. Do not treat the 400-case T split as a scored confirmatory set until the reference masks are obtained from an authorized source and verified. See [REFUGE prior-run audit](REFUGE_PRIOR_RUN_AUDIT.md).
 
 ## D-017 — Trial-state rollback and grouped calibration foundations
-Status: IMPLEMENTED AS GENERIC UTILITIES; SAM-TTA INTEGRATION OPEN
+Status: SINGLE-CASE ADAPTER IMPLEMENTED; UPSTREAM STREAM INTEGRATION OPEN
 
-The repository now contains a fail-closed two-gate decision policy, named-component state snapshot / restore primitives, and group-level split-conformal interval calibration. These are generic tested foundations only. They are not yet connected to the SAM-TTA runner, and no benefit predictor has been trained. Group-level conformal calibration also makes the CVC limitation explicit: three benefit-calibration sequences cannot produce a finite 90% group-level radius.
+The repository contains a fail-closed two-gate decision policy, named-component state snapshot / restore primitives, a SAM-TTA state registry, and group-level split-conformal interval calibration. The single-case runner now connects the transactional controller to the pinned unsupervised update sequence and returns paired evaluation-mode predictions plus unlabeled features. The upstream `train_sam` loop has not yet been replaced, and the adapter has not been executed against the user's real Fabric / checkpoint / dataset. No benefit predictor has been trained. Group-level conformal calibration also makes the CVC limitation explicit: three benefit-calibration sequences cannot produce a finite 90% group-level radius.
 
 ## Open questions
 
