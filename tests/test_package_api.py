@@ -19,6 +19,7 @@ class PackageApiTests(unittest.TestCase):
             "run_trial",
             "load_unlabeled_manifest",
             "validate_unlabeled_features",
+            "transform_prompt_to_sam_canvas",
             "build_prediction_features",
             "build_samtta_state_registry",
             "run_samtta_prediction_trial",
