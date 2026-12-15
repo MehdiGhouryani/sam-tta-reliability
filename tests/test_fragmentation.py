@@ -95,6 +95,11 @@ class FragmentationFeaturesTests(unittest.TestCase):
         self.assertEqual(result["ha"], 0.0)
         self.assertEqual(result["disagreement_area"], 0)
 
+
+    def test_rejects_probability_maps_as_binary_masks(self):
+        with self.assertRaisesRegex(ValueError, "threshold probabilities first"):
+            fragmentation_features([[0.2]], [[0.8]], min_component_area=1)
+
     def test_shape_mismatch_rejected(self):
         with self.assertRaisesRegex(ValueError, "identical shapes"):
             fragmentation_features([[0, 0]], [[0]])
