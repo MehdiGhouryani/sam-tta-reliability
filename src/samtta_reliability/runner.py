@@ -68,6 +68,14 @@ def run_pinned_samtta_case(
     scheduler = state_registry["scheduler"]
     counters = state_registry["counters"]
 
+    student_parameters = list(student.parameters())
+    anchor_parameters = list(anchor.parameters())
+    if len(student_parameters) != len(anchor_parameters) or any(
+        student_param.shape != anchor_param.shape
+        for student_param, anchor_param in zip(student_parameters, anchor_parameters)
+    ):
+        raise ValueError("student and anchor parameter structures must match for EMA")
+
     def trial() -> CandidateEvaluation:
         transformed, _ = sbct(image)
         transformed_batch = transformed.unsqueeze(0)
@@ -89,6 +97,8 @@ def run_pinned_samtta_case(
             raise ValueError("Track B expects one prediction and one IoU score per case")
 
         pre_logits = _single_mask_logits(student_masks, "student prediction").detach().clone()
+        if not torch.isfinite(pre_logits).all():
+            raise FloatingPointError("pre-update SAM prediction contains non-finite values")
         pre_iou = torch.clamp(student_ious[0].detach(), min=0, max=1).mean()
 
         loss_ent = torch.zeros((), device=fabric.device)
@@ -115,6 +125,8 @@ def run_pinned_samtta_case(
             loss_iou = loss_iou + (1.0 - iou_prediction.mean())
 
         loss_total = loss_iou + loss_dice / 2.0 + loss_ent
+        if not torch.isfinite(loss_total).all():
+            raise FloatingPointError("SAM-TTA candidate loss is non-finite")
         fabric.backward(loss_total)
         optimizer.step()
         sbct_optimizer.step()
@@ -139,6 +151,8 @@ def run_pinned_samtta_case(
                 candidate_logits = _single_mask_logits(
                     candidate_masks, "candidate prediction"
                 ).detach().clone()
+                if not torch.isfinite(candidate_logits).all():
+                    raise FloatingPointError("candidate SAM prediction contains non-finite values")
                 candidate_iou = torch.clamp(
                     candidate_ious[0].detach(), min=0, max=1
                 ).mean()
