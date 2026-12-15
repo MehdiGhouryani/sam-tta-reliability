@@ -42,7 +42,8 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
 - Mask-blind inference input contract rejects nested GT / label / mask paths, oracle prompt provenance, and missing group / prompt provenance.
 - Transactional prediction controller added: the trial retains both pre-update and candidate predictions, decision callbacks receive only validated scalar unlabeled features, and rejection deploys the pre-update prediction.
-- **92 automated tests pass** on GitHub Actions (Python 3.11).
+- Strict image-only Track B JSONL manifest loader and validation CLI added; it checks prompt geometry / provenance, unique case IDs, group IDs, forbidden GT fields, and optional image-path existence.
+- **97 automated tests pass** on GitHub Actions (Python 3.11).
 - Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
