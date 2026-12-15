@@ -58,6 +58,9 @@ class PredictionControllerTests(unittest.TestCase):
         )
 
         self.assertEqual(outcome.prediction, "source-mask")
+        self.assertEqual(outcome.pre_update_prediction, "source-mask")
+        self.assertEqual(outcome.candidate_prediction, "candidate-mask")
+        self.assertEqual(outcome.features, {"uncertainty": 0.2, "mask_disagreement": 0.1})
         self.assertTrue(outcome.rolled_back)
         self.assertEqual(model.value, "source")
         self.assertEqual(counters.get("stream_step"), 0)
@@ -177,6 +180,26 @@ class PredictionControllerTests(unittest.TestCase):
         self.assertTrue(outcome.rolled_back)
         self.assertEqual(outcome.prediction, pre_mask)
         self.assertEqual(model.value, "before")
+
+
+    def test_decision_callback_cannot_mutate_returned_feature_record(self):
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation("source-mask", "candidate-mask", {"uncertainty": 0.4})
+
+        def decide(features):
+            features["uncertainty"] = 99.0
+            return type("Decision", (), {"accepted": True})()
+
+        outcome = run_prediction_trial(
+            {"model": model},
+            trial=trial,
+            decide_features=decide,
+            include_rng=False,
+        )
+        self.assertEqual(outcome.features, {"uncertainty": 0.4})
 
     def test_decision_exception_rolls_back(self):
         model = FakeStateful("source")
