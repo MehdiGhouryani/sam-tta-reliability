@@ -88,7 +88,10 @@ def run_pinned_samtta_case(
         prompt = (fabric.to_device(point_coords), fabric.to_device(point_labels))
         if not torch.isfinite(prompt[0]).all():
             raise FloatingPointError("point prompt contains non-finite coordinates")
-        if not torch.isin(prompt[1], torch.tensor([0, 1], device=prompt[1].device)).all():
+        allowed_labels = torch.tensor(
+            [0, 1], dtype=prompt[1].dtype, device=prompt[1].device
+        )
+        if not torch.isin(prompt[1], allowed_labels).all():
             raise ValueError("point prompt labels must be 0 or 1")
     else:
         raise TypeError("prompt must be one SAM box tensor or point (coordinates, labels) tuple")
