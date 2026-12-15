@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Run a one-device, Ground-Truth-blind SAM-TTA integration smoke test."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+
+def _read_rgb(path: Path):
+    import cv2
+
+    image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    return None if image is None else cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+
+def _save_mask(path: Path, mask) -> None:
+    from PIL import Image
+
+    array = mask.detach().cpu().numpy()
+    Image.fromarray((array.astype("uint8") * 255)).save(path)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--upstream-root", type=Path, required=True)
+    parser.add_argument("--cfg", default="configs/config_brats.py")
+    parser.add_argument("--dataset", required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--image-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=Path("output/track_b_smoke"))
+    parser.add_argument("--gpu-ids", default="0")
+    parser.add_argument("--max-cases", type=int, default=1)
+    parser.add_argument("--decision", choices=("accept", "reject"), default="reject")
+    args = parser.parse_args()
+
+    upstream_root = args.upstream_root.resolve()
+    if not (upstream_root / "methods" / "adaptation_samtta.py").is_file():
+        parser.error("--upstream-root must point to the pinned SAM-TTA repository")
+    if len([item for item in args.gpu_ids.split(",") if item.strip()]) != 1:
+        parser.error("this smoke test is single-device only; provide one GPU ID")
+    if args.max_cases < 1:
+        parser.error("--max-cases must be positive")
+
+    os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu_ids
+    sys.path.insert(0, str(upstream_root))
+
+    import lightning as L
+    import torch
+    import torch.optim as optim
+    from lightning.fabric.loggers import TensorBoardLogger
+
+    from datasets.tools import ResizeAndPad
+    from losses import DiceLoss, kl_spatial_per_channel
+    from methods.adaptation_samtta import configure_opt, load_config
+    from model import Model
+    from sam_lora import LoRA_Sam
+    from utils.nonlinear import LearnableBezierTransform
+    from utils.tools import copy_model, momentum_update
+
+    from samtta_reliability import (
+        StateStore,
+        TrackBManifestDataset,
+        build_samtta_state_registry,
+        run_pinned_samtta_case,
+    )
+    from samtta_reliability.decision import UpdateDecision, decide_update
+
+    cfg_args = argparse.Namespace(
+        dataset=args.dataset,
+        prompt="box",
+        gpu_ids=args.gpu_ids,
+    )
+    cfg = load_config(args.cfg, cfg_args)
+    cfg.out_dir = str(args.output)
+    args.output.mkdir(parents=True, exist_ok=True)
+
+    fabric = L.Fabric(
+        accelerator="auto",
+        devices=1,
+        strategy="auto",
+        loggers=[TensorBoardLogger(str(args.output), name="track-b-smoke")],
+    )
+    fabric.launch()
+    fabric.seed_everything(1337 + fabric.global_rank)
+
+    with fabric.device:
+        model = Model(cfg)
+        model.setup_pm()
+        LoRA_Sam(model.model, 4)
+        anchor_model = copy_model(model)
+
+    optimizer, scheduler = configure_opt(cfg, model.model)
+    model, optimizer = fabric.setup(model, optimizer)
+    transform_auto = LearnableBezierTransform().to(fabric.device)
+    optimizer_auto = optim.Adam(transform_auto.parameters(), lr=0.1)
+    counters = StateStore(w_max=0.0, stream_step=0)
+    state_registry = build_samtta_state_registry(
+        student=model,
+        anchor=anchor_model,
+        sbct=transform_auto,
+        optimizer=optimizer,
+        sbct_optimizer=optimizer_auto,
+        scheduler=scheduler,
+        counters=counters,
+    )
+
+    target_size = model.model.image_encoder.img_size
+    resize_and_pad = ResizeAndPad(target_size)
+    dataset = TrackBManifestDataset(
+        args.manifest,
+        args.image_root,
+        image_loader=_read_rgb,
+        image_transform=resize_and_pad.transform_image,
+        target_size=target_size,
+    )
+
+    dice_loss = DiceLoss()
+    results_path = args.output / "cases.jsonl"
+    selected_dir = args.output / "selected"
+    pre_dir = args.output / "pre_update"
+    candidate_dir = args.output / "candidate"
+    for directory in (selected_dir, pre_dir, candidate_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+    if results_path.exists():
+        results_path.unlink()
+
+    for index, case in enumerate(dataset):
+        if index >= args.max_cases:
+            break
+        prompt = case.to_sam_prompt(device=fabric.device)
+
+        if args.decision == "accept":
+            decide = lambda _: decide_update(
+                use_evidence_gate=False,
+                use_benefit_gate=False,
+            )
+        else:
+            decide = lambda _: UpdateDecision(
+                accepted=False,
+                reason="smoke_forced_rejection",
+                evidence_passed=None,
+                benefit_passed=None,
+            )
+
+        outcome = run_pinned_samtta_case(
+            case.image,
+            prompt,
+            state_registry=state_registry,
+            fabric=fabric,
+            dice_loss=dice_loss,
+            feature_alignment_loss=kl_spatial_per_channel,
+            momentum_update=momentum_update,
+            decide_features=decide,
+        )
+
+        safe_id = re.sub(r"[^A-Za-z0-9_.-]+", "_", case.case_id)
+        _save_mask(selected_dir / f"{safe_id}.png", outcome.prediction)
+        _save_mask(pre_dir / f"{safe_id}.png", outcome.pre_update_prediction)
+        _save_mask(candidate_dir / f"{safe_id}.png", outcome.candidate_prediction)
+
+        record = {
+            "case_id": case.case_id,
+            "group_id": case.group_id,
+            "decision": outcome.decision.reason,
+            "accepted": outcome.decision.accepted,
+            "rolled_back": outcome.rolled_back,
+            "stream_step": counters.get("stream_step"),
+            "features": outcome.features,
+        }
+        with results_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, sort_keys=True) + "\\n")
+
+        fabric.print(
+            f"case={case.case_id} accepted={outcome.decision.accepted} "
+            f"rollback={outcome.rolled_back} step={counters.get('stream_step')}"
+        )
+
+    fabric.print(f"Track B smoke test complete: {min(len(dataset), args.max_cases)} cases")
+
+
+if __name__ == "__main__":
+    main()
