@@ -150,11 +150,12 @@ Implemented and unit-tested:
 - named-component transactional snapshot / rollback, including submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, state-dict metadata, and RNG state;
 - SAM-TTA-specific registry adapter for student, anchor, SBCT, both optimizers, scheduler, and scalar counters;
 - transactional prediction selection: retain pre-update and candidate predictions, expose only validated scalar unlabeled features to the decision callback, and deploy the correct prediction after commit / rollback;
-- mask-blind inference record contract and prompt-provenance checks.
+- mask-blind inference record contract and prompt-provenance checks;
+- prediction-only scalar feature builder for disagreement geometry, fragmentation, entropy, and predicted-IoU deltas.
 
 Not implemented / not verified:
 - benefit-predictor training and project-data calibration;
-- implementation and validation of live feature extraction from SAM-TTA pre-update / candidate predictions;
+- wiring the prediction-only feature builder to live SAM-TTA pre-update / candidate tensors and validating its distributions;
 - Track B prompt proposer and real inference DataLoader;
 - wiring the adapter into the pinned Fabric runner and verifying rollback against real SAM-TTA objects;
 - complete five-arm experiment.
