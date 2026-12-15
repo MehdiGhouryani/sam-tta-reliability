@@ -40,6 +40,16 @@ def _prepare_output_artifacts(
     return selected, pre_update, candidate, results
 
 
+def _single_prompt_kind(cases) -> str:
+    """Require one prompt type per controlled Track B smoke stream."""
+    kinds = {case.prompt.kind for case in cases}
+    if not kinds:
+        raise ValueError("Track B manifest contains no cases")
+    if len(kinds) != 1:
+        raise ValueError("one Track B manifest must use a single prompt kind")
+    return next(iter(kinds))
+
+
 def _read_rgb(path: Path):
     import cv2
 
@@ -128,6 +138,13 @@ def main() -> None:
     os.environ["CUDA_VISIBLE_DEVICES"] = gpu_ids[0]
     sys.path.insert(0, str(upstream_root))
 
+    from samtta_reliability import load_unlabeled_manifest
+
+    try:
+        prompt_kind = _single_prompt_kind(load_unlabeled_manifest(args.manifest))
+    except ValueError as exc:
+        parser.error(str(exc))
+
     import lightning as L
     import torch.optim as optim
     from lightning.fabric.loggers import TensorBoardLogger
@@ -151,7 +168,7 @@ def main() -> None:
 
     cfg_args = argparse.Namespace(
         dataset=args.dataset,
-        prompt="box",
+        prompt=prompt_kind,
         gpu_ids=gpu_ids[0],
     )
     cfg = load_config(args.cfg, cfg_args)
