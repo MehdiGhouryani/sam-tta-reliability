@@ -40,8 +40,16 @@ class UpdateDecision:
     benefit_passed: bool | None
 
 
+def _finite_number(name: str, value: float) -> None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{name} must be a numeric scalar")
+    if not math.isfinite(float(value)):
+        raise ValueError(f"{name} must be finite")
+
+
 def _finite_nonnegative(name: str, value: float) -> None:
-    if not math.isfinite(value) or value < 0:
+    _finite_number(name, value)
+    if value < 0:
         raise ValueError(f"{name} must be finite and non-negative")
 
 
@@ -82,10 +90,12 @@ def decide_update(
     The source-SAM arm does not create a candidate update and is handled
     outside this function.
     """
-    if not math.isfinite(benefit_policy.min_delta_dice):
-        raise ValueError("min_delta_dice must be finite")
-    if not math.isfinite(benefit_policy.max_delta_hd95):
-        raise ValueError("max_delta_hd95 must be finite")
+    if not isinstance(benefit_policy, BenefitPolicy):
+        raise TypeError("benefit_policy must be a BenefitPolicy")
+    if type(use_evidence_gate) is not bool or type(use_benefit_gate) is not bool:
+        raise TypeError("gate switches must be booleans")
+    _finite_number("min_delta_dice", benefit_policy.min_delta_dice)
+    _finite_number("max_delta_hd95", benefit_policy.max_delta_hd95)
 
     evidence_passed: bool | None = None
     benefit_passed: bool | None = None
@@ -100,10 +110,10 @@ def decide_update(
     if use_benefit_gate:
         if benefit_bounds is None:
             raise ValueError("benefit_bounds are required when the benefit gate is enabled")
-        if not math.isfinite(benefit_bounds.delta_dice_lower):
-            raise ValueError("delta_dice_lower must be finite")
-        if not math.isfinite(benefit_bounds.delta_hd95_upper):
-            raise ValueError("delta_hd95_upper must be finite")
+        if not isinstance(benefit_bounds, BenefitBounds):
+            raise TypeError("benefit_bounds must be BenefitBounds")
+        _finite_number("delta_dice_lower", benefit_bounds.delta_dice_lower)
+        _finite_number("delta_hd95_upper", benefit_bounds.delta_hd95_upper)
         benefit_passed = (
             benefit_bounds.delta_dice_lower > benefit_policy.min_delta_dice
             and benefit_bounds.delta_hd95_upper <= benefit_policy.max_delta_hd95
