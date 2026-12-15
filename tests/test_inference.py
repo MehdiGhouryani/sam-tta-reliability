@@ -6,7 +6,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from samtta_reliability.inference import (\n    PromptSpec,\n    load_unlabeled_manifest,\n    validate_unlabeled_features,\n    validate_unlabeled_record,\n)
+from samtta_reliability.inference import (
+    PromptSpec,
+    load_unlabeled_manifest,
+    validate_unlabeled_features,
+    validate_unlabeled_record,
+)
 
 
 class MaskBlindInferenceTests(unittest.TestCase):
