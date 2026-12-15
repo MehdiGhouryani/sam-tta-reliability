@@ -153,12 +153,13 @@ Implemented and unit-tested:
 - per-case SAM-TTA wrapper that advances `stream_step` exactly once after commit / rollback, but not after an exception;
 - Track B manifest image-size metadata and exact original-pixel to SAM resized / padded prompt coordinate conversion;
 - image-only RGB dataset adapter that verifies actual dimensions and emits SAM-compatible box / point prompts without a mask reader;
+- single-case adapter that runs the pinned unsupervised loss, optimizer, scheduler, EMA, post-update inference, and prediction feature sequence inside the transaction;
 - mask-blind inference record contract and prompt-provenance checks;
 - prediction-only scalar feature builder for disagreement geometry, fragmentation, entropy, and predicted-IoU deltas.
 
 Not implemented / not verified:
 - benefit-predictor training and project-data calibration;
-- wiring the prediction-only feature builder to live SAM-TTA pre-update / candidate tensors and validating its distributions;
+- wiring the single-case adapter into the upstream `train_sam` stream loop and validating live feature distributions;
 - Track B prompt proposer and real inference DataLoader;
 - wiring the adapter into the pinned Fabric runner and verifying rollback against real SAM-TTA objects;
 - complete five-arm experiment.
