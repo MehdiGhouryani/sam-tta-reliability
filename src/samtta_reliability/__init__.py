@@ -14,6 +14,7 @@ from .features import build_prediction_features
 from .inference import load_unlabeled_manifest, validate_unlabeled_features
 from .samtta_adapter import (
     build_samtta_state_registry,
+    run_samtta_prediction_trial,
     run_samtta_trial,
     update_w_max,
 )
@@ -44,6 +45,7 @@ __all__ = [
     "evidence_sufficient",
     "restore_state",
     "run_prediction_trial",
+    "run_samtta_prediction_trial",
     "run_samtta_trial",
     "run_trial",
     "load_unlabeled_manifest",
