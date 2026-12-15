@@ -45,8 +45,8 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Strict image-only Track B JSONL manifest loader and validation CLI added; it checks prompt geometry / provenance, unique case IDs, group IDs, forbidden GT fields, and optional image-path existence.
 - Prediction-only feature builder added for pre-update / candidate disagreement, fragmentation, optional disagreement entropy, trajectory deltas, and predicted-IoU changes. Binary mask inputs are now validated explicitly.
 - Track B now has strict image-size metadata, safe relative paths, original-pixel prompt coordinates, exact resize / pad conversion, and an image-only RGB dataset adapter that verifies actual image dimensions.
-- A single-case runner adapter now implements the pinned SAM-TTA loss, both optimizer steps, scheduler, EMA, post-update inference, and transactional prediction selection. It moves images to the Fabric device and rejects non-finite predictions / losses.
-- **119 automated tests pass** on GitHub Actions (Python 3.11).
+- A single-case runner adapter now implements the pinned SAM-TTA loss, both optimizer steps, scheduler, EMA, post-update inference, and transactional prediction selection. It moves images to the Fabric device and rejects non-finite predictions / losses. The upstream `train_sam` loop itself has not yet been replaced.
+- **122 automated tests pass** on GitHub Actions (Python 3.11).
 - The single-case adapter and Track B loader are implemented, but **the upstream `train_sam` loop has not yet been switched over**; real Fabric / model rollback has not been executed.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
