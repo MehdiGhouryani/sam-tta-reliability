@@ -51,6 +51,8 @@ class TrackBManifestDataset:
     ) -> None:
         self.cases = load_unlabeled_manifest(manifest_path)
         self.image_root = Path(image_root).resolve()
+        if not callable(image_loader) or not callable(image_transform):
+            raise TypeError("image_loader and image_transform must be callable")
         self.image_loader = image_loader
         self.image_transform = image_transform
         self.target_size = target_size
@@ -88,6 +90,17 @@ class TrackBManifestDataset:
         transformed_image = self.image_transform(image)
         if transformed_image is None:
             raise ValueError(f"image transform returned no tensor for case {case.case_id}")
+        transformed_shape = getattr(transformed_image, "shape", None)
+        if transformed_shape is not None and (
+            len(transformed_shape) != 3
+            or int(transformed_shape[0]) != 3
+            or tuple(int(value) for value in transformed_shape[-2:])
+            != (self.target_size, self.target_size)
+        ):
+            raise ValueError(
+                f"image transform must return [3, {self.target_size}, {self.target_size}] "
+                f"for case {case.case_id}"
+            )
 
         return PreparedTrackBCase(
             case_id=case.case_id,
