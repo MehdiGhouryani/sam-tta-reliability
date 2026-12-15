@@ -67,7 +67,7 @@ The pinned `train_sam` already computes a student prediction before the optimize
 Use `run_prediction_trial` from this package. Its trial callback must perform, in order:
 
 1. candidate SBCT image transform;
-2. student and anchor forward passes, retaining the pre-update student prediction;
+2. student and anchor forward passes; immediately detach / clone the pre-update student prediction before any optimizer step or later forward pass;
 3. unsupervised loss construction;
 4. backward and main optimizer step;
 5. SBCT optimizer step;
