@@ -121,6 +121,23 @@ class PredictionControllerTests(unittest.TestCase):
         )
         self.assertEqual(seen, [{"uncertainty": 0.4}])
 
+
+    def test_missing_pre_or_candidate_prediction_fails_and_rolls_back(self):
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation(None, "candidate-mask", {"uncertainty": 0.2})
+
+        with self.assertRaisesRegex(ValueError, "retain both"):
+            run_prediction_trial(
+                {"model": model},
+                trial=trial,
+                decide_features=lambda _: type("Decision", (), {"accepted": True})(),
+                include_rng=False,
+            )
+        self.assertEqual(model.value, "source")
+
     def test_decision_exception_rolls_back(self):
         model = FakeStateful("source")
 
