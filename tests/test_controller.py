@@ -182,6 +182,23 @@ class PredictionControllerTests(unittest.TestCase):
         self.assertEqual(model.value, "before")
 
 
+
+    def test_deployed_prediction_isolated_from_paired_output_records(self):
+        model = FakeStateful("source")
+
+        def trial():
+            model.value = "candidate"
+            return CandidateEvaluation([[0, 1]], [[1, 1]], {"uncertainty": 0.2})
+
+        outcome = run_prediction_trial(
+            {"model": model},
+            trial=trial,
+            decide_features=lambda _: type("Decision", (), {"accepted": False})(),
+            include_rng=False,
+        )
+        outcome.prediction[0][0] = 9
+        self.assertEqual(outcome.pre_update_prediction, [[0, 1]])
+
     def test_decision_callback_cannot_mutate_returned_feature_record(self):
         model = FakeStateful("source")
 
