@@ -60,6 +60,8 @@ def run_prediction_trial(
         nonlocal feature_names
         if not isinstance(candidate, CandidateEvaluation):
             raise TypeError("trial must return CandidateEvaluation")
+        if candidate.pre_update_prediction is None or candidate.candidate_prediction is None:
+            raise ValueError("trial must retain both pre-update and candidate predictions")
         features = validate_unlabeled_features(candidate.features)
         feature_names = tuple(sorted(features))
         return decide_features(features)
