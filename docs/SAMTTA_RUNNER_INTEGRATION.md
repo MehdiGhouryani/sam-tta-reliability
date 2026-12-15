@@ -20,6 +20,7 @@ from samtta_reliability import (
     build_samtta_state_registry,
     run_samtta_prediction_trial,
     run_samtta_trial,
+    TrackBManifestDataset,
     update_w_max,
 )
 ```
@@ -145,16 +146,45 @@ coords = transform_prompt_to_sam_canvas(
 # point: (torch.tensor([[coords]], ...), torch.ones((1, 1), dtype=torch.int64, ...))
 ```
 
-The manifest's recorded dimensions must be checked against the actual image dimensions by the image-only loader before inference.
+The image-only dataset adapter now performs that check and returns the transformed image plus the transformed prompt coordinates. It never accepts a mask path or mask loader:
+
+```python
+import cv2
+from datasets.tools import ResizeAndPad
+from samtta_reliability import TrackBManifestDataset
+
+def read_rgb(path):
+    image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    return None if image is None else cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+target_size = model.model.image_encoder.img_size
+resize_and_pad = ResizeAndPad(target_size)
+track_b = TrackBManifestDataset(
+    "track_b.jsonl",
+    "/path/to/CVC",
+    image_loader=read_rgb,
+    image_transform=resize_and_pad.transform_image,
+    target_size=target_size,
+)
+case = track_b[0]
+prompt = case.to_sam_prompt(device=fabric.device)
+image_batch = case.image.unsqueeze(0)
+# The upstream Model expects a list containing one box tensor or point tuple.
+_, predictions, predicted_ious, _ = model(image_batch, [prompt])
+```
+
+All five experiment arms must consume the same `TrackBManifestDataset` case and prompt object. Do not instantiate a second prompt provider per arm.
+
+The manifest's recorded dimensions are checked against the actual image dimensions by the adapter before inference.
 
 
 Validate the manifest before loading the runner:
 
 ```bash
-PYTHONPATH=src python scripts/validate_track_b_manifest.py --manifest track_b.jsonl --image-root /path/to/CVC/images
+PYTHONPATH=src python scripts/validate_track_b_manifest.py --manifest track_b.jsonl --image-root /path/to/CVC --verify-image-size
 ```
 
-Omit `--image-root` to validate only the schema and group / prompt metadata. The CLI reports case, group, prompt-kind, and prompt-source counts without exposing image paths.
+Omit `--image-root` to validate only the schema and group / prompt metadata. `--verify-image-size` reads each image with OpenCV and checks its actual dimensions against the manifest. The CLI reports case, group, prompt-kind, and prompt-source counts without exposing image paths.
 
 - Ground-truth masks belong to a separate evaluator keyed by `case_id`. The evaluator runs only after the prediction has been selected and committed / rolled back. It must not share its mask object with the trial, feature extractor, decision callback, or online logger.
 
