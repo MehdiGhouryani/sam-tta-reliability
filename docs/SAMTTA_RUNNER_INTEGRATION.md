@@ -18,6 +18,7 @@ from samtta_reliability import (
     CandidateEvaluation,
     StateStore,
     build_samtta_state_registry,
+    run_pinned_samtta_case,
     run_samtta_prediction_trial,
     run_samtta_trial,
     TrackBManifestDataset,
@@ -65,50 +66,33 @@ The stored `w_max` is a Python float and is included in the transaction. The den
 
 The pinned `train_sam` already computes a student prediction before the optimizer steps (`pred_masks`) and another prediction after the update. The first prediction is currently used for the adaptation loss but is not retained for deployment if a candidate update is rejected. Preserve both outputs explicitly.
 
-Use `run_samtta_prediction_trial` from this package. Its trial callback must perform, in order:
-
-1. candidate SBCT image transform;
-2. student and anchor forward passes; immediately detach / clone the pre-update student prediction before any optimizer step or later forward pass;
-3. unsupervised loss construction;
-4. backward and main optimizer step;
-5. SBCT optimizer step;
-6. scheduler step and gradient clearing;
-7. EMA / anchor update;
-8. post-update candidate prediction;
-9. extraction of scalar unlabeled features from pre-update / candidate predictions.
-
-Use `build_prediction_features(...)` for the first transparent feature set. Pass thresholded pre-update / candidate masks, optional SAM predicted-IoU scores, and candidate foreground probabilities. It returns only finite scalar prediction-derived features; it has no Ground-Truth parameter. Keep `min_component_area` and `connectivity` fixed in the experiment config. This is a reference signal builder, not yet a learned benefit predictor or a faithful COQR reproduction.
-
-Return a `CandidateEvaluation`:
+The new `run_pinned_samtta_case(...)` adapter implements the pinned update sequence against the upstream APIs. It receives one transformed image and one prompt; it does not accept labels or evaluator state. Pass the upstream loss / EMA functions explicitly:
 
 ```python
-CandidateEvaluation(
-    pre_update_prediction=pre_update_prediction,
-    candidate_prediction=candidate_prediction,
-    features={
-        "predicted_iou_before": float(...),
-        "predicted_iou_after": float(...),
-        "mask_disagreement": float(...),
-        "fragmentation_delta": float(...),
-    },
-)
-```
+from samtta_reliability import run_pinned_samtta_case, decide_update
 
-Then call:
-
-```python
-outcome = run_samtta_prediction_trial(
-    state_registry,
-    trial=trial_callback,
-    decide_features=lambda features: decide_update_from_features(features),
+outcome = run_pinned_samtta_case(
+    case.image,
+    case.to_sam_prompt(device=fabric.device),
+    state_registry=state_registry,
+    fabric=fabric,
+    dice_loss=dice_loss,
+    feature_alignment_loss=kl_spatial_per_channel,
+    momentum_update=momentum_update,
+    # Standard SAM-TTA control arm: commit every candidate update.
+    decide_features=lambda _: decide_update(
+        use_evidence_gate=False,
+        use_benefit_gate=False,
+    ),
 )
 deployed_prediction = outcome.prediction
-# stream_step advances once after either commit or rollback
 ```
 
-The controller snapshots before the trial, validates the feature vector, and passes **only the scalar feature mapping** to the decision callback. On rejection it restores the registered state and returns the pre-update prediction; on acceptance it keeps the candidate state and returns the candidate prediction. If feature validation or decision-making raises, it restores state and re-raises.
+The adapter performs SBCT, anchor / student forward passes, the original unsupervised losses, both optimizer steps, scheduler step, gradient clearing, EMA update, post-update prediction, and prediction-only feature extraction inside the transaction. It clones the pre-update prediction before optimizer steps and returns the selected binary mask after commit / rollback.
 
-`run_samtta_prediction_trial` advances `counters.stream_step` exactly once after either commit or rollback. Do not increment it inside the trial callback. If the trial or decision raises, the state is restored and the counter is not advanced.
+For Evidence-only, Benefit-only, and Full arms, replace the always-accept callback with the frozen evidence policy and calibrated benefit predictor. Those models and calibration thresholds do not exist yet; do not use a hand-written threshold as a substitute or report a method result before calibration.
+
+`run_pinned_samtta_case` uses `run_samtta_prediction_trial` internally. The stream counter advances once after commit or rollback, and remains unchanged if the trial or decision raises. The state registry must be created once per stream, not once per case.
 
 ## 4. Prompt and Ground-Truth separation
 
