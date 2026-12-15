@@ -21,6 +21,7 @@ class PackageApiTests(unittest.TestCase):
             "validate_unlabeled_features",
             "build_prediction_features",
             "build_samtta_state_registry",
+            "run_samtta_prediction_trial",
             "run_samtta_trial",
             "update_w_max",
             "decide_update",
