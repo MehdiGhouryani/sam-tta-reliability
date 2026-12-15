@@ -57,7 +57,8 @@ Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by pr
 - [x] Recover documented frame-number-to-video-sequence mapping for the 380-image CVC release and assign all 266 cases to 15 groups.
 - [x] Record sequence-level outcome counts and identify the small effective group count (15 sequences).
 - [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
-- [x] Implement a strict image-only Track B JSONL manifest loader and validation CLI.
+- [x] Implement a strict image-only Track B JSONL manifest loader with safe relative paths, image dimensions, and original-pixel prompt coordinates.
+- [x] Add exact ResizeLongestSide + center-pad prompt coordinate conversion and CLI checks for image existence / dimensions.
 - [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points from GT masks.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
 - [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
@@ -86,12 +87,13 @@ Status: IN PROGRESS
 - [ ] Add calibration and risk–coverage evaluation.
 - [x] Implement generic named-component state snapshots / rollback, scalar state storage, atomic trial commit / rollback, RNG restoration, per-submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, and state-dict metadata preservation.
 - [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
+- [x] Add a per-case SAM-TTA transaction wrapper that advances stream_step once after either commit or rollback and preserves it on failure.
 - [x] Audit exact insertion points and document the pinned runner integration / synthetic rollback test plan.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
 - [x] Implement transactional prediction selection: decision callbacks receive only validated scalar unlabeled features; rejection deploys the retained pre-update prediction.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
-- [ ] Wire the state registry and prediction selector into the pinned upstream Fabric runner; verify exact rollback and deployed predictions against real model / optimizer / scheduler objects.
+- [ ] Implement the actual image-only Track B dataset / prompt adapter and wire the state registry and prediction selector into the pinned upstream Fabric runner; verify exact rollback and deployed predictions against real model / optimizer / scheduler objects.
 - [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
 - [ ] Fit the calibrator on permitted, untouched group-level calibration data after a benefit predictor exists.
 - [x] Add unit tests for the mask-blind inference contract.
