@@ -23,6 +23,8 @@
 | [EATA-C](https://doi.org/10.1109/TPAMI.2025.3560696), IEEE TPAMI 2025 | Sample selection, anti-forgetting, and uncertainty-calibrated TTA objective | Relevant calibrated-TTA baseline; changes adaptation objective rather than post-update quality gating |
 | [PATS: Prompt-Adaptive Test-Time Segmentation](https://github.com/AIPMLab/PATS) | SAM-based prompt refinement from predicted masks and predicted IoU | Relevant to prompt robustness; public protocol starts from perturbed GT-derived boxes |
 | [BAPA](https://arxiv.org/abs/2609.21743), arXiv:2609.21743v2 (2026) | Class-balanced anchors and prompt adaptation for episodic binary segmentation | Related prompt-adaptation / entropy-collapse work; not a direct SAM comparator |
+| [SicTTA](https://doi.org/10.1016/j.media.2025.103859), Medical Image Analysis 108 (2026) | Single-image continual medical TTA with source-friendly sample selection and feature fusion | Direct continual medical TTA comparator; match data and prompt assumptions |
+| [SAM-TTA](https://doi.org/10.1109/TIP.2026.3732647), IEEE Transactions on Image Processing 35 (2026) | SBCT and IoU-guided multi-scale adaptation for SAM | Primary baseline method; journal article is the canonical citation |
 
 ## Closest overlap: “Should This Case Be Adapted?”
 
