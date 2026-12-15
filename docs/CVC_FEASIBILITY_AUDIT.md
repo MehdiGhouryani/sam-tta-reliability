@@ -83,7 +83,7 @@ Fifteen sequence groups are a small effective sample for a three-way train/calib
 2. Preserve the recovered CVC 266-case results as exploratory development evidence; do not claim an untouched CVC test set.
 3. Audit REFUGE patient/eye grouping and prompt provenance for a confirmatory evaluation.
 4. Freeze a prompt-independent Track B source, preferably a train-only prompt proposer or documented human prompts.
-5. Modify the SAM-TTA runner to export pre-commit unlabeled features and predictions; the recovered ZIP does not retain prediction masks.
+5. Replace the upstream `train_sam` loop with the implemented single-case Track B adapter. Extend its current prediction / fragmentation / predicted-IoU export with uncertainty and prompt-perturbation sensitivity; the recovered ZIP still does not retain historical prediction masks.
 6. Freeze the train/calibration/test protocol before running the five required arms on the confirmatory split.
 
 ## 8. External dataset evidence reviewed
