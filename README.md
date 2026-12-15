@@ -56,7 +56,7 @@ CVC-ColonDB sequence grouping is now mapped from the published 380-frame README 
 - **Offline HA evaluator:** computes harmful accepted area from source / adapted masks and ground truth. HA is strictly an offline outcome, never an online feature.
 - [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
 
-The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, expanded transaction snapshot / restore, SAM-TTA state registry adapter, per-case accept / reject wrapper with stream-counter semantics, transactional prediction selector, prediction-only feature builder, and group-conformal calibrator are implemented and unit-tested. They are not yet wired into the pinned upstream SAM-TTA loop, and no benefit predictor has been trained.
+The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, expanded transaction snapshot / restore, SAM-TTA state registry adapter, single-case runner, transactional prediction selector, prediction-only feature builder, and group-conformal calibrator are implemented and unit-tested. These components are connected in the single-case adapter but the upstream `train_sam` stream loop has not yet been replaced; live Fabric rollback, predictor training, and experimental effectiveness remain unverified.
 
 ## Repository map
 
