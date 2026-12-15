@@ -44,8 +44,10 @@ All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap
 - Transactional prediction controller added: the trial retains both pre-update and candidate predictions, decision callbacks receive only validated scalar unlabeled features, and rejection deploys the pre-update prediction.
 - Strict image-only Track B JSONL manifest loader and validation CLI added; it checks prompt geometry / provenance, unique case IDs, group IDs, forbidden GT fields, and optional image-path existence.
 - Prediction-only feature builder added for pre-update / candidate disagreement, fragmentation, optional disagreement entropy, trajectory deltas, and predicted-IoU changes. Binary mask inputs are now validated explicitly.
-- **103 automated tests pass** on GitHub Actions (Python 3.11).
-- Controller modules are **not yet integrated** into the pinned SAM-TTA loop.
+- Track B now has strict image-size metadata, safe relative paths, original-pixel prompt coordinates, exact resize / pad conversion, and an image-only RGB dataset adapter that verifies actual image dimensions.
+- A single-case runner adapter now implements the pinned SAM-TTA loss, both optimizer steps, scheduler, EMA, post-update inference, and transactional prediction selection. It moves images to the Fabric device and rejects non-finite predictions / losses.
+- **119 automated tests pass** on GitHub Actions (Python 3.11).
+- The single-case adapter and Track B loader are implemented, but **the upstream `train_sam` loop has not yet been switched over**; real Fabric / model rollback has not been executed.
 - No benefit predictor has been trained; no five-arm experiment has been run.
 
 ## Research-positioning
@@ -67,7 +69,7 @@ A generic evidence gate plus calibrated benefit prediction is not a sufficient n
 1. Verify a labelled, authorized, untouched evaluation set among the four existing datasets; do not assume REFUGE T masks are available.
 2. Freeze a prompt-independent source shared by all five arms (train-only prompt proposer or documented user-supplied prompt).
 3. Implement the mask-blind Track B loader and pre-commit feature export.
-4. Wire the state registry and prediction selector into the pinned Fabric runner and verify exact rollback against real modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
+4. Replace the pinned `train_sam` per-case loop with the Track B dataset and single-case adapter; verify exact rollback against real Fabric modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
 5. Train the benefit predictor on training groups; freeze Stage 1 on support-calibration groups; calibrate Stage 2 on separate eligible groups.
 6. Run the five required arms and report harm prevented, useful updates retained, coverage, Dice / HD95, calibration, and compute.
 7. Remove Evidence Sufficiency if it adds no measurable value over Benefit-only and direct routing baselines.
