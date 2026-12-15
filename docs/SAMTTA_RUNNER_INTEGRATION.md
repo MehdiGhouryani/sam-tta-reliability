@@ -76,6 +76,8 @@ Use `run_prediction_trial` from this package. Its trial callback must perform, i
 8. post-update candidate prediction;
 9. extraction of scalar unlabeled features from pre-update / candidate predictions.
 
+Use `build_prediction_features(...)` for the first transparent feature set. Pass thresholded pre-update / candidate masks, optional SAM predicted-IoU scores, and candidate foreground probabilities. It returns only finite scalar prediction-derived features; it has no Ground-Truth parameter. Keep `min_component_area` and `connectivity` fixed in the experiment config. This is a reference signal builder, not yet a learned benefit predictor or a faithful COQR reproduction.
+
 Return a `CandidateEvaluation`:
 
 ```python
