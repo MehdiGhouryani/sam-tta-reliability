@@ -10,7 +10,7 @@ from .decision import (
     decide_update,
     evidence_sufficient,
 )
-from .inference import validate_unlabeled_features
+from .inference import load_unlabeled_manifest, validate_unlabeled_features
 from .samtta_adapter import (
     build_samtta_state_registry,
     run_samtta_trial,
@@ -44,6 +44,7 @@ __all__ = [
     "run_prediction_trial",
     "run_samtta_trial",
     "run_trial",
+    "load_unlabeled_manifest",
     "update_w_max",
     "validate_unlabeled_features",
 ]
