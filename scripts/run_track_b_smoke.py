@@ -216,6 +216,9 @@ def main() -> None:
         record = {
             "case_id": case.case_id,
             "group_id": case.group_id,
+            "image_size": {"width": case.image_size[0], "height": case.image_size[1]},
+            "prompt_kind": case.prompt_kind,
+            "prompt_source": case.prompt_source,
             "decision": outcome.decision.reason,
             "accepted": outcome.decision.accepted,
             "rolled_back": outcome.rolled_back,
