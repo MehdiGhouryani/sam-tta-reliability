@@ -90,6 +90,7 @@ Status: IN PROGRESS
 - [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
 - [x] Add a per-case SAM-TTA transaction wrapper that advances stream_step once after either commit or rollback and preserves it on failure.
 - [x] Implement a single-case adapter for the pinned unsupervised loss, optimizer, scheduler, EMA, candidate inference, and prediction-only feature sequence.
+- [x] Match pre-update / candidate deployment predictions in evaluation mode while preserving the upstream training mode for adaptation losses.
 - [x] Add a one-device Track B smoke runner that can force accept / reject and compare real-model state hashes after rollback; output overwrite is now opt-in.
 - [x] Audit exact insertion points and document the pinned runner integration / synthetic rollback test plan.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
