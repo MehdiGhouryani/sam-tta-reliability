@@ -10,6 +10,7 @@ from .decision import (
     decide_update,
     evidence_sufficient,
 )
+from .features import build_prediction_features
 from .inference import load_unlabeled_manifest, validate_unlabeled_features
 from .samtta_adapter import (
     build_samtta_state_registry,
@@ -36,6 +37,7 @@ __all__ = [
     "StateStore",
     "TrialOutcome",
     "UpdateDecision",
+    "build_prediction_features",
     "build_samtta_state_registry",
     "capture_state",
     "decide_update",
