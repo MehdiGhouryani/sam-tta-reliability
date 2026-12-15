@@ -73,6 +73,28 @@ class DecisionPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "benefit_bounds"):
             decide_update(use_evidence_gate=False, use_benefit_gate=True)
 
+
+    def test_rejects_boolean_and_string_evidence_features(self):
+        for observation in (
+            EvidenceObservation(True, 0.1, 0.05),
+            EvidenceObservation("0.2", 0.1, 0.05),
+        ):
+            with self.subTest(observation=observation):
+                with self.assertRaisesRegex(TypeError, "numeric scalar"):
+                    evidence_sufficient(observation, self.limits)
+
+    def test_rejects_non_boolean_gate_switches(self):
+        with self.assertRaisesRegex(TypeError, "gate switches"):
+            decide_update(use_evidence_gate=1, use_benefit_gate=False)
+
+    def test_rejects_boolean_benefit_bounds(self):
+        with self.assertRaisesRegex(TypeError, "numeric scalar"):
+            decide_update(
+                benefit_bounds=BenefitBounds(True, 0.0),
+                use_evidence_gate=False,
+                use_benefit_gate=True,
+            )
+
     def test_invalid_evidence_values_rejected(self):
         bad = EvidenceObservation(float("nan"), 0.1, 0.05)
         with self.assertRaisesRegex(ValueError, "finite and non-negative"):
