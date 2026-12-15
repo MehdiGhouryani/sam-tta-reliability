@@ -105,6 +105,17 @@ class SamTTAAdapterTests(unittest.TestCase):
         self.assertEqual(update_w_max(counters, 0.0, eps=1e-5), 1e-5)
         self.assertEqual(counters.get("w_max"), 0.0)
 
+
+    def test_running_w_max_rejects_invalid_epsilon(self):
+        counters = StateStore(w_max=0.0, stream_step=0)
+        with self.assertRaisesRegex(TypeError, "numeric scalar"):
+            update_w_max(counters, 0.2, eps=True)
+
+    def test_running_w_max_rejects_corrupted_stored_value(self):
+        counters = StateStore(w_max=float("nan"), stream_step=0)
+        with self.assertRaisesRegex(ValueError, "stored w_max"):
+            update_w_max(counters, 0.2)
+
     def test_running_w_max_rejects_nonfinite_values(self):
         counters = StateStore(w_max=0.0, stream_step=0)
         with self.assertRaisesRegex(ValueError, "finite non-negative"):
