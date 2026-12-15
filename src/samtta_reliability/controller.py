@@ -77,7 +77,7 @@ def run_prediction_trial(
         features = validate_unlabeled_features(candidate.features)
         feature_names = tuple(sorted(features))
         validated_features.update(features)
-        return decide_features(features)
+        return decide_features(dict(features))
 
     outcome: TrialOutcome = run_trial(
         components,
