@@ -17,6 +17,7 @@ class PackageApiTests(unittest.TestCase):
             "StateStore",
             "capture_state",
             "restore_state",
+            "run_pinned_samtta_case",
             "run_prediction_trial",
             "run_trial",
             "load_unlabeled_manifest",
