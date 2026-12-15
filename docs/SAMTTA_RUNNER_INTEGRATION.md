@@ -7,9 +7,9 @@
 
 With both repositories available locally and the pinned SAM-TTA virtual environment active, install this package in editable mode:
 
-\`\`\`bash
+```bash
 pip install -e /path/to/sam-tta-reliability
-\`\`\`
+```
 
 Then, in `methods/adaptation_samtta.py`, add imports:
 
