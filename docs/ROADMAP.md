@@ -57,7 +57,8 @@ Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by pr
 - [x] Recover documented frame-number-to-video-sequence mapping for the 380-image CVC release and assign all 266 cases to 15 groups.
 - [x] Record sequence-level outcome counts and identify the small effective group count (15 sequences).
 - [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
-- [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points and instance counts from GT masks.
+- [x] Implement a strict image-only Track B JSONL manifest loader and validation CLI.
+- [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points from GT masks.
 - [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
 - [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
 - [ ] Verify whether authorized ground-truth masks exist for the official REFUGE 400-case T subset; third-party archive listings alone are insufficient. Audit subject / paired-eye split provenance.
