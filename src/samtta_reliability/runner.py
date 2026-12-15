@@ -82,11 +82,14 @@ def run_pinned_samtta_case(
             or point_coords.shape[0] != 1
             or point_coords.shape[2] != 2
             or point_labels.shape != point_coords.shape[:2]
+            or point_labels.dtype not in (torch.int32, torch.int64)
         ):
             raise ValueError("point prompt must contain [1, N, 2] coordinates and [1, N] labels")
         prompt = (fabric.to_device(point_coords), fabric.to_device(point_labels))
         if not torch.isfinite(prompt[0]).all():
             raise FloatingPointError("point prompt contains non-finite coordinates")
+        if not torch.isin(prompt[1], torch.tensor([0, 1], device=prompt[1].device)).all():
+            raise ValueError("point prompt labels must be 0 or 1")
     else:
         raise TypeError("prompt must be one SAM box tensor or point (coordinates, labels) tuple")
 
@@ -124,7 +127,9 @@ def run_pinned_samtta_case(
         )
 
         if (
-            len(anchor_masks) != 1
+            len(anchor_embeds) != 1
+            or len(student_embeds) != 1
+            or len(anchor_masks) != 1
             or len(student_ious) != 1
             or len(anchor_res_masks) != 1
             or len(student_res_masks) != 1
@@ -143,6 +148,8 @@ def run_pinned_samtta_case(
         for pred_mask, anchor_mask, iou_prediction, anchor_res, pred_res in zip(
             student_masks, anchor_masks, student_ious, anchor_res_masks, student_res_masks
         ):
+            if pred_mask.shape != anchor_mask.shape or pred_res.shape != anchor_res.shape:
+                raise ValueError("student and anchor mask tensors must have matching shapes")
             iou_prediction = torch.clamp(iou_prediction, min=0, max=1)
             iou_score = iou_prediction.mean()
             loss_ent = loss_ent + feature_alignment_loss(
@@ -160,6 +167,8 @@ def run_pinned_samtta_case(
             loss_iou = loss_iou + (1.0 - iou_prediction.mean())
 
         loss_total = loss_iou + loss_dice / 2.0 + loss_ent
+        if loss_total.ndim != 0:
+            raise ValueError("SAM-TTA total loss must be a scalar")
         if not torch.isfinite(loss_total).all():
             raise FloatingPointError("SAM-TTA candidate loss is non-finite")
         fabric.backward(loss_total)
