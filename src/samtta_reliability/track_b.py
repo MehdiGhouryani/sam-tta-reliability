@@ -18,6 +18,7 @@ class PreparedTrackBCase:
     group_id: str
     image: Any
     prompt_kind: str
+    prompt_source: str
     prompt_coordinates: tuple[float, ...]
     image_size: tuple[int, int]
 
@@ -107,6 +108,7 @@ class TrackBManifestDataset:
             group_id=case.group_id,
             image=transformed_image,
             prompt_kind=case.prompt.kind,
+            prompt_source=case.prompt.source,
             prompt_coordinates=prompt_coordinates,
             image_size=case.image_size,
         )
