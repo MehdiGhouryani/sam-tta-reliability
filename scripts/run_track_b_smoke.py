@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,44 @@ def _read_rgb(path: Path):
 
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
     return None if image is None else cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+
+def _snapshot_digest(snapshot, *, stream_step_override=None) -> str:
+    import torch
+
+    digest = hashlib.sha256()
+    states = dict(snapshot.component_states)
+    if stream_step_override is not None:
+        counters = dict(states["counters"])
+        counters["stream_step"] = stream_step_override
+        states["counters"] = counters
+
+    def visit(value):
+        if torch.is_tensor(value):
+            tensor = value.detach().cpu().contiguous()
+            digest.update(str((tensor.dtype, tuple(tensor.shape))).encode())
+            digest.update(tensor.view(torch.uint8).numpy().tobytes())
+        elif hasattr(value, "dtype") and hasattr(value, "shape") and hasattr(value, "tobytes"):
+            digest.update(str((value.dtype, tuple(value.shape))).encode())
+            digest.update(value.tobytes())
+        elif isinstance(value, dict):
+            for key in sorted(value, key=str):
+                visit(key)
+                visit(value[key])
+            metadata = getattr(value, "_metadata", None)
+            if metadata is not None:
+                visit(metadata)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                visit(item)
+        else:
+            digest.update(repr(value).encode())
+
+    visit(states)
+    visit(snapshot.training_modes)
+    visit(snapshot.module_runtime)
+    visit(snapshot.rng_state)
+    return digest.hexdigest()
 
 
 def _save_mask(path: Path, mask) -> None:
@@ -65,6 +104,7 @@ def main() -> None:
     from samtta_reliability import (
         StateStore,
         TrackBManifestDataset,
+        capture_state,
         build_samtta_state_registry,
         run_pinned_samtta_case,
     )
@@ -147,6 +187,7 @@ def main() -> None:
                 benefit_passed=None,
             )
 
+        before = capture_state(state_registry) if args.decision == "reject" else None
         outcome = run_pinned_samtta_case(
             case.image,
             prompt,
@@ -157,6 +198,15 @@ def main() -> None:
             momentum_update=momentum_update,
             decide_features=decide,
         )
+        if before is not None:
+            after = capture_state(state_registry)
+            before_digest = _snapshot_digest(before)
+            after_digest = _snapshot_digest(
+                after,
+                stream_step_override=before.component_states["counters"]["stream_step"],
+            )
+            if before_digest != after_digest:
+                raise RuntimeError("real-model rollback state mismatch")
 
         safe_id = re.sub(r"[^A-Za-z0-9_.-]+", "_", case.case_id)
         _save_mask(selected_dir / f"{safe_id}.png", outcome.prediction)
