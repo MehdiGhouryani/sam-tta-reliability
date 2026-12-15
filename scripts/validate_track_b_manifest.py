@@ -17,28 +17,57 @@ def main() -> None:
     parser.add_argument(
         "--image-root",
         type=Path,
-        help="Optional root used to verify that referenced image files exist",
+        help="Optional root used to verify referenced image files",
+    )
+    parser.add_argument(
+        "--verify-image-size",
+        action="store_true",
+        help="Read images with OpenCV and compare dimensions to the manifest",
     )
     args = parser.parse_args()
 
+    if args.verify_image_size and args.image_root is None:
+        parser.error("--verify-image-size requires --image-root")
+
     cases = load_unlabeled_manifest(args.manifest)
+    root = args.image_root.resolve() if args.image_root is not None else None
     missing = []
-    if args.image_root is not None:
+    mismatched = []
+    if root is not None:
         for case in cases:
-            image_path = Path(case.image)
-            if not image_path.is_absolute():
-                image_path = args.image_root / image_path
+            image_path = (root / case.image).resolve()
+            try:
+                image_path.relative_to(root)
+            except ValueError:
+                raise SystemExit(f"image path escapes image root: {case.case_id}")
             if not image_path.is_file():
                 missing.append(case.case_id)
-        if missing:
-            raise SystemExit(f"missing image files for {len(missing)} cases")
+                continue
+            if args.verify_image_size:
+                try:
+                    import cv2
+                except ImportError as exc:
+                    raise SystemExit("--verify-image-size requires OpenCV") from exc
+                image = cv2.imread(str(image_path), cv2.IMREAD_UNCHANGED)
+                if image is None:
+                    missing.append(case.case_id)
+                    continue
+                height, width = image.shape[:2]
+                if (width, height) != case.image_size:
+                    mismatched.append(case.case_id)
+
+    if missing:
+        raise SystemExit(f"missing or unreadable image files for {len(missing)} cases")
+    if mismatched:
+        raise SystemExit(f"image dimensions mismatch for {len(mismatched)} cases")
 
     report = {
         "cases": len(cases),
         "groups": len({case.group_id for case in cases}),
         "prompt_kinds": dict(Counter(case.prompt.kind for case in cases)),
         "prompt_sources": dict(Counter(case.prompt.source for case in cases)),
-        "image_paths_checked": args.image_root is not None,
+        "image_paths_checked": root is not None,
+        "image_sizes_checked": args.verify_image_size,
         "status": "valid",
     }
     print(json.dumps(report, indent=2, sort_keys=True))
