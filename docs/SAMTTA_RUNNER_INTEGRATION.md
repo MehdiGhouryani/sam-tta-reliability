@@ -109,7 +109,7 @@ After the transaction returns, increment `counters.stream_step` regardless of ac
 ## 4. Prompt and Ground-Truth separation
 
 The pinned upstream helper `utils.eval_utils.get_prompts` has two behaviors:
-- `box`: returns the loader's `bboxes`, which `datasets/NII_test.py` derives from the test mask;
+- `box`: returns the loader's `bboxes`, which `datasets/ISIC_test.py` (CVC) and `datasets/NII_test.py` derive from the test mask;
 - `point`: calls `get_point_prompts(gt_masks, ...)`, directly reading the test mask.
 
 Both are oracle prompts. The current `NIIDataset` also reads each test mask and creates instance boxes before the model sees the case. Therefore, the current loader cannot be called Track B merely because the controller itself receives no mask argument.
