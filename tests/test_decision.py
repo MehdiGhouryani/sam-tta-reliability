@@ -97,7 +97,7 @@ class DecisionPolicyTests(unittest.TestCase):
 
     def test_invalid_evidence_values_rejected(self):
         bad = EvidenceObservation(float("nan"), 0.1, 0.05)
-        with self.assertRaisesRegex(ValueError, "finite and non-negative"):
+        with self.assertRaisesRegex(ValueError, "must be finite"):
             evidence_sufficient(bad, self.limits)
 
 
