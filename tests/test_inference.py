@@ -165,7 +165,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "track_b.jsonl"
-            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             cases = load_unlabeled_manifest(path)
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0].case_id, "case-001")
@@ -186,7 +186,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "track_b.jsonl"
-            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(record) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "forbidden fields"):
                 load_unlabeled_manifest(path)
 
@@ -204,7 +204,7 @@ class MaskBlindInferenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "track_b.jsonl"
             path.write_text(
-                json.dumps(record) + "\\n" + json.dumps(record) + "\\n",
+                json.dumps(record) + "\n" + json.dumps(record) + "\n",
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "duplicate case_id"):
