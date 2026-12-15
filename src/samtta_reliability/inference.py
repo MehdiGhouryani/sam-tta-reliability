@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import math
 from typing import Any, Mapping
@@ -84,6 +84,7 @@ class PromptSpec:
     coordinates: tuple[float, ...]
     source: str
     derived_from_test_gt: bool = False
+    coordinate_space: str = "original_image_pixels"
 
     def validate(self) -> None:
         if not isinstance(self.kind, str):
@@ -92,6 +93,8 @@ class PromptSpec:
             raise TypeError("prompt source must be a string")
         if self.kind not in {"box", "point"}:
             raise ValueError("prompt kind must be 'box' or 'point'")
+        if self.coordinate_space != "original_image_pixels":
+            raise ValueError("manifest prompts must use original_image_pixels coordinates")
         expected = 4 if self.kind == "box" else 2
         if len(self.coordinates) != expected:
             raise ValueError(f"{self.kind} prompt requires {expected} coordinates")
@@ -122,8 +125,8 @@ def load_unlabeled_manifest(path: str | Path) -> list["UnlabeledCase"]:
     """Load a strict JSONL Track B manifest with no mask or label fields."""
     entries: list[UnlabeledCase] = []
     seen_ids: set[str] = set()
-    allowed_fields = {"case_id", "image_path", "group_id", "prompt"}
-    prompt_fields = {"kind", "coordinates", "source"}
+    allowed_fields = {"case_id", "image_path", "image_size", "group_id", "prompt"}
+    prompt_fields = {"kind", "coordinates", "source", "coordinate_space"}
 
     with Path(path).open("r", encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
@@ -159,6 +162,26 @@ def load_unlabeled_manifest(path: str | Path) -> list["UnlabeledCase"]:
                 )
             if not isinstance(record["image_path"], str) or not record["image_path"].strip():
                 raise ValueError(f"manifest line {line_number} image_path must be non-empty")
+            relative_path = PurePosixPath(record["image_path"])
+            windows_path = PureWindowsPath(record["image_path"])
+            if (
+                relative_path.is_absolute()
+                or windows_path.is_absolute()
+                or windows_path.drive
+                or ".." in relative_path.parts
+                or "\\" in record["image_path"]
+            ):
+                raise ValueError(f"manifest line {line_number} image_path must be a safe relative POSIX path")
+            image_size = record["image_size"]
+            if not isinstance(image_size, Mapping) or set(image_size) != {"width", "height"}:
+                raise ValueError(f"manifest line {line_number} image_size must contain width and height")
+            if any(
+                isinstance(image_size[key], bool)
+                or not isinstance(image_size[key], int)
+                or image_size[key] <= 0
+                for key in ("width", "height")
+            ):
+                raise ValueError(f"manifest line {line_number} image_size values must be positive integers")
             coordinates = prompt_data["coordinates"]
             if not isinstance(coordinates, list):
                 raise TypeError(f"manifest line {line_number} prompt coordinates must be a list")
@@ -172,10 +195,12 @@ def load_unlabeled_manifest(path: str | Path) -> list["UnlabeledCase"]:
                     kind=prompt_data["kind"],
                     coordinates=tuple(float(value) for value in coordinates),
                     source=prompt_data["source"],
+                    coordinate_space=prompt_data["coordinate_space"],
                 )
                 case = validate_unlabeled_record({
                     "case_id": record["case_id"],
                     "image": record["image_path"],
+                    "image_size": image_size,
                     "group_id": record["group_id"],
                     "prompt": prompt,
                 })
@@ -197,6 +222,7 @@ class UnlabeledCase:
     image: Any
     prompt: PromptSpec
     group_id: str
+    image_size: tuple[int, int] | None = None
 
 
 def validate_unlabeled_record(record: Mapping[str, Any]) -> UnlabeledCase:
@@ -219,9 +245,27 @@ def validate_unlabeled_record(record: Mapping[str, Any]) -> UnlabeledCase:
     if "group_id" not in record or not isinstance(record["group_id"], str) or not record["group_id"].strip():
         raise ValueError("group_id is required as a non-empty string for group-disjoint evaluation")
     group_id = record["group_id"]
+    image_size = None
+    if "image_size" in record:
+        size = record["image_size"]
+        if not isinstance(size, Mapping) or set(size) != {"width", "height"}:
+            raise ValueError("image_size must contain width and height")
+        width, height = size["width"], size["height"]
+        if any(
+            isinstance(value, bool) or not isinstance(value, int) or value <= 0
+            for value in (width, height)
+        ):
+            raise ValueError("image_size values must be positive integers")
+        coords = prompt.coordinates
+        if prompt.kind == "box" and (coords[2] > width or coords[3] > height):
+            raise ValueError("box prompt coordinates exceed original image bounds")
+        if prompt.kind == "point" and (coords[0] >= width or coords[1] >= height):
+            raise ValueError("point prompt coordinates exceed original image bounds")
+        image_size = (width, height)
     return UnlabeledCase(
         case_id=case_id,
         image=record["image"],
         prompt=prompt,
         group_id=str(group_id),
+        image_size=image_size,
     )
