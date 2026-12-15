@@ -69,12 +69,9 @@ class TrackBManifestDataset:
             raise ValueError(f"image path escapes image root for case {case.case_id}") from exc
 
         image = self.image_loader(image_path)
-        if (
-            image is None
-            or not hasattr(image, "shape")
-            or len(image.shape) != 3
-            or int(image.shape[2]) != 3
-        ):
+        if image is None or not hasattr(image, "shape") or len(image.shape) < 2:
+            raise ValueError(f"image loader returned invalid pixels for case {case.case_id}")
+        if len(image.shape) != 3 or int(image.shape[2]) != 3:
             raise ValueError(
                 f"image loader must return an HWC three-channel image for case {case.case_id}"
             )
