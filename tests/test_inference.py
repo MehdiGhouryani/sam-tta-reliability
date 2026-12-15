@@ -1,10 +1,12 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from samtta_reliability.inference import PromptSpec, validate_unlabeled_features, validate_unlabeled_record
+from samtta_reliability.inference import (\n    PromptSpec,\n    load_unlabeled_manifest,\n    validate_unlabeled_features,\n    validate_unlabeled_record,\n)
 
 
 class MaskBlindInferenceTests(unittest.TestCase):
@@ -143,6 +145,69 @@ class MaskBlindInferenceTests(unittest.TestCase):
             validate_unlabeled_features({"uncertainty": [0.1, 0.2]})
         with self.assertRaisesRegex(ValueError, "must be finite"):
             validate_unlabeled_features({"uncertainty": float("inf")})
+
+
+    def test_loads_track_b_manifest_without_label_fields(self):
+        record = {
+            "case_id": "case-001",
+            "image_path": "images/case-001.png",
+            "group_id": "video-01",
+            "prompt": {
+                "kind": "box",
+                "coordinates": [10, 12, 80, 90],
+                "source": "human_annotation_manifest",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "track_b.jsonl"
+            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            cases = load_unlabeled_manifest(path)
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].case_id, "case-001")
+        self.assertEqual(cases[0].image, "images/case-001.png")
+        self.assertEqual(cases[0].group_id, "video-01")
+
+    def test_track_b_manifest_rejects_ground_truth_path(self):
+        record = {
+            "case_id": "case-001",
+            "image_path": "images/case-001.png",
+            "group_id": "video-01",
+            "gt_mask_path": "labels/case-001.png",
+            "prompt": {
+                "kind": "box",
+                "coordinates": [10, 12, 80, 90],
+                "source": "human_prompt",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "track_b.jsonl"
+            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "forbidden fields"):
+                load_unlabeled_manifest(path)
+
+    def test_track_b_manifest_rejects_duplicate_case_ids(self):
+        record = {
+            "case_id": "case-001",
+            "image_path": "images/case-001.png",
+            "group_id": "video-01",
+            "prompt": {
+                "kind": "point",
+                "coordinates": [10, 12],
+                "source": "human_prompt",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "track_b.jsonl"
+            path.write_text(
+                json.dumps(record) + "\\n" + json.dumps(record) + "\\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "duplicate case_id"):
+                load_unlabeled_manifest(path)
+
+    def test_prompt_box_geometry_must_be_valid(self):
+        with self.assertRaisesRegex(ValueError, "x1 < x2"):
+            PromptSpec("box", (20.0, 10.0, 5.0, 40.0), "human_prompt").validate()
 
     def test_rejects_unknown_prompt_kind(self):
         record = {
