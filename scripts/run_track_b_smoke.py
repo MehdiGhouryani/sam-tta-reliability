@@ -67,7 +67,7 @@ def _save_mask(path: Path, mask) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-root", type=Path, required=True)
-    parser.add_argument("--cfg", default="configs/config_brats.py")
+    parser.add_argument("--cfg", default="configs/config.py")
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--image-root", type=Path, required=True)
