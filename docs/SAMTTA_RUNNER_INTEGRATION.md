@@ -18,7 +18,7 @@ from samtta_reliability import (
     CandidateEvaluation,
     StateStore,
     build_samtta_state_registry,
-    run_prediction_trial,
+    run_samtta_prediction_trial,
     run_samtta_trial,
     update_w_max,
 )
@@ -64,7 +64,7 @@ The stored `w_max` is a Python float and is included in the transaction. The den
 
 The pinned `train_sam` already computes a student prediction before the optimizer steps (`pred_masks`) and another prediction after the update. The first prediction is currently used for the adaptation loss but is not retained for deployment if a candidate update is rejected. Preserve both outputs explicitly.
 
-Use `run_prediction_trial` from this package. Its trial callback must perform, in order:
+Use `run_samtta_prediction_trial` from this package. Its trial callback must perform, in order:
 
 1. candidate SBCT image transform;
 2. student and anchor forward passes; immediately detach / clone the pre-update student prediction before any optimizer step or later forward pass;
@@ -96,17 +96,18 @@ CandidateEvaluation(
 Then call:
 
 ```python
-outcome = run_prediction_trial(
+outcome = run_samtta_prediction_trial(
     state_registry,
     trial=trial_callback,
     decide_features=lambda features: decide_update_from_features(features),
 )
 deployed_prediction = outcome.prediction
+# stream_step advances once after either commit or rollback
 ```
 
 The controller snapshots before the trial, validates the feature vector, and passes **only the scalar feature mapping** to the decision callback. On rejection it restores the registered state and returns the pre-update prediction; on acceptance it keeps the candidate state and returns the candidate prediction. If feature validation or decision-making raises, it restores state and re-raises.
 
-After the transaction returns, increment `counters.stream_step` regardless of acceptance. It represents consumed cases, not accepted updates; do not increment it inside the trial callback.
+`run_samtta_prediction_trial` advances `counters.stream_step` exactly once after either commit or rollback. Do not increment it inside the trial callback. If the trial or decision raises, the state is restored and the counter is not advanced.
 
 ## 4. Prompt and Ground-Truth separation
 
@@ -120,15 +121,32 @@ Both are oracle prompts. The current `NIIDataset` also reads each test mask and 
 - **Track B:** use an image-only test dataset and a frozen human-provided or image-only prompt provider. The prompt provider must not load mask paths or derive coordinates from masks. All five arms receive the same prompt record.
 - For Track B, do not use the current point-prompt path. Do not use the current GT-derived box path.
 
-- A strict JSONL manifest schema is now available through `load_unlabeled_manifest(path)`. Each row contains only `case_id`, `image_path`, `group_id`, and `prompt` (`kind`, `coordinates`, `source`). It rejects label / mask fields, unknown columns, duplicate case IDs, invalid prompt geometry, and missing group IDs. It validates paths but does not load image pixels or generate prompts.
+- A strict JSONL manifest schema is now available through `load_unlabeled_manifest(path)`. Each row contains only `case_id`, relative `image_path`, `image_size` (`width`, `height`), `group_id`, and `prompt` (`kind`, `coordinates`, `source`, `coordinate_space`). It rejects label / mask fields, unknown columns, duplicate case IDs, unsafe absolute / parent-traversal paths, invalid prompt geometry, coordinates outside the original image bounds, and missing group IDs. Prompt coordinates must be in original-image pixels. It validates manifest metadata but does not load image pixels or generate prompts.
 
 Example row:
 
 ```json
-{"case_id":"case-001","image_path":"images/case-001.png","group_id":"sequence-01","prompt":{"kind":"box","coordinates":[10,12,80,90],"source":"human_prompt"}}
+{"case_id":"case-001","image_path":"images/case-001.png","image_size":{"width":640,"height":480},"group_id":"sequence-01","prompt":{"kind":"box","coordinates":[10,12,80,90],"source":"human_prompt","coordinate_space":"original_image_pixels"}}
 ```
 
 Use a documented human-provided prompt source or a frozen image-only proposer trained without final-test labels. The string in `source` is provenance metadata, not independent proof; preserve the actual prompt-generation records separately.
+
+Before passing a prompt to the upstream `Model`, convert its original-image coordinates to the same resized-and-centered-padded canvas used by `ResizeAndPad`:
+
+```python
+from samtta_reliability import transform_prompt_to_sam_canvas
+
+coords = transform_prompt_to_sam_canvas(
+    case.prompt,
+    case.image_size,  # (width, height)
+    model.model.image_encoder.img_size,
+)
+# box: torch.tensor([coords], dtype=torch.float32, device=fabric.device)
+# point: (torch.tensor([[coords]], ...), torch.ones((1, 1), dtype=torch.int64, ...))
+```
+
+The manifest's recorded dimensions must be checked against the actual image dimensions by the image-only loader before inference.
+
 
 Validate the manifest before loading the runner:
 
