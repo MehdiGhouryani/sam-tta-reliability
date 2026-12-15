@@ -94,6 +94,7 @@ Status: IN PROGRESS
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
 - [x] Implement transactional prediction selection: decision callbacks receive only validated scalar unlabeled features; rejection deploys the retained pre-update prediction.
+- [x] Preserve both paired predictions and validated features in the post-decision outcome for isolated offline scoring / predictor training.
 - [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
 - [ ] Replace the pinned upstream per-case loop with the Track B dataset and single-case adapter; verify exact rollback and deployed predictions against real Fabric model / optimizer / scheduler objects.
 - [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
