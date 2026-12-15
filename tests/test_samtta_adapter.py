@@ -6,9 +6,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from samtta_reliability.samtta_adapter import (
     build_samtta_state_registry,
+    run_samtta_prediction_trial,
     run_samtta_trial,
     update_w_max,
 )
+from samtta_reliability.controller import CandidateEvaluation
 from samtta_reliability.transaction import StateStore
 
 
@@ -134,6 +136,63 @@ class SamTTAAdapterTests(unittest.TestCase):
         self.assertEqual(registry["sbct_optimizer"].value, "sbct_optimizer")
         self.assertEqual(registry["scheduler"].value, "scheduler")
         self.assertEqual(registry["counters"].state_dict(), {"w_max": 0.0, "stream_step": 0})
+
+
+    def test_prediction_trial_advances_stream_after_rejection(self):
+        registry = self.make_registry()
+
+        def trial():
+            registry["student"].value = "candidate"
+            registry["counters"].set("w_max", 0.8)
+            registry["counters"].set("stream_step", 99)
+            return CandidateEvaluation("source", "candidate", {"uncertainty": 0.2})
+
+        outcome = run_samtta_prediction_trial(
+            registry,
+            trial=trial,
+            decide_features=lambda _: type("Decision", (), {"accepted": False})(),
+            include_rng=False,
+        )
+        self.assertTrue(outcome.rolled_back)
+        self.assertEqual(outcome.prediction, "source")
+        self.assertEqual(registry["student"].value, "student")
+        self.assertEqual(registry["counters"].get("w_max"), 0.0)
+        self.assertEqual(registry["counters"].get("stream_step"), 1)
+
+    def test_prediction_trial_advances_stream_after_acceptance(self):
+        registry = self.make_registry()
+
+        def trial():
+            registry["student"].value = "candidate"
+            return CandidateEvaluation("source", "candidate", {"uncertainty": 0.2})
+
+        outcome = run_samtta_prediction_trial(
+            registry,
+            trial=trial,
+            decide_features=lambda _: type("Decision", (), {"accepted": True})(),
+            include_rng=False,
+        )
+        self.assertFalse(outcome.rolled_back)
+        self.assertEqual(outcome.prediction, "candidate")
+        self.assertEqual(registry["student"].value, "candidate")
+        self.assertEqual(registry["counters"].get("stream_step"), 1)
+
+    def test_prediction_trial_exception_restores_state_without_advancing_stream(self):
+        registry = self.make_registry()
+
+        def trial():
+            registry["student"].value = "candidate"
+            raise RuntimeError("candidate failed")
+
+        with self.assertRaisesRegex(RuntimeError, "candidate failed"):
+            run_samtta_prediction_trial(
+                registry,
+                trial=trial,
+                decide_features=lambda _: type("Decision", (), {"accepted": True})(),
+                include_rng=False,
+            )
+        self.assertEqual(registry["student"].value, "student")
+        self.assertEqual(registry["counters"].get("stream_step"), 0)
 
     def test_trial_rejects_incomplete_registry(self):
         with self.assertRaisesRegex(ValueError, "invalid SAM-TTA state registry"):
