@@ -117,6 +117,16 @@ Both are oracle prompts. The current `NIIDataset` also reads each test mask and 
 - **Track A:** retain the official oracle-box protocol for paper-faithful reproduction; label it explicitly.
 - **Track B:** use an image-only test dataset and a frozen human-provided or image-only prompt provider. The prompt provider must not load mask paths or derive coordinates from masks. All five arms receive the same prompt record.
 - For Track B, do not use the current point-prompt path. Do not use the current GT-derived box path.
+
+- A strict JSONL manifest schema is now available through `load_unlabeled_manifest(path)`. Each row contains only `case_id`, `image_path`, `group_id`, and `prompt` (`kind`, `coordinates`, `source`). It rejects label / mask fields, unknown columns, duplicate case IDs, invalid prompt geometry, and missing group IDs. It validates paths but does not load image pixels or generate prompts.
+
+Example row:
+
+```json
+{"case_id":"case-001","image_path":"images/case-001.png","group_id":"sequence-01","prompt":{"kind":"box","coordinates":[10,12,80,90],"source":"human_prompt"}}
+```
+
+Use a documented human-provided prompt source or a frozen image-only proposer trained without final-test labels. The string in `source` is provenance metadata, not independent proof; preserve the actual prompt-generation records separately.
 - Ground-truth masks belong to a separate evaluator keyed by `case_id`. The evaluator runs only after the prediction has been selected and committed / rolled back. It must not share its mask object with the trial, feature extractor, decision callback, or online logger.
 
 The upstream batch currently also includes GT masks and weak / strong mask augmentations, plus instance counts used only for an unused reduction path in `train_sam`. Remove these unused label-dependent operations from the Track B runner rather than retaining them as hidden dependencies.
