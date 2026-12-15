@@ -33,7 +33,7 @@ def _snapshot_digest(snapshot, *, stream_step_override=None) -> str:
         if torch.is_tensor(value):
             tensor = value.detach().cpu().contiguous()
             digest.update(str((tensor.dtype, tuple(tensor.shape))).encode())
-            digest.update(tensor.view(torch.uint8).numpy().tobytes())
+            digest.update(tensor.reshape(-1).view(torch.uint8).numpy().tobytes())
         elif hasattr(value, "dtype") and hasattr(value, "shape") and hasattr(value, "tobytes"):
             digest.update(str((value.dtype, tuple(value.shape))).encode())
             digest.update(value.tobytes())
