@@ -58,7 +58,7 @@ class PredictionFeatureTests(unittest.TestCase):
         self.assertIn("delta_n_components", features)
 
     def test_rejects_invalid_predicted_iou(self):
-        with self.assertRaisesRegex(ValueError, "in [0, 1]"):
+        with self.assertRaisesRegex(ValueError, r"in \\[0, 1\\]"):
             build_prediction_features(
                 [[0, 1], [1, 0]],
                 [[0, 0], [1, 0]],
