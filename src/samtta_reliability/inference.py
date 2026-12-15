@@ -86,13 +86,28 @@ class PromptSpec:
     derived_from_test_gt: bool = False
 
     def validate(self) -> None:
+        if not isinstance(self.kind, str):
+            raise TypeError("prompt kind must be a string")
+        if not isinstance(self.source, str):
+            raise TypeError("prompt source must be a string")
         if self.kind not in {"box", "point"}:
             raise ValueError("prompt kind must be 'box' or 'point'")
         expected = 4 if self.kind == "box" else 2
         if len(self.coordinates) != expected:
             raise ValueError(f"{self.kind} prompt requires {expected} coordinates")
-        if any(not math.isfinite(value) for value in self.coordinates):
-            raise ValueError("prompt coordinates must be finite")
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+            for value in self.coordinates
+        ):
+            raise ValueError("prompt coordinates must be finite numeric values")
+        if any(value < 0 for value in self.coordinates):
+            raise ValueError("prompt coordinates must be non-negative")
+        if self.kind == "box" and (
+            self.coordinates[0] >= self.coordinates[2]
+            or self.coordinates[1] >= self.coordinates[3]
+        ):
+            raise ValueError("box coordinates must satisfy x1 < x2 and y1 < y2")
         if not self.source.strip():
             raise ValueError("prompt source must be recorded")
         source_key = _normalise_key(self.source)
@@ -191,11 +206,13 @@ def validate_unlabeled_record(record: Mapping[str, Any]) -> UnlabeledCase:
     if not isinstance(prompt, PromptSpec):
         raise TypeError("prompt must be a PromptSpec with recorded provenance")
     prompt.validate()
-    case_id = str(record["case_id"]).strip()
-    if not case_id:
-        raise ValueError("case_id must not be empty")
-    if "group_id" not in record or not str(record["group_id"]).strip():
-        raise ValueError("group_id is required for group-disjoint evaluation")
+    if not isinstance(record["case_id"], str) or not record["case_id"].strip():
+        raise ValueError("case_id must be a non-empty string")
+    case_id = record["case_id"].strip()
+    if record["image"] is None:
+        raise ValueError("image is required")
+    if "group_id" not in record or not isinstance(record["group_id"], str) or not record["group_id"].strip():
+        raise ValueError("group_id is required as a non-empty string for group-disjoint evaluation")
     group_id = record["group_id"]
     return UnlabeledCase(
         case_id=case_id,
