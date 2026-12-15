@@ -13,6 +13,31 @@ import shutil
 import sys
 
 
+
+def _prepare_output_artifacts(output: Path, *, overwrite: bool = False) -> tuple[Path, Path, Path, Path]:
+    """Create known outputs without silently destroying an earlier smoke run."""
+    output.mkdir(parents=True, exist_ok=True)
+    selected = output / "selected"
+    pre_update = output / "pre_update"
+    candidate = output / "candidate"
+    results = output / "cases.jsonl"
+    existing = [path for path in (selected, pre_update, candidate, results) if path.exists()]
+    if existing and not overwrite:
+        names = ", ".join(path.name for path in existing)
+        raise FileExistsError(
+            f"smoke artifacts already exist ({names}); choose a new --output or pass --overwrite"
+        )
+    if overwrite:
+        for path in existing:
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+    for directory in (selected, pre_update, candidate):
+        directory.mkdir(parents=True, exist_ok=True)
+    return selected, pre_update, candidate, results
+
+
 def _read_rgb(path: Path):
     import cv2
 
@@ -76,6 +101,11 @@ def main() -> None:
     parser.add_argument("--gpu-ids", default="0")
     parser.add_argument("--max-cases", type=int, default=1)
     parser.add_argument("--decision", choices=("accept", "reject"), default="reject")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="replace only this script's known output artifacts",
+    )
     args = parser.parse_args()
 
     upstream_root = args.upstream_root.resolve()
@@ -85,12 +115,17 @@ def main() -> None:
         parser.error("this smoke test is single-device only; provide one GPU ID")
     if args.max_cases < 1:
         parser.error("--max-cases must be positive")
+    try:
+        selected_dir, pre_dir, candidate_dir, results_path = _prepare_output_artifacts(
+            args.output, overwrite=args.overwrite
+        )
+    except (FileExistsError, NotADirectoryError) as exc:
+        parser.error(str(exc))
 
     os.environ["CUDA_VISIBLE_DEVICES"] = args.gpu_ids
     sys.path.insert(0, str(upstream_root))
 
     import lightning as L
-    import torch
     import torch.optim as optim
     from lightning.fabric.loggers import TensorBoardLogger
 
@@ -118,7 +153,6 @@ def main() -> None:
     )
     cfg = load_config(args.cfg, cfg_args)
     cfg.out_dir = str(args.output)
-    args.output.mkdir(parents=True, exist_ok=True)
 
     fabric = L.Fabric(
         accelerator="auto",
@@ -161,17 +195,6 @@ def main() -> None:
     )
 
     dice_loss = DiceLoss()
-    results_path = args.output / "cases.jsonl"
-    selected_dir = args.output / "selected"
-    pre_dir = args.output / "pre_update"
-    candidate_dir = args.output / "candidate"
-    for directory in (selected_dir, pre_dir, candidate_dir):
-        if directory.exists():
-            shutil.rmtree(directory)
-        directory.mkdir(parents=True, exist_ok=True)
-    if results_path.exists():
-        results_path.unlink()
-
     for index, case in enumerate(dataset):
         if index >= args.max_cases:
             break
