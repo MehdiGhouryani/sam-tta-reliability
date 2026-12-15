@@ -156,11 +156,13 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "case-001",
             "image_path": "images/case-001.png",
+            "image_size": {"width": 100, "height": 100},
             "group_id": "video-01",
             "prompt": {
                 "kind": "box",
                 "coordinates": [10, 12, 80, 90],
                 "source": "human_prompt",
+                "coordinate_space": "original_image_pixels",
             },
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -176,12 +178,14 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "case-001",
             "image_path": "images/case-001.png",
+            "image_size": {"width": 100, "height": 100},
             "group_id": "video-01",
             "gt_mask_path": "labels/case-001.png",
             "prompt": {
                 "kind": "box",
                 "coordinates": [10, 12, 80, 90],
                 "source": "human_prompt",
+                "coordinate_space": "original_image_pixels",
             },
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -194,11 +198,13 @@ class MaskBlindInferenceTests(unittest.TestCase):
         record = {
             "case_id": "case-001",
             "image_path": "images/case-001.png",
+            "image_size": {"width": 100, "height": 100},
             "group_id": "video-01",
             "prompt": {
                 "kind": "point",
                 "coordinates": [10, 12],
                 "source": "human_prompt",
+                "coordinate_space": "original_image_pixels",
             },
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -208,6 +214,45 @@ class MaskBlindInferenceTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "duplicate case_id"):
+                load_unlabeled_manifest(path)
+
+
+    def test_track_b_manifest_rejects_parent_path(self):
+        record = {
+            "case_id": "case-001",
+            "image_path": "../private/image.png",
+            "image_size": {"width": 100, "height": 100},
+            "group_id": "video-01",
+            "prompt": {
+                "kind": "point",
+                "coordinates": [10, 12],
+                "source": "human_prompt",
+                "coordinate_space": "original_image_pixels",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "track_b.jsonl"
+            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "safe relative POSIX path"):
+                load_unlabeled_manifest(path)
+
+    def test_track_b_manifest_rejects_prompt_outside_image(self):
+        record = {
+            "case_id": "case-001",
+            "image_path": "images/case-001.png",
+            "image_size": {"width": 100, "height": 100},
+            "group_id": "video-01",
+            "prompt": {
+                "kind": "box",
+                "coordinates": [10, 12, 120, 90],
+                "source": "human_prompt",
+                "coordinate_space": "original_image_pixels",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "track_b.jsonl"
+            path.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exceed original image bounds"):
                 load_unlabeled_manifest(path)
 
     def test_prompt_box_geometry_must_be_valid(self):
