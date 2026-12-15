@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
+from numbers import Real
 from typing import Any
 
 
@@ -24,7 +25,18 @@ def _rows(mask: Any, name: str) -> list[list[bool]]:
     width = len(mask[0])
     if width == 0 or any(len(row) != width for row in mask):
         raise ValueError(f"{name} must be rectangular and non-empty")
-    return [[bool(value) for value in row] for row in mask]
+    binary_rows = []
+    for row in mask:
+        binary_row = []
+        for value in row:
+            if isinstance(value, bool):
+                binary_row.append(value)
+            elif isinstance(value, Real) and float(value) in (0.0, 1.0):
+                binary_row.append(bool(value))
+            else:
+                raise ValueError(f"{name} must contain only binary 0/1 values; threshold probabilities first")
+        binary_rows.append(binary_row)
+    return binary_rows
 
 
 def _disagreement(
