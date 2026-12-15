@@ -12,6 +12,8 @@ class PackageApiTests(unittest.TestCase):
         for name in (
             "CandidateEvaluation",
             "PredictionOutcome",
+            "PreparedTrackBCase",
+            "TrackBManifestDataset",
             "StateStore",
             "capture_state",
             "restore_state",
