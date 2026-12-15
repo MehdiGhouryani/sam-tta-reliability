@@ -75,3 +75,18 @@ The most plausible novelty basis is the stateful SAM foundation-segmentation set
 ## Source handling
 
 Keep exact paper versions, BibTeX, DOI / arXiv IDs, official code URLs, and access dates in `references/` where redistribution is permitted. Separate paper statements, our implementation observations, and hypotheses.
+
+
+## SAM-TTA primary method — journal publication verified
+
+Wu et al., *SAM-Aware Test-Time Adaptation for Universal Medical Image Segmentation*, IEEE Transactions on Image Processing, Volume 35, pp. 10745–10756 (published 16 September 2026), DOI: [10.1109/TIP.2026.3732647](https://doi.org/10.1109/TIP.2026.3732647).
+
+The journal abstract describes SBCT for mapping single-channel medical images to SAM-compatible three-channel inputs and IoU-guided multi-scale adaptation (IMA) for confidence, dual-scale prediction consistency, and intermediate-feature consistency. It reports eight public medical segmentation tasks and average Dice gains on six grayscale datasets over MedSAM and SAM-Med2D.
+
+**Project implication:** cite this journal article as the canonical SAM-TTA source, while keeping the exact upstream code commit used for reproduction (f69bcdbade016dd2508352ea7e247a82aaa74c7f) separately pinned. The published journal method and the exact code revision are distinct provenance records; do not assume the repository code has changed to match every paper detail without a code–paper audit.
+
+## SicTTA — direct continual medical TTA comparator
+
+SicTTA is a direct contemporary medical-segmentation TTA comparator. It uses Class Compact Density analysis to identify source-friendly target images, maintains a bounded FIFO pool, builds source-aligned enhanced batches using feature similarity, and applies similarity-driven feature fusion. Its published setting is single-image continual adaptation for fundus and heart segmentation.
+
+It overlaps with source-friendly case selection and continual medical TTA. It is not the same as a post-update paired-benefit decision that transactionally restores the full SAM-TTA student / anchor / SBCT / optimizer state. Include it as an external comparator only if model, data, and prompt assumptions can be matched. Sources: [Medical Image Analysis article](https://doi.org/10.1016/j.media.2025.103859), [official implementation](https://github.com/HiLab-git/SicTTA).
