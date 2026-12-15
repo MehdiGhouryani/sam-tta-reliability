@@ -61,7 +61,7 @@ Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by pr
 - [x] Add exact ResizeLongestSide + center-pad prompt coordinate conversion and CLI checks for image existence / dimensions.
 - [x] Add an image-only Track B dataset adapter that checks actual RGB image dimensions and emits SAM-compatible box / point prompt tensors.
 - [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points from GT masks.
-- [ ] Modify the runner to export pre-commit unlabeled features; historical output has no prediction masks (`keep_predictions=false`).
+- [x] Implement the single-case runner export of pre-update / candidate predictions and validated unlabeled features; historical baseline output still has no prediction masks (`keep_predictions=false`).
 - [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
 - [ ] Verify whether authorized ground-truth masks exist for the official REFUGE 400-case T subset; third-party archive listings alone are insufficient. Audit subject / paired-eye split provenance.
 - [ ] Implement a SAM-TTA REFUGE data adapter; the pinned upstream SAM-TTA repo has no REFUGE loader.
@@ -90,7 +90,7 @@ Status: IN PROGRESS
 - [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
 - [x] Add a per-case SAM-TTA transaction wrapper that advances stream_step once after either commit or rollback and preserves it on failure.
 - [x] Implement a single-case adapter for the pinned unsupervised loss, optimizer, scheduler, EMA, candidate inference, and prediction-only feature sequence.
-- [x] Add a one-device Track B smoke runner that can force accept / reject and compare real-model state hashes after rollback.
+- [x] Add a one-device Track B smoke runner that can force accept / reject and compare real-model state hashes after rollback; output overwrite is now opt-in.
 - [x] Audit exact insertion points and document the pinned runner integration / synthetic rollback test plan.
 - [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
 - [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
