@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Callable, Mapping
 
+from .controller import CandidateEvaluation, PredictionOutcome, run_prediction_trial
 from .transaction import StateStore, TrialOutcome, run_trial
 
 
@@ -114,3 +115,37 @@ def run_samtta_trial(
     if not isinstance(components["counters"], StateStore):
         raise TypeError("SAM-TTA registry counters must be a StateStore")
     return run_trial(components, trial, decide, include_rng=include_rng)
+
+
+def run_samtta_prediction_trial(
+    components: Mapping[str, Any],
+    *,
+    trial: Callable[[], CandidateEvaluation],
+    decide_features: Callable[[Mapping[str, float]], Any],
+    include_rng: bool = True,
+) -> PredictionOutcome:
+    """Run one SAM-TTA case and advance the stream counter after commit / rollback.
+
+    The seven-component registry must be created once per stream. The trial
+    callback owns only the candidate update; stream_step is advanced here so
+    a rejected update still consumes exactly one case.
+    """
+    if set(components) != set(_REQUIRED_COMPONENTS):
+        missing = sorted(set(_REQUIRED_COMPONENTS) - set(components))
+        extra = sorted(set(components) - set(_REQUIRED_COMPONENTS))
+        raise ValueError(f"invalid SAM-TTA state registry: missing={missing}, extra={extra}")
+    counters = components["counters"]
+    if not isinstance(counters, StateStore):
+        raise TypeError("SAM-TTA registry counters must be a StateStore")
+    stream_step = counters.get("stream_step")
+    if type(stream_step) is not int or stream_step < 0:
+        raise ValueError("counter stream_step must be a non-negative integer")
+
+    outcome = run_prediction_trial(
+        components,
+        trial=trial,
+        decide_features=decide_features,
+        include_rng=include_rng,
+    )
+    counters.set("stream_step", stream_step + 1)
+    return outcome
