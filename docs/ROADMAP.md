@@ -5,7 +5,7 @@
 ## Current snapshot
 
 - **Research record:** [RESEARCH_LOG.md](RESEARCH_LOG.md) is the single compact record of verified findings, actions, decisions, and open checks.
-- **Phase 1:** third search pass added GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, and RMemSafe. PEOA-CTA code audit now covers dual-reliability loss, adapter trainability, persistent state, and mask access. Its Brain Tumor protocol remains unverified because the official release is OPTIC-only. The research gap is not established.
+- **Phase 1:** third search pass added GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, and RMemSafe. PEOA-CTA, AETTA, and TEGDA/TEGDA+ source/code audits are now deeper. PEOA Brain Tumor protocol and TEGDA+ journal metadata remain open; TEGDA's MICCAI supplement was not submitted. The research gap is not established.
 
 - **Branch:** `main`
 - **Active milestone:** supervisor meeting preparation.
@@ -34,7 +34,7 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 Record every completed finding and action in [RESEARCH_LOG.md](RESEARCH_LOG.md); do not maintain parallel progress logs.
 
-- Obtain the full PEOA-CTA paper/supplement or author clarification for Brain Tumor protocol and +6.3% Dice; do not infer it from the BraTS citation or separate STTA config. Complete remaining supplement/version checks for COQR, GAIN, Forecasting, ToCoTTA, RMemSafe, TACT, EviATTA, ReDi-FM, ReGA, HD-TTA, TEGDA+, and AETTA.
+- Obtain the full PEOA-CTA paper/supplement or author clarification for Brain Tumor protocol and +6.3% Dice; do not infer it from the BraTS citation or separate STTA config. Verify TEGDA+ extended-journal bibliographic metadata. Complete remaining source checks for COQR, GAIN, Forecasting, ToCoTTA, RMemSafe, TACT, EviATTA, ReDi-FM, ReGA, and HD-TTA.
 - For each work, record setting, decision unit, signals, label use, calibration, statefulness, reported results, limitations, and code evidence in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 - Update the existing [related-work matrix](RELATED_WORK_MATRIX.md); classify direct overlap versus adjacent work and keep unverified claims visibly open.
 

@@ -124,3 +124,9 @@ GAIN (arXiv:2609.36655; ICLR 2027 under review) estimates source-relative gain f
 Status: VERIFIED FROM PINNED PUBLIC CODE / PAPER PREVIEW
 
 At PEOA-CTA revision `33044be`, the official OPTIC code uses entropy + feature-prototype pseudo-label filtering, two trainable PEOA adapters, AdaBN loss, persistent Adam state, and a 64-slot latent memory. It has no candidate-update benefit gate or case-level rollback. The adaptation loss does not use target masks, but the released runner loads masks for metrics and is not an image-only Track B loader. The paper reports a Brain Tumor result, but its public code contains no Brain Tumor path and the accessible article preview does not specify its protocol. Therefore, generic dual reliability / prototype filtering is not novel; PEOA is a signal-level medical comparator, not a like-for-like SAM transaction baseline.
+
+
+## D-022 — AETTA and TEGDA estimate quality; neither is a candidate-update benefit gate
+Status: ACCEPTED AS A RESEARCH CONSTRAINT
+
+AETTA estimates batch-level absolute accuracy of the current adapted classifier and uses stream-level reset rules. TEGDA's ADIC guides feature-bank fusion, teacher EMA, and loss weighting; it does not accept/reject a completed candidate weight update. TEGDA+ adds partial EMA-encoder restoration, not full transaction rollback. Therefore, quality estimation and partial restoration are prior art; the remaining candidate must be evaluated as paired per-case benefit of an actual SAM-TTA update with complete mutable-state restoration.

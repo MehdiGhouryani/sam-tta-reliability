@@ -92,7 +92,7 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 
 | Deliverable | Existing state | Status |
 |---|---|---|
-| Literature review | Third source pass includes PEOA's dual-reliability loss, adapter trainability, memory, and target-mask path at `33044be` | Brain Tumor dataset/split/protocol and +6.3% Dice calculation remain unverified; official code is OPTIC only |
+| Literature review | PEOA code/protocol audit, AETTA paper-code parity, and TEGDA/TEGDA+ source checks completed | PEOA Brain Tumor protocol and TEGDA+ journal metadata remain open; TEGDA MICCAI supplement was not submitted |
 | Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
@@ -103,5 +103,5 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
-- **2026-12-16 — Research:** completed deeper PEOA-CTA code audit at `33044be`: two trainable adapters, dual-reliability loss, persistent Adam/memory, mask-read vs label-free-update distinction, and missing Brain Tumor implementation. See [RESEARCH_LOG.md](RESEARCH_LOG.md).
+- **2026-12-16 — Research:** completed deeper PEOA-CTA audit, AETTA paper/code reset parity, and TEGDA/TEGDA+ source checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for missing PEOA Brain Tumor protocol, TEGDA's no-supplement status, and TEGDA+ partial EMA-only restoration.
 - **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.

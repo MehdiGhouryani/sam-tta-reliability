@@ -145,26 +145,29 @@ This paper asks whether the unlabeled evidence channel is sufficient to identify
 
 **Difference to test:** this paper studies identifiability of deployment-level TTA actions and evidence channels, mainly on classification benchmarks. The SAM-TTA project could operationalize a case-conditional support test for a completed medical-segmentation update and combine it with a calibrated prediction of paired per-case `delta_dice` / `delta_hd95`. This is an application / operationalization hypothesis, not a proven theoretical novelty. We should derive testable ambiguity checks rather than merely adding a KNN distance threshold.
 
-### TEGDA: Test-time Evaluation-Guided Dynamic Adaptation for Medical Image Segmentation
+### TEGDA — medical segmentation quality estimation
 
-- Zhou et al., MICCAI 2025, LNCS 15965, pp. 628–637.
-- Paper: https://papers.miccai.org/miccai-2025/0906-Paper2263.html
-- Code: https://github.com/HiLab-git/TEGDA
+- Zhou et al., MICCAI 2025, LNCS 15965, pp. 628–637. Paper: https://papers.miccai.org/miccai-2025/0906-Paper2263.html. Code: https://github.com/HiLab-git/TEGDA.
+- ADIC (Agreement with Dropout Inferences calibrated by Confidence) estimates per-sample segmentation quality from MC-dropout agreement and confidence. It guides feature-bank fusion, ADIC-aware teacher EMA, and pseudo-label loss weighting; it is **not** used as an accept/reject decision for a completed candidate weight update.
+- The MICCAI page explicitly says **Supplementary Material: Not Submitted**. Author feedback specifies 10 dropout inferences, dropout rate 0.5, independent domain evaluation from the source model, and volume-wise batches of slices. It notes 345 public M&Ms cases because 30 Canadian-center cases could not be downloaded. The response reports 2.58 s on BraTS-PED versus 14.77 s for CoTTA in its stated setup.
+- Reviewers questioned ADIC's confidence calibration rationale, possible feature-fusion bias, reproducibility, and the marginal (<1 Dice point) contribution of AFFR/SMU; the authors replied with ablations and protocol details. Keep reviewer critique separate from author claims.
+- **Overlap:** direct medical segmentation quality estimation, confidence calibration, and reliability-guided pseudo-label / teacher updates are prior art.
+- **Difference to test:** our candidate would predict the paired per-case change from pre-case SAM to an actual candidate SAM-TTA update and explicitly commit / rollback full mutable state. This remains a hypothesis; compare ADIC directly and account for dropout inference cost.
 
-TEGDA proposes ADIC (Agreement with Dropout Inferences calibrated by Confidence), based on MC-dropout agreement adjusted by confidence, as an online segmentation-quality estimate. It uses ADIC to guide feature fusion from a memory bank, teacher-model updates, and loss weighting in a continual student–teacher TTA framework. The MICCAI paper evaluates on M&Ms cardiac and BraTS2023 brain-tumour segmentation. Its author feedback specifies 10 dropout inferences with dropout rate 0.5; the authors report 2.58 s on BraTS-PED versus 14.77 s for CoTTA in their stated setup.
+### TEGDA+ — Fisher-guided partial source restoration
 
-**Overlap:** very high with estimating reliability from unlabeled predictions and using that estimate to regulate medical-segmentation adaptation. ADIC already provides a label-free quality score for segmentation predictions, so a generic uncertainty / agreement score is not novel. The MICCAI paper is a direct medical-segmentation comparator and must be studied before claiming novelty for Evidence Sufficiency or calibrated prediction quality.
-
-**Difference to test:** TEGDA uses quality estimates to weight pseudo-labels and update a feature bank / teacher. Our candidate would predict the paired per-case change from source SAM to a completed SAM-TTA candidate and make an explicit commit / rollback decision with a calibrated lower bound. This difference is a hypothesis, not proof of novelty. Compare against ADIC directly and measure the cost of repeated dropout inference / feature-bank computation.
+- Official extended-version code: https://github.com/HiLab-git/TEGDAplus, revision 4ed09a8. README lists BraTS-GLI, BraTS-PED, BraTS-MEN, and M&Ms, with 2D and 3D pipelines.
+- The code computes squared current-loss gradients as a Fisher proxy for encoder and decoder. It computes normalized layer scores but does not use them in the selection loop. In both 3D and 2D paths, selective restoration is applied only to the EMA encoder; the decoder restoration call is commented out.
+- **Difference:** this is partial restoration of teacher parameters, not per-case benefit estimation or complete rollback of student, teacher, optimizer, scheduler, and memory. The exact publication metadata for the extended journal version remains unverified.
 
 ### AETTA: Label-Free Accuracy Estimation for Test-Time Adaptation
 
 - Paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_AETTA_Label-Free_Accuracy_Estimation_for_Test-Time_Adaptation_CVPR_2024_paper.pdf
-- Official code: https://github.com/taeckyung/AETTA, revision `8a19f2d`.
-- The code runs 10 dropout passes and measures agreement between the current predicted class and dropout predictions. It normalizes the disagreement-derived error by average entropy, smooths the estimate with an EMA (0.6 previous / 0.4 current), and calls the result estimated accuracy.
-- The reset rule is stream-level: hard reset if estimated accuracy falls below 20%, or if the recent five-sample mean is more than 2 points below the preceding five-sample mean in a 10-sample window.
-- `hard_reset` restores model and optimizer snapshots, but not scheduler or the memory snapshot created at initialization.
-- **Difference to test:** AETTA estimates smoothed absolute accuracy on classification streams. Our candidate target is paired per-case segmentation benefit, `delta_dice` / `delta_hd95`, relative to the same case's pre-update state, with a calibrated decision interval and complete SAM-TTA state restoration. This is a target/unit distinction to test, not an automatic novelty claim.
+- Official code: https://github.com/taeckyung/AETTA, revision 8a19f2d.
+- AETTA uses 10 dropout inferences to estimate prediction disagreement, scales the error by batch-aggregated entropy (alpha=3), and EMA-smooths the result (0.6 previous / 0.4 current). At time t, it estimates the absolute accuracy of the already-adapted model on batch Xt, then uses that same batch for adaptation.
+- The paper evaluates classification only (CIFAR10-C, CIFAR100-C, ImageNet-C), with test batch size 64, 15 corruptions, and three seeds. It is not a medical-segmentation experiment or a paired estimate of candidate-update benefit.
+- Paper reset text says reset below 20% estimated accuracy or when the recent five estimates are lower than the preceding five. Pinned code adds a 2-percentage-point margin to the five-vs-five comparison. hard_reset restores model + optimizer only; it does not reload the saved memory snapshot or scheduler / other estimator state.
+- **Difference to test:** our target is paired per-case segmentation benefit, delta_dice / delta_hd95, of an actual candidate SAM-TTA update relative to the same case's pre-update state, with a calibrated decision interval and complete state restoration. This is a target/unit distinction to test, not an automatic novelty claim.
 
 ### MORPHEUS: Meta Test-Time Adaptation via Neural Collapse Geometry
 
