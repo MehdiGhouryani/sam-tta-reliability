@@ -18,20 +18,19 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 - [x] Initial literature screening and a detailed related-work gap analysis exist.
 - [x] Candidate two-gate method and transactional decision flow are documented.
-- [x] Direct prior art and limitations are recorded; novelty remains provisional.
+- [x] An initial consolidated comparison matrix records direct prior art and limitations; primary-source verification remains open and novelty remains provisional.
 - [x] Controller decision interface, transaction / rollback primitives, SAM-TTA state registry, image-only Track B manifest adapter, prediction-only features, and one-case runner are implemented.
 - [x] A one-device real-runtime smoke script exists with forced accept / reject branches.
 - [x] CVC archived analysis exists: 266 aligned cases, three seeds, 15 documented video-sequence groups.
-- [x] Unit-test suite previously passed: 129 tests across Python 3.10–3.12.
+- [x] Unit-test suite passed: 129 tests across Python 3.10–3.12; latest docs commit CI also passed.
 
 ## Current work queue — do not reorder
 
 ### 1. Verify primary sources
 
-- Re-check exact title, authors, venue / preprint status, version, supplements, and official code for the highest-overlap papers.
-- Prioritize COQR, AETTA, TEGDA, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, and PATS.
-- Separate paper claims from code inspection and our hypotheses.
-- Update [related-work matrix](RELATED_WORK_MATRIX.md) and leave unresolved claims visibly open.
+- Verify the full papers, supplements, exact bibliographic metadata, and official code revisions for COQR, AETTA, TEGDA, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and SAM-TTA.
+- For each work, record setting, decision unit, signals, label use, calibration, statefulness, reported results, limitations, and code evidence.
+- Update the existing [related-work matrix](RELATED_WORK_MATRIX.md); classify direct overlap versus adjacent work and keep unverified claims visibly open.
 
 ### 2. Lock the research gap
 
@@ -57,7 +56,7 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 ### 5. Prepare the supervisor report
 
-- Fill [report template](MEETING_REPORT_TEMPLATE.md) from verified sources and actual run records.
+- Fill [report template](MEETING_REPORT_TEMPLATE.md) from verified sources and actual run records. The template exists; the actual supervisor report is not yet complete.
 - Include the comparison matrix, narrow provisional gap, proposed method, implementation status, blockers, and explicit questions.
 - Do not invent results where the real runtime or data are unavailable.
 

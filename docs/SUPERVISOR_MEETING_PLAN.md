@@ -56,12 +56,14 @@ The report must contain: problem and motivation; closest prior work and comparis
 
 ## Ordered work sequence
 
-1. Verify central papers, supplements, official code, versions, and claims.
-2. Complete the comparison matrix; distinguish direct overlap from adjacent work.
-3. Freeze a narrow, falsifiable gap statement.
-4. Align each proposed method component with a documented gap and measurable test.
-5. Prepare the code demo; validate install / tests and run only when a legitimate Track B development case and pinned runtime are available.
-6. Write the meeting report from verified sources and actual run records.
+1. **Source verification:** inspect the full papers and supplements for COQR, AETTA, TEGDA, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and SAM-TTA. Record exact bibliographic details, task setting, decision unit, evidence signals, label use, calibration, results, limitations, and official-code revision. Mark claims unverified until checked.
+2. **Comparison and gap:** update [RELATED_WORK_MATRIX.md](RELATED_WORK_MATRIX.md) from primary-source evidence; classify direct versus adjacent work; compare what each method predicts and what it can accept / reject / restore. Write one falsifiable gap statement and explicitly state what would disprove it.
+3. **Method specification:** define the paired per-case benefit target, test-time-only features, evidence-support test, calibration data and grouping assumptions, transaction state, and rollback semantics. Treat Evidence Sufficiency as optional until its added value is demonstrated.
+4. **Prototype readiness:** pin and verify the upstream environment and checkpoint; check install and all tests; prepare one authorized development image with a genuinely independent Track B prompt; run forced reject and forced accept separately only when prerequisites exist; inspect artifacts and full-state restoration. If a valid Track B case is unavailable, record the blocker rather than substituting Ground Truth.
+5. **Meeting report:** fill [MEETING_REPORT_TEMPLATE.md](MEETING_REPORT_TEMPLATE.md) using only verified source claims and actual run records. Include the comparison, provisional gap, proposed method, current code status, limitations, and concise questions for the supervisor.
+6. **Meeting gate:** present the report and demo; request the supervisor's decision on the gap, the role of Evidence Sufficiency, prompt protocol, and whether to proceed to the earlier five-arm feasibility study.
+
+**Completion rule:** each phase closes only when its document or code artifact is committed and its acceptance evidence is recorded.
 
 ## Explicitly out of scope for this milestone
 
@@ -87,13 +89,14 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 | Deliverable | Existing state | Status |
 |---|---|---|
 | Literature review | First-pass screening and detailed overlap notes exist | Needs source/version completion |
-| Comparison matrix | Information is distributed across two documents | To be consolidated |
+| Comparison matrix | Initial consolidated matrix exists | Needs primary-source verification |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
 | Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |
 | Meeting demo | Smoke script exists; requires external pinned runtime, checkpoint, and Track B manifest | Not yet run |
-| Supervisor report | Historical brief exists | New report to be prepared from verified findings |
+| Supervisor report | Historical brief and new report template exist | Actual meeting report not yet written |
 
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
+- **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.
