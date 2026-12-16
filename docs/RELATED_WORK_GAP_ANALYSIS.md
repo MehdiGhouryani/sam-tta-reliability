@@ -240,18 +240,18 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 ### GAIN — source-relative gain decides prediction correction
 
 - Paper: https://arxiv.org/abs/2609.36655; ICLR 2027 under review: https://acceptodds.com/papers/iclr2027-23113.
-- GAIN keeps the source ViT-B/16 frozen, maintains recursive class-conditional Gaussian target statistics, proposes a history-derived correction, and evaluates its source-relative gain with a posterior-predictive distribution. A concave one-dimensional objective chooses a sample-specific `lambda∈[0,1]`; the resulting prediction updates target statistics.
-- **Overlap:** gain estimation, uncertainty-aware evaluation, sample-specific reject / partial / full intervention, and causal online state maintenance.
-- **Difference:** it changes the prediction distribution, not model weights; it is classification CTTA, not medical segmentation. Its posterior-predictive gain is a working-model expectation, not a lower bound on oracle gain. Reviews question class-imbalance assumptions and whether the count-based uncertainty evaluator captures bias. No official code was found in this pass.
-- **Implication:** “source-relative gain decides intervention” is not a novel framing. Our distinction must be gain of an actual candidate model update, not gain of a history-derived output correction.
+- GAIN keeps a frozen ImageNet-pretrained ViT-B/16 and recursive class-conditional Gaussian target statistics. The posterior-mean geometry proposes a history-based target prediction; a separate posterior-predictive evaluator integrates uncertainty in estimated class centers and chooses lambda in [0,1] along a source-to-proposal log-probability path by maximizing expected log-risk reduction.
+- **Overlap:** source-relative expected gain, uncertainty-aware evaluation, and sample-specific reject / partial / full intervention are prior art. On ImageNet-C the paper reports 61.9% accuracy / 6.0% ECE versus 44.2% / 5.4% for the frozen source; realized gain uses labels only for retrospective evaluation.
+- **Difference:** GAIN changes the prediction distribution, not model weights; it is classification CTTA, not medical segmentation. Its posterior-predictive optimum is only for the chosen path and working model, not a guarantee of realized target-risk improvement or an optimum over arbitrary predictions. No attributable official code was found.
+- **Implication:** source-relative gain is not a novel framing. Our distinction must be the paired effect of an actual candidate SAM model update, not gain from a history-derived prediction correction.
 
 ### Forecasting When Test-Time Adaptation Will Fail — pre-update gate
 
 - Paper: https://acceptodds.com/papers/iclr2027-20848; ICLR 2027 under review.
-- Before each batch update, a linear gate uses predicted batch composition and the model's response to that batch's BN statistics; it is calibrated on held-out labeled source data. Authors also report a label-free `ΔH≤0` rule.
-- **Overlap:** predicts whether to run or skip an update; source fallback is an explicit safety action.
-- **Difference:** BN-specific, per-batch, and tied to normalization-statistics failure; it does not evaluate candidate SAM/LoRA/prompt-encoder updates. Code is promised upon acceptance. Reviews note source-calibration requirements and limited applicability; the rebuttal adds pseudo-label and calibration-free variants.
-- **Implication:** pre-update risk gates and source-calibrated abstention are prior art.
+- Before each batch update, a source-calibrated linear gate uses predicted batch composition and the frozen model's response to the current batch's BN statistics. The authors also report a calibration-free ΔH≤0 rule. The full gate adds two frozen forward passes per batch; the paper reports collapse prevention for BN-based methods on class-/slide-ordered streams, while the simpler rule can be close on some skewed streams but sacrifices more adaptation on shuffled ImageNet-C.
+- **Overlap:** predicts before an update whether to run or skip it; source fallback is an explicit safety action.
+- **Difference:** BN-specific, per-batch, and tied to normalization-statistics failure; it does not inspect a completed candidate SAM/LoRA/prompt-encoder update. The full version depends on held-out labeled source calibration. Code is promised upon acceptance.
+- **Implication:** pre-update risk gates and source-calibrated abstention are prior art; a post-update candidate-effect estimator must be compared separately.
 
 ### Feature-Space Consistency — evidence sufficiency and early termination
 
@@ -287,16 +287,17 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 ### ToCoTTA — topology as prior, monitor, and repair
 
 - Paper: https://acceptodds.com/papers/iclr2027-7236; ICLR 2027 under review.
-- Uses source-classifier-derived inter-class topology to refine online prototypes, monitor reliability, throttle adaptation, and restore parameters in 3D point-cloud classification CTTA.
-- **Overlap:** explicit prior / monitor / repair architecture, reliability monitoring, adaptive update throttling, and parameter restoration.
-- **Difference:** its monitor measures domain / batch-level topology quality, not whether a particular candidate gradient update harms a case. It is point-cloud classification, not medical segmentation. The authors retain optimizer state during parameter restoration and report that resetting moments lowers accuracy; this is gradual repair, not transaction rollback. No official code was found.
+- Uses source-classifier-derived inter-class topology to refine online prototypes, monitor reliability, throttle entropy updates, and restore drifting parameters in 3D point-cloud classification CTTA.
+- **Overlap:** explicit Prior / Monitor / Repair architecture, reliability monitoring, adaptive update throttling, and parameter restoration.
+- **Evidence boundary:** authors explicitly state that the monitor measures structural reliability of the evolving representation, not harmful individual gradient updates. They report within-domain ShapeNet-C Pearson correlations of 0.61 / 0.59 / 0.63, non-IID Dirichlet-stream ablations, and comparisons with normalized-entropy gating and matched fixed restoration.
+- **State boundary:** trust scaling reduces actual update magnitude by 51.1% when g<0.2, but Adam momentum can still update parameters at g=0; optimizer steps are not skipped and moments are not reset. Optimizer state is retained during restoration. This is gradual repair, not transaction rollback. It is point-cloud classification, not medical segmentation; no official code was found.
 
 ### RMemSafe — source-reliability-gated anchoring
 
 - Paper: https://arxiv.org/abs/2605.14063; ICLR 2027 under review: https://acceptodds.com/papers/iclr2027-45384.
-- Uses normalized entropy of the frozen source model to attenuate source anchoring and source-expert agreement as the source posterior approaches uniformity.
+- Defines R_src=max(0,1−H_src) from normalized entropy of the frozen source. This scalar gates the L2 source anchor, source-expert agreement filter, and source-divergence term. As source entropy approaches one, those source-coupled terms vanish and the objective reduces to ROID base losses plus marginal calibration.
 - **Overlap:** source reliability gates and dynamically weighted anchoring are prior art.
-- **Difference:** it does not estimate the incremental benefit of a candidate update. Reviewers highlight that entropy can miss confidently wrong source predictions; the authors explicitly scope the gate to high-entropy source collapse. No official code was found.
+- **Difference / scope:** this is a source-trust gate, not an estimate of the incremental benefit of a candidate update. The authors explicitly test and acknowledge that a confidently wrong low-entropy source is not detected. No official GitHub code link is present in the paper.
 
 ## Updated novelty assessment
 

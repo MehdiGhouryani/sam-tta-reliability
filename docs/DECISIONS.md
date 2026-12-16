@@ -130,3 +130,9 @@ At PEOA-CTA revision `33044be`, the official OPTIC code uses entropy + feature-p
 Status: ACCEPTED AS A RESEARCH CONSTRAINT
 
 AETTA estimates batch-level absolute accuracy of the current adapted classifier and uses stream-level reset rules. TEGDA's ADIC guides feature-bank fusion, teacher EMA, and loss weighting; it does not accept/reject a completed candidate weight update. TEGDA+ adds partial EMA-encoder restoration, not full transaction rollback. Therefore, quality estimation and partial restoration are prior art; the remaining candidate must be evaluated as paired per-case benefit of an actual SAM-TTA update with complete mutable-state restoration.
+
+
+## D-023 — Structural topology and source-entropy gates are prior art, not candidate-update benefit estimators
+Status: ACCEPTED AS A RESEARCH CONSTRAINT
+
+ToCoTTA uses source-classifier topology as a prior, structural monitor, and repair signal; its authors explicitly distinguish this from identifying harmful individual gradient updates and retain optimizer state during restoration. RMemSafe uses frozen-source normalized entropy to gate source anchoring and source-expert agreement, but cannot detect confidently wrong low-entropy sources. These works rule out novelty claims based only on topology monitoring, source-reliability gating, adaptive throttling, or parameter repair. The remaining candidate must be evaluated against the paired effect of an actual candidate SAM-TTA update and a complete state transaction.

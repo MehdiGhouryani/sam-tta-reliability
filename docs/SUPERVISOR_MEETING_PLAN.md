@@ -92,7 +92,7 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 
 | Deliverable | Existing state | Status |
 |---|---|---|
-| Literature review | PEOA code/protocol audit, AETTA paper-code parity, and TEGDA/TEGDA+ source checks completed | PEOA Brain Tumor protocol and TEGDA+ journal metadata remain open; TEGDA MICCAI supplement was not submitted |
+| Literature review | PEOA code/protocol, AETTA parity, TEGDA/TEGDA+ code, and ToCoTTA/RMemSafe/GAIN/Forecasting follow-up completed | PEOA Brain Tumor protocol and TEGDA+ publication identity remain open; TEGDA MICCAI supplement was not submitted |
 | Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
@@ -103,5 +103,5 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
-- **2026-12-16 — Research:** completed deeper PEOA-CTA audit, AETTA paper/code reset parity, and TEGDA/TEGDA+ source checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for missing PEOA Brain Tumor protocol, TEGDA's no-supplement status, and TEGDA+ partial EMA-only restoration.
+- **2026-12-16 — Research:** completed PEOA-CTA and AETTA audits, TEGDA/TEGDA+ code checks, and deeper ToCoTTA/RMemSafe/GAIN/Forecasting paper-review checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for the TEGDA+ metadata gap and the exact boundary between structural/source reliability signals and candidate-update benefit.
 - **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.

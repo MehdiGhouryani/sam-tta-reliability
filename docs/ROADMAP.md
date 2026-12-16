@@ -34,7 +34,7 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 Record every completed finding and action in [RESEARCH_LOG.md](RESEARCH_LOG.md); do not maintain parallel progress logs.
 
-- Obtain the full PEOA-CTA paper/supplement or author clarification for Brain Tumor protocol and +6.3% Dice; do not infer it from the BraTS citation or separate STTA config. Verify TEGDA+ extended-journal bibliographic metadata. Complete remaining source checks for COQR, GAIN, Forecasting, ToCoTTA, RMemSafe, TACT, EviATTA, ReDi-FM, ReGA, and HD-TTA.
+- Obtain the full PEOA-CTA paper/supplement or author clarification for Brain Tumor protocol and +6.3% Dice; do not infer it from the BraTS citation or separate STTA config. For TEGDA+, request author confirmation of journal DOI/citation: the official README says extended journal version but provides no bibliographic record. Complete remaining primary-source/supplement checks for COQR, ReDi-FM, ReGA, TACT, EviATTA, and HD-TTA; GAIN, Forecasting, ToCoTTA, and RMemSafe received a deeper paper/review pass.
 - For each work, record setting, decision unit, signals, label use, calibration, statefulness, reported results, limitations, and code evidence in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 - Update the existing [related-work matrix](RELATED_WORK_MATRIX.md); classify direct overlap versus adjacent work and keep unverified claims visibly open.
 
