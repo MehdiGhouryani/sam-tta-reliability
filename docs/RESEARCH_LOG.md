@@ -45,8 +45,8 @@ Rules:
 | [EATA-C](https://doi.org/10.1109/TPAMI.2025.3560696) (TPAMI 2025) | Separates reducible model uncertainty from data uncertainty using full/subnetwork disagreement; adds uncertainty calibration to EATA's sample selection and Fisher anti-forgetting. | Uncertainty calibration and anti-forgetting are not novel by themselves; this is an adaptation objective, not a paired update-benefit gate. |
 | [MIRA](https://hyeongyu-kim.github.io/mira/) (NeurIPS 2026) | Perturbs the final classifier, measures mutual information and agreement, then down-weights brittle samples in a stochastic entropy objective. Code was marked “coming soon” on the project page. | Perturbation stability and reliability-weighted adaptation are prior art. MIRA does not claim a calibrated probability of benefit or a commit/rollback decision. |
 | [CertainTTA](https://doi.org/10.1016/j.inffus.2025.103300) (Information Fusion 2025) | Uses a variational probabilistic source model, predictive entropy, and mutual-information adaptability to guide low-frequency prompt optimization and model selection. | Medical TTA already combines predictive uncertainty and adaptability signals; not a separate update transaction controller. |
-| [Monitoring Risks in TTA](https://proceedings.neurips.cc/paper_files/paper/2025/hash/746960ad49ddb47248970a0e1404230-Abstract-Conference.html) (NeurIPS 2025) | Extends confidence-sequence monitoring to continuously adapted models without test labels, raising alerts when stream-level risk limits are crossed. | Statistical risk monitoring is prior art, but its unit is a stream-level alert, not a per-case counterfactual benefit decision. |
-| [Uncertainty as Risk](https://doi.org/10.1016/j.media.2026.104291) (Medical Image Analysis, Nov. 2026) | Error-aligned calibration of pixel-wise uncertainty and validation-set thresholds for high-risk regions. | Relevant to calibrated segmentation-risk signals; not a TTA update-selection method. Full paper review remains pending. |
+| [Monitoring Risks in TTA](https://proceedings.neurips.cc/paper_files/paper/2025/hash/746960ad49ddb47248970a0e1404230c-Abstract-Conference.html) (NeurIPS 2025) | Extends confidence-sequence monitoring to continuously adapted models without test labels, raising alerts when stream-level risk limits are crossed. | Statistical risk monitoring is prior art, but its unit is a stream-level alert, not a per-case counterfactual benefit decision. |
+| [Uncertainty as Risk](https://doi.org/10.1016/j.media.2026.104291) (Medical Image Analysis, Nov. 2026) | Evidential prediction head, error-aligned pixel uncertainty, and validation-set threshold for reference-free high-risk-region prompts. Official [EviRisk-Seg code](https://github.com/Xingchao003/EviRisk-Seg) was inspected; it trains on labeled masks and selects an ASSD-optimal uncertainty threshold on validation data. | Relevant to calibrated segmentation-risk signals; not a TTA update-selection method. Full paper/code audit remains pending. |
 
 ### Medical / SAM-specific and adjacent work
 
@@ -83,6 +83,7 @@ Rules:
 | [Multi-Agent TTA](https://github.com/arco-group/Multi-Agent-TTA) | `f359dab` | Official repository revision recorded; deeper implementation audit pending. |
 | [SAM-TTA](https://github.com/JianghaoWu/SAM-TTA) | `f69bcdb` | Existing project pin retained; code-parity review remains open. |
 | [MIRA](https://hyeongyu-kim.github.io/mira/) | — | Official project page says code is coming soon. |
+| [EviRisk-Seg](https://github.com/Xingchao003/EviRisk-Seg) | `029d2ae` | Official code reviewed: evidential U-Net/backbone options, labeled training masks, and validation-set uncertainty threshold; no TTA controller. |
 
 ## 5. Decisions and action log
 
