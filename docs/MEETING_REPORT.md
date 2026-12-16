@@ -1,14 +1,14 @@
 # Supervisor meeting report — SAM-TTA Reliability
 
 **Date:** 2026-12-16  
-**Status:** Research discussion draft; real-model demonstration pending.  
+**Status:** Ready for supervisor discussion; real one-case smoke passed in supplied Kaggle log.  
 **Scope:** Latest supervisor request. The earlier five-arm feasibility study remains a later approval gate.
 
 Previous meeting snapshot: [15 December brief at the pre-update revision](https://github.com/MehdiGhouryani/sam-tta-reliability/blob/11f1cdc4dcaa9d415d2bbcc133ebbc9cd712b3e8/docs/MEETING_REPORT.md).
 
 ## 1. Executive summary
 
-Standard SAM-TTA can improve mean segmentation scores while harming individual cases. The relevant question is not whether generic reliable TTA is new: existing studies already cover uncertainty-based gating, per-case routing, quality estimation and recovery. We propose investigating whether the **paired local benefit of an actual stateful SAM update** can be predicted without test labels and used to commit or restore the full mutable state. Evidence Sufficiency is optional pending its incremental benefit. The prototype is unit-tested but has not completed a real pinned-runtime smoke run. We seek the supervisor's decision on this narrowed question, prompt protocol and the later controlled feasibility study.
+Standard SAM-TTA can improve mean segmentation scores while harming individual cases. The relevant question is not whether generic reliable TTA is new: existing studies already cover uncertainty-based gating, per-case routing, quality estimation and recovery. We propose investigating whether the **paired local benefit of an actual stateful SAM update** can be predicted without test labels and used to commit or restore the full mutable state. Evidence Sufficiency is optional pending its incremental benefit. The prototype is unit-tested and completed a real pinned-runtime one-case smoke run with forced decisions. We seek the supervisor's decision on this narrowed question, prompt protocol and the later controlled feasibility study.
 
 ## 2. Motivation and existing evidence
 
@@ -61,7 +61,7 @@ Training and calibration must use separate independent patient/volume/acquisitio
 |---|---|
 | Transaction/controller and mutable state registry | Implemented; unit-tested |
 | Image-only Track B manifest, loader, coordinate transform | Implemented; schema and unit tests passed |
-| Single-case SAM-TTA adapter and forced decisions | Implemented; real upstream execution pending |
+| Single-case SAM-TTA adapter and forced decisions | Implemented; Kaggle r8 PASS |
 | Upstream/config/checkpoint checks and compact smoke audit output | Implemented; unit-tested |
 | Evidence thresholds, benefit predictor, project-data calibration | Not trained/fitted |
 | Full upstream continual stream and five-arm study | Paused |
@@ -71,16 +71,16 @@ Training and calibration must use separate independent patient/volume/acquisitio
 | Local Python 3.12.16 editable install / compile | Passed | Package integrity |
 | Unit suite | 133/133 passed | Software contracts, synthetic state tests and new preflight tests |
 | Example manifest + CLI | Schema valid; help passed | Example is not a real case |
-| Real forced reject / accept | Not run: PyTorch/CUDA, compatible checkpoint and actual authorized Track B image/prompt not available in workspace | No model predictions or real rollback digest claimed |
+| Real forced reject / accept | PASS on Tesla T4, 279.7 s total | Both selected predictions match; reject digest matches exactly; accept state digest not recorded |
 
 Reproduce via [meeting demo runbook](MEETING_DEMO_RUNBOOK.md). Run forced reject and accept in separate output directories, with one authorized independent-prompt development image. Examine pre/candidate/selected masks and cases.jsonl; reject must match prior state digest and selected prior prediction. Acceptance checks candidate selection. Forced modes only validate plumbing, not learned decisions.
 
 ## 6. Limitations and meeting decisions
 
 - Research distinction is not proven; never claim novelty from a generic gate or rollback.
-- Full-state real Fabric behavior, subsequent-case equivalence and overhead remain unknown.
+- One-case captured-state rollback passed; subsequent-case equivalence, accept-state digest and general overhead remain unverified.
 - CVC has few independent sequence groups; a three-group calibration split cannot yield finite 90% group-conformal radius. REFUGE test masks / grouping authorization unresolved.
 - Dataset metric geometry (especially HD95), source baseline parity and SBCT learning-rate sensitivity remain later checks.
 - Decide whether the narrow hypothesis is worthwhile, retain Evidence Sufficiency only as an ablation, agree on independent prompt provenance and choose sufficient authorized groups for the later five-arm feasibility study.
 
-**Recommended next step:** supply one authorized development image and independently documented prompt, plus compatible SAM checkpoint and GPU environment. Execute the two forced smoke branches from the runbook and record actual state/output evidence before requesting the five-arm approval.
+**Recommended next step:** discuss the candidate gap and obtain supervisor approval before the controlled five-arm study. The [r8 summary](../results/meeting_demo_r8_summary.json) is transcribed from the supplied log; raw artifacts were not inspected. The full-image box is smoke-only, and no accuracy was measured.
