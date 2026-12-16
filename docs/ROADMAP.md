@@ -5,7 +5,7 @@
 ## Current snapshot
 
 - **Research record:** [RESEARCH_LOG.md](RESEARCH_LOG.md) is the single compact record of verified findings, actions, decisions, and open checks.
-- **Phase 1:** second source/code pass completed for COQR, HD-TTA, ReGA, ReDi-FM, and SAM-TTA prompt provenance; PEOA-CTA optic-disc code audited; brain-tumour path pending. The research gap is not established.
+- **Phase 1:** second source/code pass completed for COQR, HD-TTA, ReGA, ReDi-FM, and SAM-TTA prompt provenance; PEOA-CTA optic-disc code audited; public repo has no brain-tumour implementation, paper protocol check pending. The research gap is not established.
 
 - **Branch:** `main`
 - **Active milestone:** supervisor meeting preparation.
@@ -34,7 +34,7 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 Record every completed finding and action in [RESEARCH_LOG.md](RESEARCH_LOG.md); do not maintain parallel progress logs.
 
-- Finish PEOA-CTA brain-tumour path, TEGDA+ 3D-path, and AETTA code/paper parity; complete remaining supplement/version checks for COQR, ReDi-FM, ReGA, HD-TTA, and other direct comparators.
+- Verify PEOA-CTA brain-tumour paper protocol, TEGDA+ publication metadata, and AETTA / TEGDA+ supplement parity; complete remaining supplement/version checks for COQR, ReDi-FM, ReGA, HD-TTA, and other direct comparators.
 - For each work, record setting, decision unit, signals, label use, calibration, statefulness, reported results, limitations, and code evidence in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 - Update the existing [related-work matrix](RELATED_WORK_MATRIX.md); classify direct overlap versus adjacent work and keep unverified claims visibly open.
 

@@ -92,8 +92,8 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 
 | Deliverable | Existing state | Status |
 |---|---|---|
-| Literature review | Second source pass includes COQR review/rebuttal, HD-TTA, ReGA, ReDi-FM, PEOA-CTA code, and SAM-TTA prompt audit | PEOA brain-tumour path and remaining supplement/version checks open |
-| Comparison matrix | Updated with COQR caveats, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, TEGDA+, and SAM-TTA prompt provenance | Further matched comparisons and PEOA brain-tumour audit open |
+| Literature review | Second source pass includes COQR review/rebuttal, HD-TTA, ReGA, ReDi-FM, PEOA-CTA code, and SAM-TTA prompt audit | PEOA brain-tumour paper protocol and remaining supplement/version checks open; public code is optic-disc only |
+| Comparison matrix | Updated with COQR caveats, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, TEGDA+, and SAM-TTA prompt provenance | Further matched comparisons and PEOA brain-tumour paper/supplement verification open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
 | Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |

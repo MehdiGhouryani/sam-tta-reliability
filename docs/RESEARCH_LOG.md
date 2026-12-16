@@ -73,7 +73,7 @@ Rules:
 
 | Repository | Pinned revision reviewed | Inspection result |
 |---|---|---|
-| [AETTA](https://github.com/taeckyung/AETTA) | `8a19f2d` | `evaluate_dropout` uses 10 dropout passes and prediction agreement; `aetta` entropy-normalizes and EMA-smooths the estimate; hard reset restores model + optimizer. `mem_state` is saved but not reloaded by `hard_reset`. |
+| [AETTA](https://github.com/taeckyung/AETTA) | `8a19f2d` | `evaluate_dropout` uses 10 dropout passes and prediction agreement; `aetta` entropy-normalizes and EMA-smooths the estimate; hard reset restores model + optimizer, but not scheduler or the saved memory snapshot. |
 | [TEGDA](https://github.com/HiLab-git/TEGDA) | `2f51507` | Official code and online-evaluation path inspected; ADIC feeds quality-guided feature/model adaptation. |
 | [TEGDA+](https://github.com/HiLab-git/TEGDAplus) | `4ed09a8` | Inspected 3D and 2D paths: current-loss gradient squares are the Fisher proxy; only EMA encoder restoration is active; decoder call is commented; normalized layer scores are computed but unused. |
 | [SicTTA](https://github.com/HiLab-git/SicTTA) | `cc0f105` | Reviewed README and `sotas/sictta.py`: CCD, feature/image/mask/name pools, and similarity-based feature fusion. |
@@ -83,6 +83,7 @@ Rules:
 | [Multi-Agent TTA](https://github.com/arco-group/Multi-Agent-TTA) | `f359dab` | Official repository revision recorded; deeper implementation audit pending. |
 | [SAM-TTA](https://github.com/JianghaoWu/SAM-TTA) | `f69bcdb` | Existing project pin retained; code-parity review remains open. |
 | [MIRA](https://hyeongyu-kim.github.io/mira/) | — | Official project page says code is coming soon. |
+| [PEOA-CTA](https://github.com/lixiangcog/PEOA-CTA) | `33044be` | Official repo has only the OPTIC implementation; dual reliability and adapter-memory code inspected. No brain-tumour implementation in the public tree. |
 | [EviRisk-Seg](https://github.com/Xingchao003/EviRisk-Seg) | `029d2ae` | Official code reviewed: evidential U-Net/backbone options, labeled training masks, and validation-set uncertainty threshold; no TTA controller. |
 
 ## 5. Decisions and action log
@@ -163,8 +164,8 @@ Rules:
 **Completed this pass:** primary paper/code inspection for COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, and the pinned SAM-TTA prompt/state path; corrected the COQR interpretation; recorded exact code revisions and reproducibility caveats.
 
 **Next, still within Phase 1:**
-1. Finish the PEOA-CTA supplement and multi-domain code-path audit; its main optic-disc implementation is now pinned and inspected.
+1. Verify the PEOA-CTA brain-tumour paper protocol / supplement; the public repository has no brain-tumour code path.
 2. Finish exact supplement/version checks for COQR, ReDi-FM, ReGA, and HD-TTA; keep peer-review status explicit.
 3. Compare ReDi-FM and PEOA-CTA against the proposed method component by component.
-4. Finish TEGDA+ 3D-path and AETTA implementation comparison; record exact code/paper parity.
+4. Cross-check the completed TEGDA+ 3D-path and AETTA reset audits against their paper supplements and exact experimental settings.
 5. Freeze one falsifiable gap statement with explicit disconfirming outcomes; do not start the five-arm study or train the benefit predictor yet.

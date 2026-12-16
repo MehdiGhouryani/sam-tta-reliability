@@ -163,7 +163,7 @@ TEGDA proposes ADIC (Agreement with Dropout Inferences calibrated by Confidence)
 - Official code: https://github.com/taeckyung/AETTA, revision `8a19f2d`.
 - The code runs 10 dropout passes and measures agreement between the current predicted class and dropout predictions. It normalizes the disagreement-derived error by average entropy, smooths the estimate with an EMA (0.6 previous / 0.4 current), and calls the result estimated accuracy.
 - The reset rule is stream-level: hard reset if estimated accuracy falls below 20%, or if the recent five-sample mean is more than 2 points below the preceding five-sample mean in a 10-sample window.
-- `hard_reset` restores model and optimizer snapshots. A memory snapshot is created at initialization, but the inspected reset path does not reload it.
+- `hard_reset` restores model and optimizer snapshots, but not scheduler or the memory snapshot created at initialization.
 - **Difference to test:** AETTA estimates smoothed absolute accuracy on classification streams. Our candidate target is paired per-case segmentation benefit, `delta_dice` / `delta_hd95`, relative to the same case's pre-update state, with a calibrated decision interval and complete SAM-TTA state restoration. This is a target/unit distinction to test, not an automatic novelty claim.
 
 ### MORPHEUS: Meta Test-Time Adaptation via Neural Collapse Geometry
@@ -219,7 +219,7 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 - Paper: https://doi.org/10.1016/j.inffus.2026.104256 (Information Fusion 133, article 104256, 2026).
 - Code: https://github.com/lixiangcog/PEOA-CTA, revision `33044be`.
 - The official optic-disc implementation freezes the ResUNet backbone and trains PEOA adapter modules. `dual_reliability_targets` intersects low entropy with feature-prototype distance; reliable BCE and AdaBN loss update the adapter. A latent memory bank retrieves similar features and commits one latent after each test case. Test masks are used for metrics, not pseudo-label construction.
-- **Difference:** dual reliability, prototype support, uncertainty filtering, BN alignment, and memory are already implemented. The code does not expose a calibrated global update-benefit decision or case-level rollback. Brain-tumour code path and supplement audit remain open.
+- **Difference:** dual reliability, prototype support, uncertainty filtering, BN alignment, and memory are already implemented. The code does not expose a calibrated global update-benefit decision or case-level rollback. The public repo has one branch and only the OPTIC implementation; no brain-tumour code path is present although the paper reports that task. Verify the paper's brain-tumour protocol / supplement.
 
 ### SAM-TTA — pinned prompt and state audit
 
@@ -285,5 +285,6 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 - [x] Add parameter-frozen multi-view inference as a possible strong non-adaptive control.
 - [x] Add HD-TTA, ReGA, ReDi-FM, and PEOA-CTA to the direct-overlap audit.
 - [x] Verify SAM-TTA's default test-prompt provenance from the pinned official code.
-- [x] Resolve and inspect PEOA-CTA's official optic-disc code; finish the brain-tumour path and supplement audit.
+- [x] Resolve and inspect PEOA-CTA's official optic-disc code; confirm the public repository has no brain-tumour code path.
+- [ ] Verify the paper's brain-tumour protocol / supplement.
 - [ ] Search for any additional work published after these preprints before finalizing novelty.
