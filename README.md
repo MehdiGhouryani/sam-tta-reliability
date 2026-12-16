@@ -12,7 +12,7 @@ Research prototype investigating reliability-aware, risk-controlled test-time ad
 | [Research log](docs/RESEARCH_LOG.md) | One compact record of verified findings, actions, decisions, and open checks |
 | [Supervisor meeting preparation](docs/SUPERVISOR_MEETING_PLAN.md) | Exact immediate deliverables and scope boundaries |
 | [Related-work matrix](docs/RELATED_WORK_MATRIX.md) | Prior-art comparison and open verification tasks |
-| [Kaggle GPU demo](notebooks/SAMTTA_MEETING_DEMO.ipynb) | Single-case forced accept/reject notebook; real execution pending |
+| [Kaggle GPU demo](notebooks/SAMTTA_MEETING_DEMO.ipynb) | Single-case forced accept/reject notebook; Kaggle setup verified, model run pending |
 | [Meeting demo runbook](docs/MEETING_DEMO_RUNBOOK.md) | Existing prototype, prerequisites, commands, and limitations |
 | [Supervisor report template](docs/MEETING_REPORT_TEMPLATE.md) | Structure for the meeting report |
 | [Documentation index](docs/README.md) | Document ownership, reading order, and research evidence map |
@@ -54,6 +54,8 @@ Recovered outputs from the archived Kaggle run (not a fresh execution):
 ## Implementation boundary
 
 Implemented and unit-tested foundations include transactional state capture / rollback, the two-gate decision interface, mask-blind manifest validation, Track B image loading and prompt-coordinate conversion, prediction-only features, and a single-case SAM-TTA adapter.
+
+**Kaggle status:** CVC image download, Python 3.12.12, GPU detection and dependency installation passed in run 3. Runtime import failed on inherited Matplotlib backend; fixed in `b2b2ac9`, awaiting rerun.
 
 **Not yet verified:** execution against the real pinned Fabric / checkpoint / dataset, replacement of the upstream `train_sam` stream loop, a trained benefit predictor, project-data calibration, and the five-arm experiment. Passing unit tests is not evidence of research effectiveness.
 
