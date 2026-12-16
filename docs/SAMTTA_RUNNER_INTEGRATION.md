@@ -196,6 +196,8 @@ PYTHONPATH=/path/to/sam-tta-reliability/src python /path/to/sam-tta-reliability/
   --upstream-root . \
   --cfg configs/config.py \
   --dataset CVC \
+  --checkpoint-dir /path/to/checkpoints \
+  --checkpoint-sha256 <verified-sha256> \
   --manifest /path/to/track_b.jsonl \
   --image-root /path/to/CVC \
   --max-cases 1 \
@@ -204,7 +206,7 @@ PYTHONPATH=/path/to/sam-tta-reliability/src python /path/to/sam-tta-reliability/
 
 The output directory is protected by default. Use a new `--output` path for each run; pass `--overwrite` only when intentionally replacing this script's known artifacts (`selected/`, `pre_update/`, `candidate/`, and `cases.jsonl`). Unrelated files in the output directory are preserved.
 
-The rejection path hashes the real student, anchor, SBCT, both optimizers, scheduler, counters (excluding only the expected stream-step increment), module modes, buffers, gradients, and RNG before / after the case. It aborts if the restored state differs. It also saves the pre-update, candidate, and selected masks plus the prediction-only feature vector under the output directory.
+The script requires the pinned revision and no tracked upstream changes, resolves config paths, and records checkpoint SHA-256 and runtime provenance. Both paths verify selected prediction and stream counter. The rejection path hashes the real student, anchor, SBCT, both optimizers, scheduler, counters (excluding only the expected stream-step increment), module modes, buffers, gradients, and RNG before / after the case. It aborts if the restored state differs. It also saves the pre-update, candidate, and selected masks plus the prediction-only feature vector under the output directory.
 
 Repeat with `--decision accept` to verify the commit path. This is a smoke test, not a calibrated method experiment; it does not read or score Ground Truth.
 

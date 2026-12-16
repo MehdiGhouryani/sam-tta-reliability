@@ -6,7 +6,7 @@
 
 | Layer | Current capability | What it proves |
 |---|---|---|
-| Unit tests | 129 tests passed in the previously verified CI matrix | Software contracts and synthetic transaction behavior |
+| Unit tests | 133 local tests passed; previous CI matrix passed 129 | Software contracts and synthetic transaction behavior |
 | Decision interface | Evidence / benefit policy can accept or reject supplied values | Policy plumbing only; no thresholds or evaluator have been trained |
 | Transaction layer | Named state components can be snapshotted and restored | Generic rollback mechanics under tested conditions |
 | SAM-TTA adapter | One-case adapter follows the pinned update sequence | Code path exists; real pinned-runtime execution is unverified |
@@ -44,14 +44,16 @@ The GitHub Actions matrix is the authoritative multi-version check. A passing un
 
 ## 4. Real SAM-TTA smoke commands
 
-Run from the repository root in the pinned upstream environment. Replace every placeholder with a verified local path / upstream dataset key. Use two distinct output directories so no run overwrites the other.
+Run from the repository root in the pinned upstream environment. First validate the real manifest with `python scripts/validate_track_b_manifest.py --manifest /absolute/path/to/track_b_manifest.jsonl --image-root /absolute/path/to/images --verify-image-size`. The example manifest tests schema only. Use a separately verified checkpoint hash; for the archived ViT-B file the recorded SHA-256 is `ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912`. A Kaggle GPU session is acceptable if the same revisions/dependencies and authorized assets are available. Replace every placeholder with a verified local path / upstream dataset key. Use two distinct output directories so no run overwrites the other.
 
 **Forced rejection — checks full state restoration:**
 
 ```bash
 python scripts/run_track_b_smoke.py \
   --upstream-root /absolute/path/to/SAM-TTA \
-  --cfg /absolute/path/to/SAM-TTA/configs/config.py \
+  --cfg configs/config.py \
+  --checkpoint-dir /absolute/path/to/checkpoints \
+  --checkpoint-sha256 <verified-sha256> \
   --dataset <valid-upstream-dataset-key> \
   --manifest /absolute/path/to/track_b_manifest.jsonl \
   --image-root /absolute/path/to/images \
@@ -59,14 +61,16 @@ python scripts/run_track_b_smoke.py \
   --gpu-ids 0 --max-cases 1 --decision reject
 ```
 
-The script hashes the captured SAM-TTA state before and after rejection (normalizing only the expected stream-step increment for the comparison) and raises an error if rollback differs.
+The runner checks the pinned Git revision and clean tracked files, normalizes absolute or upstream-relative config paths, resolves caller inputs before switching to the upstream working directory, checks the checkpoint identity and CUDA availability, and records runtime provenance. The script hashes the captured SAM-TTA state before and after rejection (normalizing only the expected stream-step increment for the comparison) and raises an error if rollback differs.
 
 **Forced acceptance — checks the candidate commit path:**
 
 ```bash
 python scripts/run_track_b_smoke.py \
   --upstream-root /absolute/path/to/SAM-TTA \
-  --cfg /absolute/path/to/SAM-TTA/configs/config.py \
+  --cfg configs/config.py \
+  --checkpoint-dir /absolute/path/to/checkpoints \
+  --checkpoint-sha256 <verified-sha256> \
   --dataset <valid-upstream-dataset-key> \
   --manifest /absolute/path/to/track_b_manifest.jsonl \
   --image-root /absolute/path/to/images \
@@ -74,7 +78,7 @@ python scripts/run_track_b_smoke.py \
   --gpu-ids 0 --max-cases 1 --decision accept
 ```
 
-The forced-accept path disables both gates and commits the trial. It is a transaction test, not a prediction of benefit.
+The forced-accept path disables both gates and commits the trial. Both paths verify that the selected prediction matches the expected branch and the stream counter advances exactly once. This does not establish next-case equivalence or every real-state change on accept. It is a transaction test, not a prediction of benefit.
 
 ## 5. Expected artifacts
 
@@ -84,7 +88,7 @@ Each output directory contains:
 - `candidate/` — prediction after the temporary update;
 - `selected/` — prediction selected by the forced smoke decision;
 - `cases.jsonl` — case / group IDs, prompt provenance, decision reason, rollback flag, stream step, and unlabeled features;
-- TensorBoard log files created by the smoke run.
+- TensorBoard log files created by the smoke run; case records also include checkpoint SHA-256, upstream revision, forced decision mode, elapsed time, rollback digests (reject only), and selected-prediction match.
 
 Keep output directories outside Git. Inspect the three masks side by side and verify the JSONL prompt provenance and decision reason. Do not score with Ground Truth inside the smoke script.
 
@@ -106,3 +110,7 @@ Keep output directories outside Git. Inspect the three masks side by side and ve
 - Existing CVC archive results are exploratory and used GT-derived oracle boxes; they are not a fresh Track B experiment or untouched final test.
 
 If the pinned environment, checkpoint, or independent-prompt manifest is unavailable, do not improvise with test labels. Present the code path and report the blocker explicitly.
+
+## 8. Current verification (2026-12-16)
+
+Local Python 3.12.16: editable install, compile, 133/133 unit tests, CLI help and example manifest schema passed. Upstream source inspection established that its config loader imports a relative Python module and its checkpoint is relative to the working directory; the runner now handles those semantics. The current execution workspace lacks PyTorch/CUDA, checkpoint and independent development image/manifest; no real trial was attempted and no masks or rollback hashes were produced.

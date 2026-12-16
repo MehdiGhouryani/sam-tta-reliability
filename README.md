@@ -21,7 +21,7 @@ Research prototype investigating reliability-aware, risk-controlled test-time ad
 | [Research decisions](docs/DECISIONS.md) | Accepted decisions and unresolved questions |
 | [Project overview](docs/PROJECT_OVERVIEW.md) | Research question and candidate method |
 | [Related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md) | Prior art and provisional research gap |
-| [Supervisor meeting brief](docs/MEETING_REPORT.md) | Historical snapshot from 15 December 2026 |
+| [Supervisor meeting brief](docs/MEETING_REPORT.md) | Current supervisor report (draft; real demo pending) |
 
 ## Research question
 
@@ -56,7 +56,7 @@ Implemented and unit-tested foundations include transactional state capture / ro
 
 **Not yet verified:** execution against the real pinned Fabric / checkpoint / dataset, replacement of the upstream `train_sam` stream loop, a trained benefit predictor, project-data calibration, and the five-arm experiment. Passing unit tests is not evidence of research effectiveness.
 
-CI runs 129 unit tests across Python 3.10, 3.11, and 3.12. Check [GitHub Actions](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml) for the live status.
+The current suite has 133 unit tests, with 133 passing locally on Python 3.12. CI runs across Python 3.10, 3.11, and 3.12. Check [GitHub Actions](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml) for the live status.
 
 ## Non-negotiable rules
 
