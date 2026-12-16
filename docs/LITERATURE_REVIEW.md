@@ -18,31 +18,35 @@
 
 | Work | Main idea | Relation to this project |
 |---|---|---|
-| [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), arXiv:2609.20700 (2026) | Prediction-fragmentation signal and case-level router with rollback / curtailed adaptation | Very high overlap with per-case accept / reject; direct comparator and novelty constraint |
+| [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), arXiv:2609.20700 (2026; ICLR 2027 under review) | Prediction-fragmentation signal and episodic case-level router | Very high overlap; strongest direct comparator. HA is not global benefit, and review/rebuttal exposes transfer, calibration, and matched-random limits |
 | [RALC](https://arxiv.org/abs/2611.28122), arXiv:2611.28122 (2026) | Calibration-based risk-controlled local adoption of segmentation updates | Relevant if we adopt local mask changes; different unit and application |
 | [EATA-C](https://doi.org/10.1109/TPAMI.2025.3560696), IEEE TPAMI 2025 | Sample selection, anti-forgetting, and uncertainty-calibrated TTA objective | Relevant calibrated-TTA baseline; changes adaptation objective rather than post-update quality gating |
 | [PATS: Prompt-Adaptive Test-Time Segmentation](https://github.com/AIPMLab/PATS) | SAM-based prompt refinement from predicted masks and predicted IoU | Relevant to prompt robustness; public protocol starts from perturbed GT-derived boxes |
 | [BAPA](https://arxiv.org/abs/2609.21743), arXiv:2609.21743v2 (2026) | Class-balanced anchors and prompt adaptation for episodic binary segmentation | Related prompt-adaptation / entropy-collapse work; not a direct SAM comparator |
 | [SicTTA](https://doi.org/10.1016/j.media.2025.103859), Medical Image Analysis 108 (2026) | Single-image continual medical TTA with source-friendly sample selection and feature fusion | Direct continual medical TTA comparator; match data and prompt assumptions |
+| [ReGA](https://papers.miccai.org/miccai-2026/1043-Paper1573.html), MICCAI 2026 | SICE / trusted feature bank / region contrastive teacher-student updates | Direct reliability-guided continual medical TTA; not a post-update commit/rollback controller |
+| [ReDi-FM](https://ijcai.org/proceedings/2026/140), IJCAI 2026 | Frozen SAM teacher, source-prompted distillation, consensus-aware gate | Direct SAM-guided continual adaptation comparator; SAM is frozen teacher, not adapted target |
+| [PEOA-CTA](https://doi.org/10.1016/j.inffus.2026.104256), Information Fusion 133 (2026) | Parameter-efficient adapter with prototype + uncertainty reliability and BN alignment | Direct dual-reliability medical CTA comparator; code audit pending |
+| [HD-TTA](https://papers.miccai.org/miccai-2026/0449-Paper3549.html), MICCAI 2026 | Per-case gate and safe logit refinement with frozen backbone | Direct per-case gate comparator; no model-weight update transaction |
 | [SAM-TTA](https://doi.org/10.1109/TIP.2026.3732647), IEEE Transactions on Image Processing 35 (2026) | SBCT and IoU-guided multi-scale adaptation for SAM | Primary baseline method; journal article is the canonical citation |
 
 ## Closest overlap: “Should This Case Be Adapted?”
 
-This 2026 preprint studies per-case control for episodic TTA. It resets the model to source weights for each case, takes an adaptation step, and routes the case using prediction-fragmentation statistics: connected disagreement-component count, changes in that count, disagreement ratio, and entropy over disagreement voxels. A labeled holdout calibrates the router; online decisions use predictions only and do not require labels or a backward pass.
+This 2026 arXiv preprint is under ICLR 2027 review, not an accepted ICLR paper. It studies episodic TTA: reset to source weights per case, adapt, then route the case using prediction-fragmentation statistics. A labeled holdout (M&Ms n=20) calibrates the cut-points; online decisions use predictions only.
 
-Its primary target is harmful accepted area (HA), not global per-case Dice change. The paper reports that its tested signals do not predict case-level Dice degradation well (AUROC 0.37–0.56), although they rank HA-level harm. It also shows that reducing HA can cost Dice when the retained cases are not net-helped. On Prostate158, a frozen router transfers with a smaller HA reduction; at matched quota its ranking is not better than random. The paper discloses that four choices in its M&Ms design were made with evaluation-split visibility, and treats its larger M&Ms headline reduction as potentially selected.
+Its primary target is harmful accepted area (HA), a local edit-risk measure, not paired global Dice / HD95 benefit. The M&Ms 90% HA headline comes from a design whose evaluation split was visible; frozen-design transfer reports 39–42% reductions. Bootstrap perturbation changes a median 15.2% of evaluation-case bucket assignments. Under other adaptation objectives, matched-quota random controls reproduce 69–86% of the HA reduction. The paper's own conclusion is that risky adaptation is easier to identify than beneficial adaptation.
 
-**Most relevant sentence for our project:** the authors explicitly list the same keep-or-revert decision on test-time-adapted foundation segmenters as open work. This supports investigating SAM-TTA, but does not make a simple port novel by itself.
+The public ICLR 2027 discussion and author response further question whether the signal ranks voxel-level net harm and whether the router improves over no adaptation on the cardiac setting. The response does not establish a positive ranking advantage on the scorable voxel-level metric or a clear gain over simply not adapting there. Treat this as a limitation of the evidence, not a universal disproof.
+
+**Most relevant sentence for our project:** the authors explicitly list the same keep-or-revert decision on test-time-adapted foundation segmenters as open work. This supports investigating SAM-TTA, but a simple port is only an application extension.
 
 Potential distinctions to test:
-- episodic source-reset control in the preprint versus stateful online SAM-TTA, where student / LoRA, prompt encoder, SBCT, EMA teacher, optimizer, scheduler, and running state persist;
-- predicting paired per-case `delta_dice` / `delta_hd95` rather than HA alone;
-- exact transactional rollback of the entire stateful SAM-TTA process;
-- separate oracle-box and prompt-independent protocols.
+- episodic source-reset control versus stateful online SAM-TTA;
+- paired per-case `delta_dice` / `delta_hd95` relative to the current pre-update state, rather than HA or absolute post-update accuracy;
+- exact transactional rollback of all mutable stream state;
+- separate oracle-box and genuinely prompt-independent protocols.
 
-These are research hypotheses. Compare against the fragmentation router, matched-quota random controls, simple confidence / disagreement gates, and no adaptation. Always report HA (if reproduced), Dice, HD95, coverage, and update count separately.
-
-See [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) for detailed caveats and protocol implications.
+These remain hypotheses. Compare against fragmentation, matched-quota random, simple confidence / disagreement gates, and no adaptation. Always report HA, Dice, HD95, coverage, and update count separately.
 
 ## Other relevant work
 

@@ -12,35 +12,34 @@ The initial idea—deciding whether a particular test case should keep a TTA upd
 
 - Authors: Lili Wang, Jing Li, Xiaowen Sun, Xiangyu Hu, Zhuangzhuang Gu, Jian Liu, Srihari Nelakuditi, Yan Tong.
 - arXiv: https://arxiv.org/abs/2609.20700 (v1, 17 September 2026).
-- PDF: https://arxiv.org/pdf/2609.20700
-- Status checked: arXiv preprint; no peer-reviewed venue verified in this audit.
+- Public review: https://openreview.net/forum?id=Y0GXV3xKCU
+- **Status:** arXiv preprint submitted to ICLR 2027; do not describe it as an accepted ICLR paper.
 
-**Setting and method:** the main medical setting is episodic TTA: reset to source weights for each case, take one or more adaptation steps, and choose which adapted state to deploy. The signal family includes disagreement-component count, its step-to-step change, disagreement ratio, its change, and mean predictive entropy over disagreement voxels. The COQR router scores a case after one adaptation step, uses cut-points fitted on a labeled holdout, and routes to rollback / curtailed / less restricted actions. The per-case decision itself reads predictions only and uses no labels or backward pass.
+**Setting and method:** episodic TTA resets to source weights on each case, performs an adaptation step, then uses prediction-fragmentation features (connected-component count, change in count, disagreement ratio, change in ratio, and disagreement-region entropy) to route the case to rollback, curtailed adaptation, or less restricted adaptation. Cut-points are fitted on a labeled holdout; the online decision itself uses predictions and no backward pass.
 
-For the medical implementation, the deployed actions are fixed depths per bucket (M&Ms: depth 3 or depth 2 with 0.5 shrink; prostate: depth 1 or depth 1). The appendix identifies a vacuous medical stop-condition branch caused by indexing; the reported medical router is the fixed-depth-per-bucket behavior, not a geometry-triggered stop. The authors also disclose four design choices made with an evaluation split visible in the M&Ms design process.
+**Target:** harmful accepted area (HA), the fraction of edited area whose error worsens. HA is a local edit-risk measure, not global per-case Dice / HD95 benefit. The paper's own conclusion is that risky adaptation is easier to identify than beneficial adaptation.
 
-**Harmful accepted area (HA):** for each disagreement component of at least 16 voxels (medical), compare source and adapted error rates against ground truth. HA is the area of harmful retained components divided by the *full* disagreement area, including components below the minimum size. HA=0 is trivial under full rollback, so the paper reports it beside Dice, deployed steps, edit coverage, and matched-quota controls. HA is a local edit-risk metric, not global Dice change.
+**What the primary paper reports:**
+- On the M&Ms design benchmark, the router reduces HA from 0.129 to 0.013 at a matched Dice / update budget; however, the evaluation split was visible during the design process, so the 90% headline is not an unbiased estimate of transfer.
+- Frozen-design transfer reports smaller HA reductions of 39% on Prostate158 and 42% on prostate OOD-all.
+- The M&Ms calibration split has only 20 cases; bootstrap perturbation changes the assigned bucket for a median 15.2% of evaluation cases.
+- Under other adaptation objectives, matched-quota random routing reproduces 69–86% of the HA reduction; the incremental value of ranking is therefore limited in those settings.
+- The signal is sensitive to the geometry and scale of model edits. The paper reports a roughly 40× disagreement-scale difference between cardiac and fundus settings and states that absolute thresholds do not transfer without recalibration.
 
-**Target distinction:** the paper reports that none of its evaluated signals predicts case-level Dice degradation well (AUROC 0.37–0.56), while they rank HA-level harm better. It also reports that at matched quota the ranking is not better than random on Prostate158. This is an important limitation, not evidence that our proposed Dice predictor will work.
+**Review / author-response caveat:** the public ICLR 2027 discussion questions whether the signal ranks clinically meaningful voxel-level harm and whether the router improves over no adaptation in the cardiac setting. The author response does not establish a positive ranking advantage on the scorable voxel-level metric or a clear improvement over simply not adapting there. Treat these as scoped evidence limitations, not a universal disproof of the method.
 
-**Limitations and caveats from the paper itself:**
-- The controller requires a labeled holdout; its “label-free” claim applies to the online decision, not the full pipeline.
-- Four design choices were made with an evaluation split visible in the main M&Ms design search.
-- The authors describe the 90% HA reduction on M&Ms as potentially affected by selection; their frozen-design transfer to Prostate158 and prostate OOD-all reports smaller reductions (39–42%).
-- On prostate OOD-all, the router lowers HA but also reduces Dice relative to the deployable fixed-1 baseline. Lower HA does not automatically mean higher Dice or net benefit.
-- At matched quota on Prostate158, the case ranking is not better than random; much of the reduction can come from deploying fewer updates rather than selecting better cases.
-- The authors explicitly identify “the same keep-or-revert decision on test-time-adapted foundation segmenters” as open work.
+**Pipeline limitation:** “label-free” describes the decision at test time only. Thresholds are calibrated offline using labeled holdout data; the paper explicitly states that sites with no labeled calibration data are outside its scope.
 
-**Overlap with our initial proposal:** very high at the problem-framing level. A generic per-case reliability gate, rollback controller, or calibration-only contribution is not a defensible novelty claim.
+**Overlap with our proposal:** very high. Per-case selective adaptation and rollback are already prior art. A generic reliability gate or a calibration-only contribution is not novel.
 
 **Potentially differentiating dimensions to test—not novelty claims:**
-1. **Foundation-model extension:** apply a reliability controller to SAM / SAM-TTA, which the paper identifies as an open direction. This alone may be incremental; it must reveal SAM-specific behavior or new technical constraints.
-2. **Stateful online adaptation:** SAM-TTA's archived implementation carries student / LoRA, prompt encoder, SBCT, EMA teacher, optimizer, scheduler, and running state across the stream. This differs from episodic per-case reset. The controller must handle state-dependent trajectories and exact rollback without corrupting future cases.
-3. **Global quality-change prediction:** predict paired per-case `delta_dice` and `delta_hd95`, not only HA. Their reported failure to predict case-level Dice makes this a challenging hypothesis.
-4. **Prompt-conditioned reliability:** separate reliability conditional on oracle prompts from reliability under a prompt-independent protocol.
-5. **Complete transactional rollback:** restore every mutable part of the continual SAM-TTA state, not just select a previously saved episodic model checkpoint.
+1. **Foundation-model target:** apply the controller to SAM-TTA itself; the paper explicitly lists keep-or-revert on test-time-adapted foundation segmenters as open. This alone is only an application extension.
+2. **Stateful online adaptation:** SAM-TTA carries LoRA, prompt-encoder, EMA-anchor, optimizer, scheduler, learnable input-transform, and running loss-normalization state across cases, unlike episodic source reset.
+3. **Paired global benefit:** predict per-case incremental `delta_dice` / `delta_hd95` relative to the current pre-case state, not only HA or absolute post-update accuracy.
+4. **Complete transactional rollback:** restore every mutable component and verify that rejected cases do not change later predictions.
+5. **Prompt-conditioned evaluation:** report oracle-prompt and genuinely prompt-independent protocols separately.
 
-A faithful fragmentation / COQR-style baseline must be implemented or reproduced before the proposed evaluator. Compare at matched coverage, update count, and compute; include random matched-quota and no-adaptation controls. Report HA and global Dice / HD95 separately. HA=0 can be achieved trivially by rollback, so it must always be paired with coverage and accuracy.
+A faithful fragmentation baseline remains mandatory. Compare at matched coverage, update count, and compute; include random matched-quota and no-adaptation controls. Report HA, Dice, HD95, coverage, and retained useful updates separately. HA=0 can be achieved by rejecting all updates.
 
 ## Risk-controlled local adoption
 
@@ -195,6 +194,42 @@ This work extends sequential risk monitoring with confidence sequences to TTA, a
 
 The public repository describes a SAM-based wrapper with prediction-derived box candidate refinement (PAL) and edge-aware SBCT. Its documented shared-box protocol starts from perturbed boxes generated from masks. Therefore, PATS is relevant to prompt refinement and robustness under an oracle-box protocol, but is not by itself a prompt-independent Track B solution. The exact paper identifier / venue remains unverified in this audit; cite the code repository rather than inventing a bibliographic record.
 
+## Additional 2026 direct comparators and implementation audit
+
+### HD-TTA — per-case safe output refinement
+
+- Paper: https://papers.miccai.org/miccai-2026/0449-Paper3549.html
+- Code: https://github.com/kartikvi01091896/HD-TTA (revision `5b61a8f`; notebook-based release).
+- A Gatekeeper skips confident predictions; uncertain cases undergo compact/diffuse logit refinement and an unsupervised representation-based selector. The nnU-Net backbone weights remain frozen; only per-case logits are optimized.
+- **Difference:** no candidate model-weight update and no full-state rollback. Include as a per-case safe-output baseline, not as a direct model-update transaction comparator.
+
+### ReGA — reliability-guided continual medical TTA
+
+- Paper: https://papers.miccai.org/miccai-2026/1043-Paper1573.html
+- Code: https://github.com/Ren-ling/ReGA (revision `a8f7254`).
+- SICE combines MC-dropout volumetric agreement, boundary consistency, and confidence; TAFR retrieves trusted features from a memory bank; RCL and mean-teacher losses update the target model online.
+- **Difference:** reliability controls feature / pseudo-label / loss weighting, not whether to commit a completed update. The public code uses a feature-pool capacity of 1 although the paper reports M=10, writes dropout predictions to a hard-coded Windows path, and includes a dataset-specific feature reshape. These are reproducibility caveats.
+
+### ReDi-FM — frozen foundation model as external teacher
+
+- Paper: https://ijcai.org/proceedings/2026/140
+- Code: https://github.com/M4cheal/ReDi-FM (revision `f91ad7d`).
+- The adapted target is ResUNet-34 or SegFormer-B0; SAM ViT-H is frozen. Source-model pseudo-labels generate structure-aware prompts; SAM outputs are selected by agreement with the source pseudo-label; uncertainty-driven hard distillation, class-balanced soft distillation, and a consensus-aware gate guide online updates.
+- **Difference:** this is SAM-guided adaptation of another model, not adaptation of SAM itself; its gate weights distillation rather than accepting / rejecting a completed update. It makes generic consensus-gating language insufficient as a novelty claim.
+
+### PEOA-CTA — dual reliability for parameter-efficient continual adaptation
+
+- Paper: https://doi.org/10.1016/j.inffus.2026.104256 (Information Fusion 133, article 104256, 2026).
+- A plug-and-play online adapter is attached to a frozen source model; pseudo-label reliability combines prototype clustering and uncertainty; BN-statistics alignment supports online updates on optic-disc/cup and brain-tumour tasks.
+- **Difference:** the available paper description does not establish a calibrated per-case update-benefit decision or transactional rollback. The linked repository currently redirects; official-code inspection remains open.
+
+### SAM-TTA — pinned prompt and state audit
+
+- Code: https://github.com/JianghaoWu/SAM-TTA (revision `f69bcdb`).
+- `configs/config_brats.py` sets `prompt="box"`; `base_config.py` sets `get_prompt=False`. The adaptation runner calls `get_prompts(cfg, bboxes_test, gt_masks_test)`; `datasets/NII_test.py` derives test boxes from GT masks; `utils/eval_utils.py` returns those boxes for box prompts and samples point prompts from the GT mask. Thus the inspected default box and point protocols are oracle-prompt Track A, not Track B.
+- The update state spans trainable LoRA / prompt-encoder parameters, EMA anchor, SAM optimizer and scheduler, learnable Bezier transform and its optimizer, and persistent loss-normalization state. A valid reject must restore all of them.
+- The adaptation losses are self-supervised; this does not remove the GT-derived prompt dependency. Track B needs a separate image-only test loader and independent prompt source.
+
 ## Updated novelty assessment
 
 The combined ingredients are already represented across prior work:
@@ -203,14 +238,14 @@ The combined ingredients are already represented across prior work:
 - single-image continual medical TTA / source-friendly sample selection: SicTTA (MedIA 2026);
 - uncertainty-based medical TTA and checkpoint stopping: CertainTTA and Chun et al. (Medical Physics 2026);
 - parameter-frozen continual inference enhancement: Huang (arXiv:2609.21412);
-- per-case accept / rollback routing: COQR;
+- per-case accept / rollback routing: COQR; per-case no-go / safe-output refinement: HD-TTA;
 - prediction-fragmentation risk signals: COQR;
 - label-free accuracy estimation and recovery: AETTA;
-- medical segmentation quality estimation that guides TTA: TEGDA;
+- medical segmentation quality estimation that guides TTA: TEGDA and ReGA; dual-reliability pseudo-labeling in continual medical adaptation: PEOA-CTA; frozen-SAM consensus distillation: ReDi-FM;
 - post-adaptation accuracy prediction / TTA selection: MORPHEUS;
 - calibrated local adoption of segmentation changes: RALC;
 - sequential risk monitoring under TTA: Monitoring Risks in TTA;
-- SAM prompt adaptation: PATS.
+- SAM prompt adaptation: PATS; frozen SAM as an external CTTA teacher: ReDi-FM.
 
 Consequently, the project must not claim novelty from simply combining “evidence sufficiency” with “calibrated benefit prediction.” Evidence sufficiency as a general prerequisite for TTA action selection has already been formalized; our stage must add a specific, measurable case-conditional support test in SAM-TTA or be removed. A defensible candidate contribution, if experiments support it, is the specific combination of:
 
@@ -243,10 +278,14 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 - [x] Read the main method, signal definitions, controller, and limitations of arXiv:2609.20700.
 - [x] Inspect its supplement sections on design provenance and frozen-design transfer.
 - [x] Verify MORPHEUS venue: ICLR 2026 Test-Time Updates (TTU) Workshop, main track; do not describe it as a main-conference ICLR paper.
-- [ ] Verify the latest version / venue status of arXiv:2609.20700 and arXiv:2611.28122 before manuscript submission.
+- [x] Check the public ICLR 2027 review / author-response discussion for arXiv:2609.20700; it remains a preprint under review, not an accepted conference paper.
+- [ ] Verify the latest version / venue status of arXiv:2611.28122 before manuscript submission.
 - [ ] Verify PATS paper identifier / venue; code-level prompt provenance is now audited.
 - [ ] Inspect PATS's full PAL / E-SBCT ablations and reproduce its shared-box protocol if used as a comparator.
 - [ ] Verify EATA-C's segmentation datasets, adaptation unit, and official implementation.
 - [x] Add SicTTA (MedIA 2026), CertainTTA, and uncertainty-guided longitudinal TTO (Medical Physics 2026) to the overlap audit.
 - [x] Add parameter-frozen multi-view inference as a possible strong non-adaptive control.
+- [x] Add HD-TTA, ReGA, ReDi-FM, and PEOA-CTA to the direct-overlap audit.
+- [x] Verify SAM-TTA's default test-prompt provenance from the pinned official code.
+- [ ] Resolve PEOA-CTA's moved repository and inspect the official code.
 - [ ] Search for any additional work published after these preprints before finalizing novelty.
