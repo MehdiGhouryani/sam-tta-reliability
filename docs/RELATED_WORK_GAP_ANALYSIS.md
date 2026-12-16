@@ -220,8 +220,9 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 ### PEOA-CTA — dual reliability for parameter-efficient continual adaptation
 
 - Paper: https://doi.org/10.1016/j.inffus.2026.104256 (Information Fusion 133, article 104256, 2026).
-- A plug-and-play online adapter is attached to a frozen source model; pseudo-label reliability combines prototype clustering and uncertainty; BN-statistics alignment supports online updates on optic-disc/cup and brain-tumour tasks.
-- **Difference:** the available paper description does not establish a calibrated per-case update-benefit decision or transactional rollback. The linked repository currently redirects; official-code inspection remains open.
+- Code: https://github.com/lixiangcog/PEOA-CTA, revision `33044be`.
+- The official optic-disc implementation freezes the ResUNet backbone and trains PEOA adapter modules. `dual_reliability_targets` intersects low entropy with feature-prototype distance; reliable BCE and AdaBN loss update the adapter. A latent memory bank retrieves similar features and commits one latent after each test case. Test masks are used for metrics, not pseudo-label construction.
+- **Difference:** dual reliability, prototype support, uncertainty filtering, BN alignment, and memory are already implemented. The code does not expose a calibrated global update-benefit decision or case-level rollback. Brain-tumour code path and supplement audit remain open.
 
 ### SAM-TTA — pinned prompt and state audit
 
@@ -287,5 +288,5 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 - [x] Add parameter-frozen multi-view inference as a possible strong non-adaptive control.
 - [x] Add HD-TTA, ReGA, ReDi-FM, and PEOA-CTA to the direct-overlap audit.
 - [x] Verify SAM-TTA's default test-prompt provenance from the pinned official code.
-- [ ] Resolve PEOA-CTA's moved repository and inspect the official code.
+- [x] Resolve and inspect PEOA-CTA's official optic-disc code; finish the brain-tumour path and supplement audit.
 - [ ] Search for any additional work published after these preprints before finalizing novelty.

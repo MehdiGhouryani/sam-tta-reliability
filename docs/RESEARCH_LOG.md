@@ -138,9 +138,10 @@ Rules:
 
 ### PEOA-CTA — dual-reliability continual adaptation comparator
 
-- **Source:** Li et al., *Information Fusion* 133 (2026), article 104256, [DOI](https://doi.org/10.1016/j.inffus.2026.104256), [publisher page](https://www.sciencedirect.com/science/article/pii/S1566253526001351).
-- **Abstract / method overview:** a plug-and-play parameter-efficient online adapter is attached to a frozen source model; pseudo-label reliability combines prototype-based clustering and uncertainty; BN-statistics alignment supports continual updates. Evaluated on optic-disc/cup and brain-tumour segmentation.
-- **Implication:** dual reliability and prototype/uncertainty signals are already used to stabilize medical CTA. The available paper description does not establish a calibrated case-level candidate-benefit decision or transactional rollback. The linked GitHub repository currently returns a permanent redirect through the connected GitHub interface; pinning and code audit remain open.
+- **Source:** Li et al., *Information Fusion* 133 (2026), article 104256, [DOI](https://doi.org/10.1016/j.inffus.2026.104256); [official code](https://github.com/lixiangcog/PEOA-CTA), revision `33044be`.
+- **Method:** a frozen ResUNet source backbone with trainable PEOA adapters; entropy and prototype-distance filters form a dual-reliability pseudo-label mask; reliable BCE plus AdaBN loss updates the adapter. A memory bank retrieves similar latent features and commits one latent per test case.
+- **Code check:** `BBA.py` computes the entropy/prototype intersection, performs per-case optimizer steps, then calls `commit_memory()`. `ResUnet_TTA.py` freezes all parameters except `my_module` adapters. Target masks are used for metrics, not pseudo-label construction. No case-level rollback / source restoration was found in the inspected path.
+- **Implication:** prototype + uncertainty reliability, frozen-backbone adapters, BN alignment, and persistent memory are prior art. The remaining distinction must be calibrated prediction of the candidate update's global incremental benefit and transactional accept/reject, not generic dual reliability.
 
 ### SAM-TTA upstream — prompt provenance and mutable state
 
@@ -159,10 +160,10 @@ Rules:
 
 ## 9. Actions completed and next actions
 
-**Completed this pass:** primary paper/code inspection for COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA (paper overview), and the pinned SAM-TTA prompt/state path; corrected the COQR interpretation; recorded exact code revisions and reproducibility caveats.
+**Completed this pass:** primary paper/code inspection for COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, and the pinned SAM-TTA prompt/state path; corrected the COQR interpretation; recorded exact code revisions and reproducibility caveats.
 
 **Next, still within Phase 1:**
-1. Resolve PEOA-CTA's moved GitHub repository and inspect its official implementation.
+1. Finish the PEOA-CTA supplement and multi-domain code-path audit; its main optic-disc implementation is now pinned and inspected.
 2. Finish exact supplement/version checks for COQR, ReDi-FM, ReGA, and HD-TTA; keep peer-review status explicit.
 3. Compare ReDi-FM and PEOA-CTA against the proposed method component by component.
 4. Finish TEGDA+ 3D-path and AETTA implementation comparison; record exact code/paper parity.
