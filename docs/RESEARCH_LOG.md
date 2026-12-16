@@ -159,3 +159,8 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 
 
 **Run 7 / r8 (2026-12-16):** CVC, Python 3.12, CUDA imports, checkpoint SHA-256 and manifest passed. Reject stopped at dirty upstream tracked files. Pinned upstream contains tracked `.pyc` files; import rewriting is the suspected cause, not proven by the run log. r8 disables bytecode writes, logs dirty paths, checks integrity after imports and around both branches, and moves runtime/checkpoint to `/tmp` to avoid exporting the 6.94 GB environment. No integrity bypass. Real branch execution and latest CI remain pending.
+
+### Successful r8 execution / meeting handoff
+
+Kaggle r8 completed on 2026-12-16: PASS, one CVC development image, forced accept/reject, exact recorded reject-state digest match, correct selected predictions, clean upstream, 279.7 s, 1.49 MB output. Evidence: user-supplied log, transcribed in `results/meeting_demo_r8_summary.json`; raw masks/ZIP not independently inspected. Fixed full-image prompt is smoke-only. No accuracy or learned-gate validation.
+CI at `c076c8c` succeeded (run 49872932876). Preserve tested notebook unchanged; no further experiments before supervisor approval.
