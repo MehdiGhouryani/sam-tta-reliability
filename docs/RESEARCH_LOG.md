@@ -117,11 +117,12 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 - **2026-12-16:** Completed PEOA-CTA code/protocol follow-up: dual-reliability objective, two trainable adapters, persistent optimizer/memory, mask-read vs label-free-update distinction, and missing Brain Tumor implementation.
 - **2026-12-16:** Completed AETTA paper/code reset parity and TEGDA/TEGDA+ source audit; recorded TEGDA's no-supplement status and partial EMA-only restoration.
 - **2026-12-16:** Completed deeper ToCoTTA review/rebuttal and RMemSafe primary-paper audits; clarified GAIN's expected correction-gain target, Forecasting's source-calibrated BN gate, and the unresolved TEGDA+ publication identity.
-- **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh), ca5e286 (compact log), 0f15124 (ToCoTTA / RMemSafe), ee5db77 (review-plan refresh), 3d324e4 (PEOA-CTA code and Brain Tumor protocol audit).
+- **2026-12-16:** Completed COQR full-text audit; confirmed that its fragmentation signals predict HA-level harm but not case-level Dice degradation, and aligned the comparison target with paired per-case delta Dice / delta HD95.
+- **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh), ca5e286 (compact log), 0f15124 (ToCoTTA / RMemSafe), ee5db77 (review-plan refresh), 3d324e4 (PEOA-CTA code and Brain Tumor protocol audit), 85b44b6 (ToCoTTA / RMemSafe / GAIN / Forecasting audit), 6dd28ec (AETTA citation fix), f2d7202 (source-link polish), 6d1971e (COQR full-text target audit).
 
 **Next within Phase 1:**
 1. Obtain the full PEOA-CTA article/supplement or author clarification for the Brain Tumor dataset, split, modalities, stream, and +6.3% metric; do not infer these from the BraTS citation or the separate STTA repo.
-2. Finish primary-paper/supplement checks for COQR, ReDi-FM, ReGA, TACT, EviATTA, and HD-TTA; GAIN, Forecasting, ToCoTTA, and RMemSafe have now had a deeper paper/review pass. Keep official-code status separate from paper evidence.
+2. Finish primary-paper/supplement checks for ReDi-FM, ReGA, TACT, EviATTA, and HD-TTA; COQR full-text/review audit is complete, while no attributable official code was located. GAIN, Forecasting, ToCoTTA, and RMemSafe have also had a deeper paper/review pass. Keep official-code status separate from paper evidence.
 3. Ask the TEGDA+ authors for the journal DOI/citation or a public manuscript; the official README and targeted title searches do not establish a citable journal record. The MICCAI 2025 TEGDA supplement was explicitly not submitted and AETTA paper/code reset parity is complete.
 4. Freeze one falsifiable gap statement and disconfirming outcomes.
 
