@@ -2,15 +2,15 @@
 
 **Active scope:** complete the latest supervisor request, not the later five-arm study.
 **Execution queue:** this document only. Evidence/actions: [RESEARCH_LOG.md](RESEARCH_LOG.md).
-**Runtime fix baseline:** `e008ec2` (r7); run 6 stopped at authorization, latest CI not verified here.
+**Verified demo:** r8 (`a8ed505`); CI passed at `c076c8c` before final documentation changes.
 
 ## Three delivery stages (ordered)
 
 | Stage | Acceptance evidence | Status |
 |---|---|---|
 | 1. Research and solution | Source-backed comparison, explicitly unresolved references, falsifiable gap and method / rejection criteria | Provisional research positioning ready for discussion; unresolved sources are documented, not verified |
-| 2. Runnable prototype | Install/compile/tests; pinned upstream, checkpoint and independent development prompt; separate forced accept/reject and artifact checks | 133/133 local tests plus install/compile/schema passed; single Kaggle demo notebook prepared; Kaggle run 3 passed data acquisition and installation; import failure fixed, rerun pending |
-| 3. Supervisor package | Concise report, reproducible demo instructions, actual outputs or transparent blockers; repo/CI review | Report draft and runbook updated; real demo and final supervisor gate pending |
+| 2. Runnable prototype | Install/compile/tests; pinned upstream, checkpoint and independent development prompt; separate forced accept/reject and artifact checks | 133/133 previously reported local tests; real Kaggle r8 PASS, both branches verified in supplied log |
+| 3. Supervisor package | Concise report, reproducible demo instructions, actual outputs or transparent blockers; repo/CI review | Report and runbook updated with real demo evidence; supervisor approval pending |
 
 ## 1 → Research and solution
 
@@ -29,7 +29,7 @@
 ## 3 → Supervisor package
 
 - Use [meeting report](MEETING_REPORT.md), [report template](MEETING_REPORT_TEMPLATE.md), and the runbook.
-- Confirm links, repository structure, CI and documented limitations.
+- Repository structure reviewed; CI passed at c076c8c. Final documentation CI pending; raw demo artifacts not independently inspected.
 - At the meeting request a decision on the research gap, optional Evidence Sufficiency, prompt protocol and later five-arm study.
 
 ## Guardrails / paused work
@@ -39,6 +39,3 @@
 - CVC (266 cases / 15 video groups) is explored development evidence. REFUGE labels and grouping still require authorization checks.
 - Preserve baseline artifacts; no raw images, masks, checkpoints, identifiers, or credentials in Git.
 - No task labelled validated without evidence. The research log is the single compact record of work.
-
-
-**Run 7 / r8 (2026-12-16):** CVC, Python 3.12, CUDA imports, checkpoint SHA-256 and manifest passed. Reject stopped at dirty upstream tracked files. Pinned upstream contains tracked `.pyc` files; import rewriting is the suspected cause, not proven by the run log. r8 disables bytecode writes, logs dirty paths, checks integrity after imports and around both branches, and moves runtime/checkpoint to `/tmp` to avoid exporting the 6.94 GB environment. No integrity bypass. Real branch execution and latest CI remain pending.
