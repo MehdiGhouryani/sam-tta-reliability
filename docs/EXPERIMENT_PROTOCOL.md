@@ -32,11 +32,13 @@ Keep two protocols distinct.
 
 Use the same ground-truth-derived bounding boxes for all methods, as specified by the SAM-TTA paper. Label every result `oracle_box`. This tests reliability conditional on an oracle target-location prompt; it is not fully annotation-free end-to-end inference.
 
+**Pinned-source verification:** in SAM-TTA revision `f69bcdb`, `config_brats.py` selects `prompt="box"`, `base_config.py` sets `get_prompt=False`, and `adaptation_samtta.py` passes `bboxes_test` / `gt_masks_test` to `get_prompts`. The `NII_test` loader derives boxes from the test mask; point prompts are also sampled from `gt_masks_test`. Therefore the inspected default box and point paths are both oracle-prompt protocols.
+
 PATS (AIPMLab/PATS) is a relevant prompt-refinement comparator for this track. Its public code starts from shared perturbed boxes generated from ground-truth masks, then refines candidate boxes using its own predictions and predicted IoU. It does not remove the initial oracle-box dependency.
 
 ### Track B: prompt-independent
 
-Choose a prompt source that does not read the test mask (for example, a documented human-provided prompt or a frozen image-only / SAM self-prompt proposal pipeline). Freeze the target-selection rule and prompt generator before final testing. The current upstream point prompt is also GT-derived and must not be used as a non-oracle substitute. PATS's current shared-box protocol is not a Track B solution by itself.
+Do not reuse the upstream SAM-TTA test loader: it reads the test mask to build boxes and points. Replace it with an image-only loader and choose a prompt source that does not read the test mask (for example, a documented human-provided prompt or a frozen image-only / SAM self-prompt proposal pipeline). Freeze the target-selection rule and prompt generator before final testing. The current upstream point prompt is also GT-derived and must not be used as a non-oracle substitute. PATS's current shared-box protocol is not a Track B solution by itself.
 
 All methods within a track must receive identical prompts. Never compare Track A and Track B scores as a direct method improvement.
 

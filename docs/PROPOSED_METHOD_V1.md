@@ -127,7 +127,7 @@ A zero harmful-accepted rate achieved by rejecting every update is not success. 
 - The entire CVC cohort has already been explored, so it is development evidence, not an untouched confirmatory test.
 - The archived prompt is GT-derived oracle box. Track B is not yet implemented. The pinned upstream loaders also construct box / point prompts from test GT and derive instance counts from test masks; the Track B inference loader must remove these paths entirely.
 - The ZIP has step-loss logs but no prediction masks. Re-run / instrument the pipeline to export unlabeled features before decision and prediction masks or derived fragmentation features.
-- Direct prior art includes COQR, AETTA, TEGDA, MORPHEUS, RALC, and TTA action-identifiability work. The two-stage combination is not itself a novelty claim.
+- Direct prior art also includes HD-TTA, ReGA, ReDi-FM, and PEOA-CTA, in addition to COQR, AETTA, TEGDA/TEGDA+, MORPHEUS, RALC, and TTA action-identifiability. The two-stage combination is not itself a novelty claim.
 
 ## 9. Go / no-go logic
 

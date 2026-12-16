@@ -70,7 +70,7 @@ All 15 CVC sequence groups have already been included in per-case outcome and lo
 ## D-014 — Novelty must be narrowed against direct prior art
 Status: ACCEPTED
 
-TEGDA, AETTA, MORPHEUS, COQR, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA.
+TEGDA/TEGDA+, AETTA, MORPHEUS, COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA. COQR's target is HA rather than global paired benefit, but its episodic per-case routing remains direct prior art.
 
 
 ## D-015 — Predict incremental action benefit
@@ -101,3 +101,9 @@ The repository contains a fail-closed two-gate decision policy, named-component 
 - Can an authorized, scored REFUGE T-mask package be obtained, or should another existing labelled dataset serve as the confirmatory set?
 - Is the test inference path fully mask-blind after replacing the upstream GT-derived prompt / instance-count loader?
 - What are the licensing / citation conditions for each dataset and upstream implementation?
+
+
+## D-018 — Upstream SAM-TTA prompt provenance
+Status: VERIFIED FROM PINNED SOURCE CODE
+
+At SAM-TTA revision `f69bcdb`, the default BraTS config selects box prompts and the base config has `get_prompt=False`. The test runner passes test boxes and masks into `get_prompts`; the NIfTI test loader derives boxes from the test GT mask, and the point-prompt path samples points from that mask. Therefore the inspected default box and point runs are Track A oracle-prompt evaluations. Track B must use an image-only test loader and an independent prompt source. See [Research log](RESEARCH_LOG.md).
