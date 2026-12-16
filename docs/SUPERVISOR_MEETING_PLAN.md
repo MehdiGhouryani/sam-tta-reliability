@@ -14,6 +14,10 @@ Before expanding the implementation, prepare a defensible research discussion an
 
 AI-assisted literature discovery is permitted, but claims must be checked against the original paper, supplement, and official implementation wherever available.
 
+## Running research record
+
+Use [RESEARCH_LOG.md](RESEARCH_LOG.md) as the single compact record of source-verified findings, actions, decisions, and unresolved checks. Update it after each meaningful action; keep the roadmap as the ordered task queue.
+
 ## Deliverables and acceptance criteria
 
 ### A. Related-work investigation
@@ -88,8 +92,8 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 
 | Deliverable | Existing state | Status |
 |---|---|---|
-| Literature review | First-pass screening and detailed overlap notes exist | Needs source/version completion |
-| Comparison matrix | Initial consolidated matrix exists | Needs primary-source verification |
+| Literature review | First-pass source review includes additional 2026 direct comparators | Full paper, supplement, and code verification remains open |
+| Comparison matrix | Updated with HD-TTA, ReGA, TEGDA+, and corrected COQR/PATS claims | Further source/code verification remains open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
 | Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |
@@ -99,4 +103,5 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
+- **2026-12-16 — Research:** began Phase 1 primary-source review; see [RESEARCH_LOG.md](RESEARCH_LOG.md) for findings and completed actions.
 - **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.

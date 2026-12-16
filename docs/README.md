@@ -4,19 +4,21 @@ This index defines document ownership and the recommended reading path. Only [RO
 
 ## Start here — current supervisor milestone
 
-1. [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md) — immediate request, deliverables, acceptance criteria, and scope boundaries.
-2. [Related-work comparison matrix](RELATED_WORK_MATRIX.md) — compact map of direct overlap, adjacent work, and open source checks.
-3. [Literature review](LITERATURE_REVIEW.md) — first-pass research screening and source links.
-4. [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) — detailed overlap, limitations, and provisional contribution.
-5. [Proposed method v1](PROPOSED_METHOD_V1.md) — candidate technical design; not validated.
-6. [Meeting demo runbook](MEETING_DEMO_RUNBOOK.md) — existing code, prerequisites, exact smoke commands, outputs, and limitations.
-7. [Supervisor report template](MEETING_REPORT_TEMPLATE.md) — structure for the report to present.
+1. [Research log](RESEARCH_LOG.md) — single compact record of source-verified findings, actions, decisions, and open checks.
+2. [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md) — immediate request, deliverables, acceptance criteria, and scope boundaries.
+3. [Related-work comparison matrix](RELATED_WORK_MATRIX.md) — compact map of direct overlap, adjacent work, and open source checks.
+4. [Literature review](LITERATURE_REVIEW.md) — first-pass research screening and source links.
+5. [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) — detailed overlap, limitations, and provisional contribution.
+6. [Proposed method v1](PROPOSED_METHOD_V1.md) — candidate technical design; not validated.
+7. [Meeting demo runbook](MEETING_DEMO_RUNBOOK.md) — existing code, prerequisites, exact smoke commands, outputs, and limitations.
+8. [Supervisor report template](MEETING_REPORT_TEMPLATE.md) — structure for the report to present.
 
 ## Source of truth
 
 | Question | Authoritative document |
 |---|---|
 | What is the current status and next action? | [Roadmap](ROADMAP.md) |
+| What did research establish and what actions were completed? | [Research log](RESEARCH_LOG.md) |
 | What exactly is the current supervisor milestone? | [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md) |
 | What did the supervisor require, including the earlier feasibility study? | [Professor requirements](PROFESSOR_REQUIREMENTS.md) |
 | What decisions are accepted, provisional, or open? | [Research decision log](DECISIONS.md) |

@@ -9,6 +9,7 @@ Research prototype investigating reliability-aware, risk-controlled test-time ad
 | Document | Purpose |
 |---|---|
 | [Project roadmap](docs/ROADMAP.md) | Current status and the single active work queue |
+| [Research log](docs/RESEARCH_LOG.md) | One compact record of verified findings, actions, decisions, and open checks |
 | [Supervisor meeting preparation](docs/SUPERVISOR_MEETING_PLAN.md) | Exact immediate deliverables and scope boundaries |
 | [Related-work matrix](docs/RELATED_WORK_MATRIX.md) | Prior-art comparison and open verification tasks |
 | [Meeting demo runbook](docs/MEETING_DEMO_RUNBOOK.md) | Existing prototype, prerequisites, commands, and limitations |

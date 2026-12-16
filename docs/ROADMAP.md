@@ -4,6 +4,9 @@
 
 ## Current snapshot
 
+- **Research record:** [RESEARCH_LOG.md](RESEARCH_LOG.md) is the single compact record of verified findings, actions, decisions, and open checks.
+- **Phase 1:** primary-source review has started; high-overlap 2025–2026 comparators have been added. The research gap is not established.
+
 - **Branch:** `main`
 - **Active milestone:** supervisor meeting preparation.
 - **CI:** 129-test suite previously passed on Python 3.10, 3.11, and 3.12; check [live Actions status](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml).
@@ -18,7 +21,8 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 - [x] Initial literature screening and a detailed related-work gap analysis exist.
 - [x] Candidate two-gate method and transactional decision flow are documented.
-- [x] An initial consolidated comparison matrix records direct prior art and limitations; primary-source verification remains open and novelty remains provisional.
+- [x] Initial comparison matrix updated with newly identified 2026 direct comparators (HD-TTA, ReGA, TEGDA+); source verification remains open and novelty remains provisional.
+- [x] Created [research log](RESEARCH_LOG.md) as the compact running record for findings and actions.
 - [x] Controller decision interface, transaction / rollback primitives, SAM-TTA state registry, image-only Track B manifest adapter, prediction-only features, and one-case runner are implemented.
 - [x] A one-device real-runtime smoke script exists with forced accept / reject branches.
 - [x] CVC archived analysis exists: 266 aligned cases, three seeds, 15 documented video-sequence groups.
@@ -27,6 +31,8 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 ## Current work queue — do not reorder
 
 ### 1. Verify primary sources
+
+Record every completed finding and action in [RESEARCH_LOG.md](RESEARCH_LOG.md); do not maintain parallel progress logs.
 
 - Verify the full papers, supplements, exact bibliographic metadata, and official code revisions for COQR, AETTA, TEGDA, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and SAM-TTA.
 - For each work, record setting, decision unit, signals, label use, calibration, statefulness, reported results, limitations, and code evidence.
