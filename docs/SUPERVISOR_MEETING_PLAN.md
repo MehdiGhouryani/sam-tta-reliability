@@ -103,5 +103,5 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
-- **2026-12-16 — Research:** completed PEOA/COQR audits, AETTA and TEGDA/TEGDA+ checks, ToCoTTA/RMemSafe/GAIN/Forecasting follow-up, and ReGA/ReDi-FM/TACT/HD-TTA/EviATTA paper-code checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for ReGA's M=10 vs code max=1 mismatch, ReDi-FM's frozen-SAM teacher role, and the active-label/no-code boundary for EviATTA.
+- **2026-12-16 — Research:** completed PEOA/COQR audits, AETTA and TEGDA/TEGDA+ checks, ToCoTTA/RMemSafe/GAIN/Forecasting follow-up, and ReGA/ReDi-FM/TACT/HD-TTA/EviATTA paper-code checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for ReGA's M=10 vs code max=1 mismatch and missing checkpoint/path blockers, ReDi-FM's frozen-SAM teacher role, and the active-label/no-code boundary for EviATTA.
 - **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.

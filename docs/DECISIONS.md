@@ -148,3 +148,9 @@ The COQR paper uses post-step-1 prediction-fragmentation features to route episo
 Status: VERIFIED FROM PRIMARY PAPERS AND PINNED CODE
 
 ReGA uses SICE (dropout volume agreement, boundary HD95 consistency, entropy calibration), trusted feature memory, region-level contrastive learning, and SICE-weighted EMA teacher updates; its code pool capacity is 1 while the paper specifies M=10. ReDi-FM uses frozen SAM ViT-H as an external teacher, source-pseudo-label prompts, and a consensus-aware distillation gate, while adapting a ResUNet/SegFormer target. These works establish medical reliability weighting and SAM-guided teacher consensus as prior art. Neither estimates the paired benefit of a completed SAM-TTA model update or performs complete candidate-state commit/rollback.
+
+
+## D-026 — ReGA is a comparator, not a ready-to-run reproduction artifact
+Status: VERIFIED FROM OFFICIAL REPOSITORY TREE
+
+The ReGA README's run path points to ReGA_min/code while the repository contains ReGA_main/code. The README lists source and adapted checkpoint paths, but the public tree contains no corresponding weight files; the default runner also contains hard-coded Windows paths and no pinned dependency manifest. The code feature pool is max=1 versus paper M=10. A reproduction requires obtaining or training the missing source checkpoint, correcting paths, and restoring the paper memory size before interpreting results. Do not treat a failed out-of-box run as a method failure.
