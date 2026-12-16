@@ -2,7 +2,7 @@
 
 **Active scope:** complete the latest supervisor request, not the later five-arm study.
 **Execution queue:** this document only. Evidence/actions: [RESEARCH_LOG.md](RESEARCH_LOG.md).
-**Runtime fix baseline:** `b2b2ac9`; latest CI not verified here.
+**Runtime fix baseline:** `e008ec2` (r7); run 6 stopped at authorization, latest CI not verified here.
 
 ## Three delivery stages (ordered)
 
