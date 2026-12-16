@@ -118,3 +118,9 @@ Feature-Space Consistency (IJCNN 2026) explicitly uses trusted updates, conditio
 Status: ACCEPTED AS A RESEARCH CONSTRAINT
 
 GAIN (arXiv:2609.36655; ICLR 2027 under review) estimates source-relative gain for a history-derived prediction correction and chooses a sample-wise intervention strength. Forecasting When TTA Will Fail predicts whether to skip a BN-based batch update. The project must target the incremental benefit of an actual candidate SAM-TTA model update and compare against both concepts; “gain-aware gate” alone is not a contribution.
+
+
+## D-021 — PEOA-CTA dual reliability is established prior art; Brain Tumor result remains unverified
+Status: VERIFIED FROM PINNED PUBLIC CODE / PAPER PREVIEW
+
+At PEOA-CTA revision `33044be`, the official OPTIC code uses entropy + feature-prototype pseudo-label filtering, two trainable PEOA adapters, AdaBN loss, persistent Adam state, and a 64-slot latent memory. It has no candidate-update benefit gate or case-level rollback. The adaptation loss does not use target masks, but the released runner loads masks for metrics and is not an image-only Track B loader. The paper reports a Brain Tumor result, but its public code contains no Brain Tumor path and the accessible article preview does not specify its protocol. Therefore, generic dual reliability / prototype filtering is not novel; PEOA is a signal-level medical comparator, not a like-for-like SAM transaction baseline.

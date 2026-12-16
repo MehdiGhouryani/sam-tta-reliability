@@ -216,10 +216,14 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 
 ### PEOA-CTA — dual reliability for parameter-efficient continual adaptation
 
-- Paper: https://doi.org/10.1016/j.inffus.2026.104256 (Information Fusion 133, article 104256, 2026).
-- Code: https://github.com/lixiangcog/PEOA-CTA, revision `33044be`.
-- The official optic-disc implementation freezes the ResUNet backbone and trains PEOA adapter modules. `dual_reliability_targets` intersects low entropy with feature-prototype distance; reliable BCE and AdaBN loss update the adapter. A latent memory bank retrieves similar features and commits one latent after each test case. Test masks are used for metrics, not pseudo-label construction.
-- **Difference:** dual reliability, prototype support, uncertainty filtering, BN alignment, and memory are already implemented. The code does not expose a calibrated global update-benefit decision or case-level rollback. The public repo has one branch and only the OPTIC implementation; no brain-tumour code path is present although the paper reports that task. Verify the paper's brain-tumour protocol / supplement.
+- Paper: https://doi.org/10.1016/j.inffus.2026.104256 (Information Fusion 133, article 104256, September 2026).
+- Official code: https://github.com/lixiangcog/PEOA-CTA, revision `33044be` (the paper's `lixiang007666` URL redirects here).
+- The released OPTIC model freezes ResUNet and trains two PEOA adapters: one in the ResNet encoder and one before the segmentation head. The pseudo-label mask intersects low entropy / confidence with feature-prototype agreement. The objective is reliable BCE + weighted AdaBN loss; the default runner uses two per-case updates with one persistent Adam optimizer.
+- Each PEOA module has a 64-slot FIFO latent memory with top-5 retrieval; memory is committed after inference. AdaBN also carries a per-sample counter. The inspected code has no candidate-update benefit estimator, per-case snapshot, accept/reject gate, or rollback.
+- **Label-access nuance:** `BBA.py` builds the stream from target `train.csv` then `test.csv`; the dataloader reads masks. The update loss is built from model logits/features, and `y` is passed to metrics after the update. Therefore the objective is label-free, but the released runner is not mask-blind and aggregates metrics over the combined stream; it is not a ready-made image-only Track B runner.
+- **Brain Tumor gap in the release:** the article abstract reports +6.3% Dice and its reference list includes the Menze et al. 2015 BraTS benchmark, but the accessible article preview only details OD/OC domains. The official repository tree and README contain OPTIC/Fundus code only, with no BraTS/brain/tumour path. The exact BraTS edition, modalities, source/target split, preprocessing, stream order, architecture, metric aggregation, and +6.3% calculation remain unverified.
+- A separate owner repository, [STTA](https://github.com/lixiangcog/STTA), is a MICCAI 2024 cache-driven spatial TTA implementation; its README documents CHAOS CT-to-T2-SPIR MRI, and it is not PEOA. A BraTS-T2 config in that repository is only a possible lineage clue, not evidence of the PEOA Brain Tumor protocol. Older BraTS repositories under the same owner are standalone pre-2021 segmentation projects, not PEOA/CTA code.
+- **Difference:** dual reliability, prototype support, uncertainty filtering, BN alignment, and persistent memory are prior art. PEOA is a strong medical reliability comparator, but not a like-for-like SAM update controller. Do not claim entropy-plus-prototype reliability as novel; obtain the full paper/supplement or author clarification before treating the Brain Tumor result as reproducible.
 
 ### SAM-TTA — pinned prompt and state audit
 
@@ -349,5 +353,5 @@ If a learned `delta_dice` predictor does not outperform simple disagreement / fr
 - [x] Add HD-TTA, ReGA, ReDi-FM, and PEOA-CTA to the direct-overlap audit.
 - [x] Verify SAM-TTA's default test-prompt provenance from the pinned official code.
 - [x] Resolve and inspect PEOA-CTA's official optic-disc code; confirm the public repository has no brain-tumour code path.
-- [ ] Verify the paper's brain-tumour protocol / supplement.
+- [ ] Obtain the full PEOA-CTA paper/supplement or author clarification for the Brain Tumor dataset edition, modalities, source/target split, stream order, architecture, and +6.3% Dice calculation; the public code and accessible preview do not specify these.
 - [ ] Search for any additional work published after these preprints before finalizing novelty.
