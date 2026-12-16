@@ -228,6 +228,55 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 - The update state spans trainable LoRA / prompt-encoder parameters, EMA anchor, SAM optimizer and scheduler, learnable Bezier transform and its optimizer, and persistent loss-normalization state. A valid reject must restore all of them.
 - The adaptation losses are self-supervised; this does not remove the GT-derived prompt dependency. Track B needs a separate image-only test loader and independent prompt source.
 
+## New direct 2026–2027 comparators
+
+### GAIN — source-relative gain decides prediction correction
+
+- Paper: https://arxiv.org/abs/2609.36655; ICLR 2027 under review: https://acceptodds.com/papers/iclr2027-23113.
+- GAIN keeps the source ViT-B/16 frozen, maintains recursive class-conditional Gaussian target statistics, proposes a history-derived correction, and evaluates its source-relative gain with a posterior-predictive distribution. A concave one-dimensional objective chooses a sample-specific `lambda∈[0,1]`; the resulting prediction updates target statistics.
+- **Overlap:** gain estimation, uncertainty-aware evaluation, sample-specific reject / partial / full intervention, and causal online state maintenance.
+- **Difference:** it changes the prediction distribution, not model weights; it is classification CTTA, not medical segmentation. Its posterior-predictive gain is a working-model expectation, not a lower bound on oracle gain. Reviews question class-imbalance assumptions and whether the count-based uncertainty evaluator captures bias. No official code was found in this pass.
+- **Implication:** “source-relative gain decides intervention” is not a novel framing. Our distinction must be gain of an actual candidate model update, not gain of a history-derived output correction.
+
+### Forecasting When Test-Time Adaptation Will Fail — pre-update gate
+
+- Paper: https://acceptodds.com/papers/iclr2027-20848; ICLR 2027 under review.
+- Before each batch update, a linear gate uses predicted batch composition and the model's response to that batch's BN statistics; it is calibrated on held-out labeled source data. Authors also report a label-free `ΔH≤0` rule.
+- **Overlap:** predicts whether to run or skip an update; source fallback is an explicit safety action.
+- **Difference:** BN-specific, per-batch, and tied to normalization-statistics failure; it does not evaluate candidate SAM/LoRA/prompt-encoder updates. Code is promised upon acceptance. Reviews note source-calibration requirements and limited applicability; the rebuttal adds pseudo-label and calibration-free variants.
+- **Implication:** pre-update risk gates and source-calibrated abstention are prior art.
+
+### Feature-Space Consistency — evidence sufficiency and early termination
+
+- Paper: https://doi.org/10.1109/IJCNN69854.2026.11728790; IJCNN 2026.
+- Uses feature-space consistency, entropy-guided gradient alignment, trusted updates first, conditional hard-sample refinement, and early termination when reliable evidence is insufficient. It is evaluated on optic-disc/cup segmentation, batch size 1, updating BN affine parameters.
+- **Overlap:** explicit two-stage evidence sufficiency / early-stop logic in medical segmentation.
+- **Difference:** no paired benefit predictor for a completed candidate update and no full-state commit/rollback. Public code repository revision `07b758a` contains only README.
+- **Implication:** “evidence sufficiency gate” alone cannot be the contribution.
+
+### TACT — temporary per-sample update and reset
+
+- Paper: https://openaccess.thecvf.com/content/CVPR2026F/papers/Ji_Wake_the_Sleeping_Weights_Sparsely-Activated_Continual_Test-Time_Adaptation_for_Medical_CVPRF_2026_paper.pdf
+- Code: https://github.com/M4cheal/TACT, revision `90d15bc`.
+- Stage 1 updates a persistent target model using sparse inactive parameters. Stage 2 refines the current sample using remaining inactive weights; at the next sample, the model is reloaded from the persistent Stage-1 target model, discarding Stage-2 parameter changes.
+- **Overlap:** medical segmentation, per-sample temporary updates, and parameter reset to avoid cross-case interference.
+- **Difference:** the temporary update is not accepted/rejected based on predicted benefit. The same optimizer state and FFT memory persist across cases, so parameter reload is not a complete transaction rollback.
+
+### EviATTA — evidential active adaptation of medical SAM
+
+- Paper: https://arxiv.org/abs/2603.14666 (v2, 14 Dec 2026; README labels AAAI 2027).
+- Uses Dirichlet evidence to split distribution and data uncertainty; selects shifted images and ambiguous pixels for sparse annotation; adapts SAM-Med2D image-encoder LoRA with prompt consistency, replay, and unlabeled feature consistency.
+- **Overlap:** evidential uncertainty, sample/pixel selection, and LoRA adaptation of a medical SAM.
+- **Difference:** it is active TTA with sparse human annotations and GT-derived initial box prompts; not fully label-free or prompt-independent. Code revision `d3ae0d1` says release forthcoming.
+- **Implication:** evidential uncertainty and SAM-specific uncertainty-guided adaptation are prior art; our setting must state its no-test-label and prompt-source assumptions clearly.
+
+### Reliability-Gated TTA — pixel-level medical reliability gate
+
+- Paper: https://acceptodds.com/papers/iclr2027-16515; ICLR 2027 under review.
+- Combines entropy, aligned-view disagreement, and boundary-response disagreement into a pixel gate; reliable pixels guide losses, excluded pixels are anchored to source posterior; only BN-affine parameters update.
+- Reported DDTI Dice decreases and STU gains are marginal. Reviewers ask for entropy-only / random-gate controls and larger update-magnitude sensitivity checks.
+- **Implication:** pixel-level reliability masks and source anchoring are prior art; the negative result warns that error enrichment alone does not prove that gating improves segmentation.
+
 ## Updated novelty assessment
 
 The combined ingredients are already represented across prior work:
@@ -236,10 +285,10 @@ The combined ingredients are already represented across prior work:
 - single-image continual medical TTA / source-friendly sample selection: SicTTA (MedIA 2026);
 - uncertainty-based medical TTA and checkpoint stopping: CertainTTA and Chun et al. (Medical Physics 2026);
 - parameter-frozen continual inference enhancement: Huang (arXiv:2609.21412);
-- per-case accept / rollback routing: COQR; per-case no-go / safe-output refinement: HD-TTA;
+- per-case accept / rollback routing: COQR; per-case no-go / safe-output refinement: HD-TTA; source-relative gain intervention: GAIN; pre-update skip forecasting: Forecasting When TTA Will Fail;
 - prediction-fragmentation risk signals: COQR;
 - label-free accuracy estimation and recovery: AETTA;
-- medical segmentation quality estimation that guides TTA: TEGDA and ReGA; dual-reliability pseudo-labeling in continual medical adaptation: PEOA-CTA; frozen-SAM consensus distillation: ReDi-FM;
+- medical segmentation quality estimation that guides TTA: TEGDA and ReGA; dual-reliability pseudo-labeling: PEOA-CTA; frozen-SAM consensus distillation: ReDi-FM; evidential SAM active TTA: EviATTA; two-stage evidence-gated TTA: Feature-Space Consistency; temporary per-sample reset: TACT;
 - post-adaptation accuracy prediction / TTA selection: MORPHEUS;
 - calibrated local adoption of segmentation changes: RALC;
 - sequential risk monitoring under TTA: Monitoring Risks in TTA;

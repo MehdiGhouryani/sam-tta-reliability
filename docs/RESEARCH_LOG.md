@@ -169,3 +169,31 @@ Rules:
 3. Compare ReDi-FM and PEOA-CTA against the proposed method component by component.
 4. Cross-check the completed TEGDA+ 3D-path and AETTA reset audits against their paper supplements and exact experimental settings.
 5. Freeze one falsifiable gap statement with explicit disconfirming outcomes; do not start the five-arm study or train the benefit predictor yet.
+
+
+## 10. New 2026–2027 prior art — third search pass
+
+| Work | Verified mechanism | Exact overlap / boundary |
+|---|---|---|
+| [GAIN](https://arxiv.org/abs/2609.36655), ICLR 2027 under review | History-derived target correction; posterior-predictive source-relative gain; per-sample intervention coefficient `lambda∈[0,1]); frozen ViT-B/16, no parameter updates | **Strongest conceptual gain comparator.** It controls a prediction correction from target statistics, not a candidate SAM weight update. Reviewers question class-imbalance assumptions and evaluator bias; no official code found. |
+| [Forecasting When TTA Will Fail](https://openreview.net/forum?id=...), ICLR 2027 under review | Pre-batch gate from predicted class composition and response to BN statistics; source-calibrated linear forecast; also reports a label-free `ΔH≤0` rule | **Strong pre-update gate comparator.** BN-specific and batch-level; requires source calibration for the full gate; not a SAM / promptable segmentation update. No public code yet. |
+| [Feature-Space Consistency](https://doi.org/10.1109/IJCNN69854.2026.11728790), IJCNN 2026 | Feature-space consistency, entropy-guided gradient alignment, trusted updates first, hard-sample refinement, early termination if evidence is insufficient; BN-affine only, batch size 1 | **Direct Evidence-Sufficiency overlap.** The generic two-stage/early-stop concept is prior art. Public code repo revision `07b758a` contains README only. |
+| [TACT](https://openaccess.thecvf.com/content/CVPR2026F/papers/Ji_Wake_the_Sleeping_Weights_Sparsely-Activated_Continual_Test-Time_Adaptation_for_Medical_CVPRF_2026_paper.pdf), CVPR Findings 2026 | Persistent sparse domain alignment plus per-sample refinement on inactive weights; per-sample weights are reloaded from persistent target model before the next case | **Direct temporary-update/reset overlap.** It does not estimate update benefit or selectively accept the temporary step. Code revision `90d15bc`; model parameters reset, but optimizer moments and the frequency memory persist. |
+| [EviATTA](https://arxiv.org/abs/2603.14666), arXiv v2 14 Dec 2026; README labels AAAI 2027 | Dirichlet uncertainty decomposition; image/pixel active sampling; sparse point annotations; SAM-Med2D image-encoder LoRA and replay | **Direct medical-SAM/evidence overlap.** Requires sparse test annotations and GT-derived initial box prompts, so not fully label-free / Track B. Code revision `d3ae0d1` says release forthcoming; no implementation yet. |
+| [Reliability-Gated TTA](https://acceptodds.com/papers/iclr2027-16515), ICLR 2027 under review | Pixel gate from entropy, aligned-view disagreement, boundary disagreement; source-posterior anchor; BN-affine updates | **Direct medical pixel-reliability overlap.** Reported DDTI Dice decreases and STU gains are marginal; reviews request entropy-only / random gates and stronger update-magnitude controls. No code found. |
+
+### TACT implementation detail
+
+- At each case, `model.load_state_dict(target_model.state_dict())` restores the persistent Stage-1 model; Stage 1 then updates `target_model`. Stage 2 performs sample-specific inactive-weight refinement but does not copy those parameters back to `target_model`; the next case therefore discards the Stage-2 parameter changes.
+- The same SaRA optimizer is retained across cases; its Adam moments / step counter are not restored with model weights. The FFT memory bank is also updated and persists. TACT is therefore parameter-reset, not a complete optimizer-and-memory transaction.
+
+### GAIN interpretation
+
+- The evaluator's posterior-predictive gain is explicitly a **working-model expected correction gain**, not a lower bound on oracle gain. It controls the interpolation between source prediction and history-derived correction; it does not evaluate the result of an actual model-weight update.
+- It uses class-conditional Gaussian target statistics and a frozen source model; the paper evaluates classification benchmarks, not medical segmentation. Public review raises class-imbalance and count-based uncertainty concerns.
+
+## 11. Updated research conclusion
+
+- “Evidence sufficiency / early termination” is already explicit in Feature-Space Consistency; “gain decides intervention” is explicit in GAIN; pre-update skip gates exist in Forecasting When TTA Will Fail; temporary per-case update/reset exists in TACT; evidential SAM adaptation exists in EviATTA.
+- A defensible gap, if any, must therefore be the **counterfactual benefit of an actual candidate SAM-TTA model update** (not only prediction correction, pseudo-label reliability, or a BN-statistics forecast), evaluated for each case in a stateful promptable medical segmentation stream, with calibrated commit/rollback and exact restoration of model, optimizer, teacher, transform, and memory state.
+- This is still a hypothesis. It must beat GAIN-style source-relative prediction correction, COQR fragmentation, TACT-style temporary refinement, Feature-Space early-stop, reliability-only gates, and matched-random / no-adapt controls.

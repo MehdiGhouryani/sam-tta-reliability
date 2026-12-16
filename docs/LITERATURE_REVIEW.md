@@ -28,6 +28,12 @@
 | [ReDi-FM](https://ijcai.org/proceedings/2026/140), IJCAI 2026 | Frozen SAM teacher, source-prompted distillation, consensus-aware gate | Direct SAM-guided continual adaptation comparator; SAM is frozen teacher, not adapted target |
 | [PEOA-CTA](https://doi.org/10.1016/j.inffus.2026.104256), Information Fusion 133 (2026) | Frozen-backbone adapter with entropy + prototype-distance pseudo-label filtering, AdaBN, and memory | Direct dual-reliability medical CTA comparator; optic-disc code pinned and inspected, public repo lacks the paper's brain-tumour code path |
 | [HD-TTA](https://papers.miccai.org/miccai-2026/0449-Paper3549.html), MICCAI 2026 | Per-case gate and safe logit refinement with frozen backbone | Direct per-case gate comparator; no model-weight update transaction |
+| [GAIN](https://arxiv.org/abs/2609.36655), ICLR 2027 under review | Posterior-predictive source-relative gain controls sample-wise correction strength | Strong gain/intervention concept; classification prediction correction, no parameter update |
+| [Forecasting When TTA Will Fail](https://acceptodds.com/papers/iclr2027-20848), ICLR 2027 under review | Source-calibrated pre-update BN gate | Direct update-skip gate, but BN-specific and batch-level |
+| [Feature-Space Consistency](https://doi.org/10.1109/IJCNN69854.2026.11728790), IJCNN 2026 | Trusted-update stage, hard-sample refinement, early termination on insufficient evidence | Direct two-stage evidence gate in medical segmentation; no rollback |
+| [TACT](https://openaccess.thecvf.com/content/CVPR2026F/papers/Ji_Wake_the_Sleeping_Weights_Sparsely-Activated_Continual_Test-Time_Adaptation_for_Medical_CVPRF_2026_paper.pdf), CVPR Findings 2026 | Temporary per-sample inactive-weight update/reset | Direct per-sample parameter reset, no benefit gate |
+| [EviATTA](https://arxiv.org/abs/2603.14666), arXiv 2026 | Evidential active TTA for medical SAM with sparse annotations | Direct SAM/evidence overlap; active-label and GT-box setting |
+| [Reliability-Gated TTA](https://acceptodds.com/papers/iclr2027-16515), ICLR 2027 under review | Pixel-level reliability mask and source anchoring | Direct medical reliability gate; reported gains limited |
 | [SAM-TTA](https://doi.org/10.1109/TIP.2026.3732647), IEEE Transactions on Image Processing 35 (2026) | SBCT and IoU-guided multi-scale adaptation for SAM | Primary baseline method; journal article is the canonical citation |
 
 ## Closest overlap: “Should This Case Be Adapted?”
