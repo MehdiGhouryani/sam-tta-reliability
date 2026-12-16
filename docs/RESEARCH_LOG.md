@@ -74,9 +74,9 @@ Rules:
 | Repository | Pinned revision reviewed | Inspection result |
 |---|---|---|
 | [AETTA](https://github.com/taeckyung/AETTA) | `8a19f2d` | Reviewed `main.py`, `learner/dnn.py`, and reset helpers: batch-wise estimate; reset path snapshots/restores model and optimizer. |
-| [TEGDA](https://github.com/HiLab-git/TEGDA) | `[HEAD recorded separately]` | Official code and online-evaluation path inspected; ADIC feeds quality-guided feature/model adaptation. |
+| [TEGDA](https://github.com/HiLab-git/TEGDA) | `2f51507` | Official code and online-evaluation path inspected; ADIC feeds quality-guided feature/model adaptation. |
 | [TEGDA+](https://github.com/HiLab-git/TEGDAplus) | `4ed09a8` | Inspected `tegda_plus.py`: Fisher-based restoration targets the EMA encoder; decoder restoration call is commented out. |
-| [SicTTA](https://github.com/HiLab-git/SicTTA) | `[HEAD recorded separately]` | Reviewed README and `sotas/sictta.py`: CCD, feature/image/mask/name pools, and similarity-based feature fusion. |
+| [SicTTA](https://github.com/HiLab-git/SicTTA) | `cc0f105` | Reviewed README and `sotas/sictta.py`: CCD, feature/image/mask/name pools, and similarity-based feature fusion. |
 | [PATS](https://github.com/AIPMLab/PATS) | `62a7724` | Inspected `protocol/gen_boxes.py`: boxes are generated from GT masks. |
 | [HD-TTA](https://github.com/kartikvi01091896/HD-TTA) | `5b61a8f` | Official release is notebook-based; source checkpoints and dataset files are not included. |
 | [ReGA](https://github.com/Ren-ling/ReGA) | `a8f7254` | Official repository revision recorded; deeper implementation audit pending. |

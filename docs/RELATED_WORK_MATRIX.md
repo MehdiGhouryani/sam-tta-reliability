@@ -39,27 +39,28 @@
 
 ## What the matrix says so far
 
-1. Per-case TTA selection and rollback are prior art. COQR is the direct baseline; AETTA also covers label-free quality estimation and recovery.
-2. Medical segmentation quality estimation is prior art. TEGDA and CertainTTA make generic uncertainty / agreement features insufficient as a novelty claim.
-3. Evidence sufficiency is not new as a general principle. The identifiability work directly formalizes it.
-4. Calibration and risk control are not new by themselves. EATA-C, RALC, and sequential TTA risk monitoring cover neighboring mechanisms.
-5. SAM prompt adaptation exists. PATS must be treated carefully because its public initial boxes are GT-derived.
-6. The candidate distinction worth testing is narrower: paired per-case incremental quality change for a candidate update in a stateful SAM-TTA stream, calibrated commit / rollback, and complete restoration of mutable adaptation state.
+1. **Per-case no-go and rollback are established.** The prediction-fragmentation paper directly routes episodic segmentation updates; HD-TTA adds a per-case Gatekeeper and safe-output selector.
+2. **Medical segmentation quality estimation is established.** TEGDA/TEGDA+, ReGA, and CertainTTA already use dropout agreement, boundary signals, confidence, or probabilistic uncertainty to guide adaptation.
+3. **Accuracy/quality prediction is established.** AETTA estimates batch-level accuracy and supports recovery; MORPHEUS predicts post-adaptation accuracy and selects a TTA method.
+4. **Risk control and restoration are established in narrower forms.** RALC controls local label adoption under exchangeability; TEGDA+ selectively restores EMA-encoder weights; AETTA resets model and optimizer; stream-level risk monitoring is also prior art.
+5. **Evidence sufficiency is not new as a general principle.** The identifiability work shows that a selector cannot recover an action when its evidence channel does not distinguish deployments.
+6. **SAM-specific prompt/adaptation work exists.** SAM-TTA is the target baseline; MedSAM latent refinement and PATS are relevant, but PATS's released prompt boxes are GT-derived. Clinical-SAM adds human binary acceptance feedback.
+7. The only candidate distinction still worth testing is the **paired per-case incremental effect of a temporary update in a stateful SAM-TTA stream**, with a calibrated commit/rollback decision and restoration of all mutable state. COQR, AETTA, and TEGDA+ are close enough that this remains unproven.
 
-This distinction is **not yet a novelty claim**. It must be supported by primary-source comparison and implementation-level baselines.
+This is **not a novelty claim**. It is a working hypothesis to test against full papers, supplements, and pinned code.
 
 ## Verification queue
 
-- [ ] Re-check latest versions and publication status for all 2026 preprints.
-- [ ] Verify COQR's current version, official code, and exact medical protocol / matched-quota results.
-- [ ] Inspect AETTA's segmentation evidence and official implementation; determine the closest comparable quality target.
-- [ ] Inspect TEGDA's ADIC implementation and reproduce its signal under a matched SAM-TTA protocol if feasible.
-- [ ] Verify MORPHEUS workshop metadata and determine whether its predictor can be adapted as a baseline.
-- [ ] Verify RALC's exchangeability assumptions and sample-size requirements before making a risk-guarantee comparison.
-- [ ] Verify PATS paper metadata and complete PAL / E-SBCT ablations; preserve the GT-derived initial-prompt caveat.
-- [ ] Re-check all cited claims against supplements and source code before the supervisor report.
-- [ ] Add complete BibTeX / citation metadata after source verification; do not invent missing fields.
-
+- [ ] Finish COQR supplement analysis; verify whether any official code has been released.
+- [ ] Inspect HD-TTA notebooks and ReGA implementation against their paper descriptions.
+- [ ] Complete TEGDA+ publication metadata and inspect the 3D code path.
+- [ ] Compare AETTA's batch-level estimate/recovery against per-case paired benefit targets.
+- [ ] Verify MORPHEUS training data, domain split, and regression target before designing a comparator.
+- [ ] Verify RALC's exchangeability assumptions and calibration sample-size behavior.
+- [ ] Read the full Clinical-SAM paper and identify the linked code repository.
+- [ ] Verify Multi-Agent TTA's final camera-ready CT threshold protocol and inspect its selection agent.
+- [ ] Inspect PATS PAL / E-SBCT implementation; preserve the GT-derived prompt caveat.
+- [ ] Complete metadata and BibTeX for all 2025–2026 works; do not invent missing fields.
 
 ## Additional high-priority 2026 comparators identified in source review
 
