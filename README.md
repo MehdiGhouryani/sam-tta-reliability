@@ -1,6 +1,6 @@
 # SAM-TTA Reliability
 
-Reliability-aware, risk-controlled test-time adaptation for SAM-based medical image segmentation.
+Research prototype investigating reliability-aware, risk-controlled test-time adaptation for SAM-based medical image segmentation.
 
 **Live status and execution order:** [Project roadmap](docs/ROADMAP.md). Research implementation is currently paused; this repository is in review and maintenance mode.
 

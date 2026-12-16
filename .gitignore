@@ -36,6 +36,7 @@ weights/
 *.onnx
 
 # Experiment outputs
+*.log
 runs/
 outputs/
 logs/

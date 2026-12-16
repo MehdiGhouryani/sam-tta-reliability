@@ -39,7 +39,7 @@ Source of requirements: [Professor requirements](PROFESSOR_REQUIREMENTS.md) · [
 - [x] Confirmed archived CVC prompts are GT-derived oracle boxes; separated Track A from Track B.
 - [x] Implemented controller, transaction / rollback primitives, SAM-TTA state registry, mask-blind input contract, Track B manifest / image adapter, prediction-only features, and single-case runner.
 - [x] Added CVC analysis artifacts, audit tools, experiment specifications, and related-work review.
-- [x] Latest verified CI run passed all 129 tests.
+- [x] CI matrix passed all 129 tests on Python 3.10, 3.11, and 3.12.
 
 ## Open blockers
 
@@ -103,7 +103,7 @@ Source of requirements: [Professor requirements](PROFESSOR_REQUIREMENTS.md) · [
 ## Compact action log
 
 - **2026-12-16 — Repo:** centralized project control and entry-point documentation; 129 tests passed.
-- **2026-12-16 — Audit:** second repository review underway; research execution remains paused.
+- **2026-12-16 — Audit:** added documentation index and contribution rules, corrected CVC grouping metadata, verified relative links, and passed 129 tests on Python 3.10–3.12; research remains paused.
 - **2026-12-15 — Runner:** added the single-case adapter and Track B image path; real Fabric / checkpoint execution remains unverified.
 - **2026-12-15 — CVC:** validated 266 archived cases, quantified per-case harm, and mapped 15 video sequences.
 - **2026-12-15 — Research:** documented direct prior-art overlap; the novelty claim remains provisional.
