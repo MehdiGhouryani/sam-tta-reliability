@@ -50,7 +50,7 @@ Prepare the existing implementation for inspection; do not imply that a smoke te
 
 Reusable code already includes transactional snapshot / restore, the two-gate decision interface, image-only Track B manifest validation / loading, prediction-only features, a one-case SAM-TTA adapter, and a one-device smoke script with forced accept / reject paths.
 
-The real smoke script is **not yet verified** against the pinned runtime, checkpoint, and a real independent-prompt manifest. Forced accept / reject tests plumbing only; they are not a trained evaluator or scientific decision.
+The real smoke script passed the pinned Kaggle r8 runtime on one development image with a fixed full-image smoke-only prompt; a scientifically valid independent prompt protocol remains open. Forced accept / reject tests plumbing only; they are not a trained evaluator or scientific decision.
 
 **Acceptance:** document dependencies, input provenance, exact commands, expected artifacts, rollback verification, and limitations. Keep private data, masks, and checkpoints outside Git.
 
@@ -93,9 +93,9 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 | Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
-| Prototype code | Core controller and one-case adapter implemented; 133 tests passed locally (prior CI: 129) | Unit-tested; real runtime unverified |
-| Meeting demo | Smoke script exists; requires external pinned runtime, checkpoint, and Track B manifest | Not yet run |
-| Supervisor report | Current meeting report and reusable template exist | Current report draft prepared; actual runtime outputs pending |
+| Prototype code | Core controller and one-case adapter implemented; 133 tests passed locally (prior CI: 129) | Unit-tested; real one-case runtime passed |
+| Meeting demo | Smoke script exists; requires external pinned runtime, checkpoint, and Track B manifest | r8 PASS; forced branches only |
+| Supervisor report | Current meeting report and reusable template exist | Report updated with supplied r8 log evidence |
 
 ## Compact action log
 
