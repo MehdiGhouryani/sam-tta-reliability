@@ -26,6 +26,8 @@ Current milestone: identify direct prior art, verify primary papers / supplement
 | [TACT](https://openaccess.thecvf.com/content/CVPR2026F/papers/Ji_Wake_the_Sleeping_Weights_Sparsely-Activated_Continual_Test-Time_Adaptation_for_Medical_CVPRF_2026_paper.pdf) — CVPR Findings 2026 | Persistent sparse domain alignment plus temporary per-sample inactive-weight refinement, with parameters reloaded before the next case. | Direct temporary-update/reset overlap, but no benefit-based accept/reject gate. Optimizer moments and FFT memory persist. |
 | [EviATTA](https://arxiv.org/abs/2603.14666) — arXiv v2, 14 Dec 2026; README labels AAAI 2027 | Evidential uncertainty decomposition, shifted-sample / ambiguous-pixel selection, sparse point annotations, and SAM-Med2D LoRA adaptation. | Direct medical-SAM/evidence overlap, but active-label setting with GT-derived initial boxes; not fully label-free or prompt-independent. |
 | [Reliability-Gated TTA](https://acceptodds.com/papers/iclr2027-16515) — ICLR 2027 under review | Pixel gate from entropy, aligned-view disagreement, and boundary disagreement; source-posterior anchoring; BN-affine updates. | Direct medical reliability gate. Reported DDTI Dice declines and marginal STU gain; reviews request entropy-only / random gates and stronger update-magnitude controls. |
+| [ToCoTTA](https://acceptodds.com/papers/iclr2027-7236) — ICLR 2027 under review | Source class topology acts as prior, monitor, and repair signal; throttles adaptation and restores parameters in 3D point-cloud CTTA. | Strong prior/monitor/repair overlap, but the monitor is domain-level topology reliability, not harmful individual-update detection; point-cloud classification, not medical segmentation. Optimizer state is intentionally retained during parameter restoration. |
+| [RMemSafe](https://acceptodds.com/papers/iclr2027-45384) — ICLR 2027 under review | Frozen-source normalized entropy gates source anchoring and source-expert agreement in CTTA. | Source-reliability gating is prior art, but it does not estimate candidate-update benefit; entropy can miss confidently wrong sources. |
 | [HD-TTA](https://papers.miccai.org/miccai-2026/0449-Paper3549.html) — MICCAI 2026 | Per-case Gatekeeper and compact/diffuse logit refinement with a frozen nnU-Net backbone. | Safe-output selection, not model-weight update or full-state rollback. |
 | [ReGA](https://papers.miccai.org/miccai-2026/1043-Paper1573.html) — MICCAI 2026 | SICE reliability, trusted feature bank, region contrastive learning, and EMA teacher updates. | Reliability guides feature/pseudo-label/loss weighting, not completed-update commit/rollback. |
 | [ReDi-FM](https://ijcai.org/proceedings/2026/140) — IJCAI 2026 | Frozen SAM teacher, source-pseudo-label prompts, uncertainty-weighted distillation, and consensus gate. | SAM guides another target model (ResUNet/SegFormer); gate weights distillation, not SAM update acceptance. |
@@ -53,6 +55,7 @@ Current milestone: identify direct prior art, verify primary papers / supplement
 | [EviATTA](https://github.com/Jiayi-Chen-AU/EviATTA) d3ae0d1 | README says code will be released soon; no implementation in current tree. |
 | [HD-TTA](https://github.com/kartikvi01091896/HD-TTA) 5b61a8f | Notebook-based release; source checkpoints / datasets not included. |
 | COQR | No official code repository located in this pass. |
+| ToCoTTA / RMemSafe | No official code repository located in this pass. |
 
 ## 4. Project-specific findings
 
@@ -73,7 +76,7 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 ## 6. Action log and next steps
 
 - **2026-12-16:** Phase 1 source review started; this file established as the single compact record.
-- **2026-12-16:** Added and audited COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA+, SAM-TTA, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, and Reliability-Gated TTA.
+- **2026-12-16:** Added and audited COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA+, SAM-TTA, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, and Reliability-Gated TTA, ToCoTTA, and RMemSafe.
 - **2026-12-16:** Corrected COQR interpretation using the ICLR 2027 review / author-response discussion; confirmed SAM-TTA oracle prompt path; recorded TACT parameter-only reset and incomplete optimizer/memory rollback.
 - **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh).
 

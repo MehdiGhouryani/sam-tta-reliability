@@ -277,6 +277,20 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 - Reported DDTI Dice decreases and STU gains are marginal. Reviewers ask for entropy-only / random-gate controls and larger update-magnitude sensitivity checks.
 - **Implication:** pixel-level reliability masks and source anchoring are prior art; the negative result warns that error enrichment alone does not prove that gating improves segmentation.
 
+### ToCoTTA — topology as prior, monitor, and repair
+
+- Paper: https://acceptodds.com/papers/iclr2027-7236; ICLR 2027 under review.
+- Uses source-classifier-derived inter-class topology to refine online prototypes, monitor reliability, throttle adaptation, and restore parameters in 3D point-cloud classification CTTA.
+- **Overlap:** explicit prior / monitor / repair architecture, reliability monitoring, adaptive update throttling, and parameter restoration.
+- **Difference:** its monitor measures domain / batch-level topology quality, not whether a particular candidate gradient update harms a case. It is point-cloud classification, not medical segmentation. The authors retain optimizer state during parameter restoration and report that resetting moments lowers accuracy; this is gradual repair, not transaction rollback. No official code was found.
+
+### RMemSafe — source-reliability-gated anchoring
+
+- Paper: https://arxiv.org/abs/2605.14063; ICLR 2027 under review: https://acceptodds.com/papers/iclr2027-45384.
+- Uses normalized entropy of the frozen source model to attenuate source anchoring and source-expert agreement as the source posterior approaches uniformity.
+- **Overlap:** source reliability gates and dynamically weighted anchoring are prior art.
+- **Difference:** it does not estimate the incremental benefit of a candidate update. Reviewers highlight that entropy can miss confidently wrong source predictions; the authors explicitly scope the gate to high-entropy source collapse. No official code was found.
+
 ## Updated novelty assessment
 
 The combined ingredients are already represented across prior work:
@@ -285,7 +299,7 @@ The combined ingredients are already represented across prior work:
 - single-image continual medical TTA / source-friendly sample selection: SicTTA (MedIA 2026);
 - uncertainty-based medical TTA and checkpoint stopping: CertainTTA and Chun et al. (Medical Physics 2026);
 - parameter-frozen continual inference enhancement: Huang (arXiv:2609.21412);
-- per-case accept / rollback routing: COQR; per-case no-go / safe-output refinement: HD-TTA; source-relative gain intervention: GAIN; pre-update skip forecasting: Forecasting When TTA Will Fail;
+- per-case accept / rollback routing: COQR; per-case no-go / safe-output refinement: HD-TTA; source-relative gain intervention: GAIN; pre-update skip forecasting: Forecasting When TTA Will Fail; topology prior/monitor/repair: ToCoTTA; source-reliability-gated anchoring: RMemSafe;
 - prediction-fragmentation risk signals: COQR;
 - label-free accuracy estimation and recovery: AETTA;
 - medical segmentation quality estimation that guides TTA: TEGDA and ReGA; dual-reliability pseudo-labeling: PEOA-CTA; frozen-SAM consensus distillation: ReDi-FM; evidential SAM active TTA: EviATTA; two-stage evidence-gated TTA: Feature-Space Consistency; temporary per-sample reset: TACT;
