@@ -148,3 +148,9 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 - Updated meeting report in its existing path; prior snapshot remains in Git history. Research positioning is provisional, report is draft until actual smoke outputs or acceptance of the documented blocker. No changes to baseline results or scientific architecture.
 
 - Added `notebooks/SAMTTA_MEETING_DEMO.ipynb`, pinned to the tested project source and upstream revision with verified checkpoint hash. Python cell syntax and synthetic artifact selection positive/negative checks passed. Kaggle installation and real GPU execution have not been attempted. An authorized development image and human box remain required; no fabricated prompts, masks, or real-run metrics were committed.
+
+### Kaggle runtime follow-up (2026-12-16)
+
+- Runs 1–2 stopped at disabled CVC download authorization. Run 3 passed pinned frame download/hash, 574 × 500 dimensions, fixed full-image smoke prompt, GPU detection, Python 3.12.12 bootstrap and dependency installation. It failed at runtime import due to inherited `MPLBACKEND=module://matplotlib_inline.backend_inline`.
+- `560c900` introduced isolated Python 3.12 and corrected blob verification; `b2b2ac9` sets Agg for all child processes and prints longer failure tails. The fix is not yet rerun. No checkpoint verification, model output, accept/reject or rollback evidence yet. Mirror redistribution permission remains unverified; use authorized data only.
+- Next: rerun the single notebook, inspect runtime/checkpoint and both forced branches, then finalize the report. No scientific validation or five-arm study claimed.
