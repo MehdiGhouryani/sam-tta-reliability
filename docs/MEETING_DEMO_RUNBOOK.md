@@ -6,7 +6,7 @@
 
 | Layer | Current capability | What it proves |
 |---|---|---|
-| Unit tests | 133 local tests passed; previous CI matrix passed 129 | Software contracts and synthetic transaction behavior |
+| Unit tests | 133 local tests passed; latest CI matrix passed 133 | Software contracts and synthetic transaction behavior |
 | Decision interface | Evidence / benefit policy can accept or reject supplied values | Policy plumbing only; no thresholds or evaluator have been trained |
 | Transaction layer | Named state components can be snapshotted and restored | Generic rollback mechanics under tested conditions |
 | SAM-TTA adapter | One-case adapter follows the pinned update sequence | Code path exists; real pinned-runtime execution is unverified |
@@ -43,6 +43,8 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 The GitHub Actions matrix is the authoritative multi-version check. A passing unit suite does not validate the upstream SAM-TTA runtime.
 
 ## 4. Real SAM-TTA smoke commands
+
+**Recommended Kaggle entry point:** [SAMTTA_MEETING_DEMO.ipynb](../notebooks/SAMTTA_MEETING_DEMO.ipynb). Enable GPU and Internet, add one authorized development image privately, set `IMAGE_PATH`, inspect the image alone, then fill `BOX` and confirm the authorization/no-GT condition. The notebook downloads the pinned checkpoint or uses an attached checkpoint, creates a separate runtime environment, executes both forced branches, verifies mask selection and rejection hashes, and writes `demo_summary.json` plus a private run ZIP. The upstream's full requirements are not installed; the notebook specifies the smoke-path subset. The exact Kaggle environment is unverified. The commands below remain the manual alternative.
 
 Run from the repository root in the pinned upstream environment. First validate the real manifest with `python scripts/validate_track_b_manifest.py --manifest /absolute/path/to/track_b_manifest.jsonl --image-root /absolute/path/to/images --verify-image-size`. The example manifest tests schema only. Use a separately verified checkpoint hash; for the archived ViT-B file the recorded SHA-256 is `ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912`. A Kaggle GPU session is acceptable if the same revisions/dependencies and authorized assets are available. Replace every placeholder with a verified local path / upstream dataset key. Use two distinct output directories so no run overwrites the other.
 

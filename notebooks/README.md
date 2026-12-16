@@ -1,4 +1,10 @@
-# Baseline notebooks
+# Notebooks
+
+## Supervisor meeting demo
+
+[**SAMTTA_MEETING_DEMO.ipynb**](SAMTTA_MEETING_DEMO.ipynb) is the single Kaggle GPU entry point for one authorized development case. It pins both Git revisions and the SAM ViT-B checkpoint, accepts a human box chosen from the image alone, runs forced reject/accept separately, verifies artifacts and exports a private ZIP. Python syntax and synthetic artifact verification passed; actual Kaggle GPU execution is pending. See the [runbook](../docs/MEETING_DEMO_RUNBOOK.md).
+
+## Baseline notebooks
 
 The original notebooks were inspected from the supplied `BASELINE-.rar` archive, but the pristine notebook files have **not yet been committed** to this repository. Do not recreate them from summaries or edit the originals in place.
 

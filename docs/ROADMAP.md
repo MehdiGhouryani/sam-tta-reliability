@@ -9,7 +9,7 @@
 | Stage | Acceptance evidence | Status |
 |---|---|---|
 | 1. Research and solution | Source-backed comparison, explicitly unresolved references, falsifiable gap and method / rejection criteria | Provisional research positioning ready for discussion; unresolved sources are documented, not verified |
-| 2. Runnable prototype | Install/compile/tests; pinned upstream, checkpoint and independent development prompt; separate forced accept/reject and artifact checks | 133/133 local tests plus install/compile/schema passed; real runtime blocked pending prerequisites |
+| 2. Runnable prototype | Install/compile/tests; pinned upstream, checkpoint and independent development prompt; separate forced accept/reject and artifact checks | 133/133 local tests plus install/compile/schema passed; single Kaggle demo notebook prepared; real runtime pending authorized case and GPU execution |
 | 3. Supervisor package | Concise report, reproducible demo instructions, actual outputs or transparent blockers; repo/CI review | Report draft and runbook updated; real demo and final supervisor gate pending |
 
 ## 1 → Research and solution
@@ -23,7 +23,7 @@
 
 - Preserve existing architecture; make only run-readiness changes.
 - Use [demo runbook](MEETING_DEMO_RUNBOOK.md) with pinned SAM-TTA, compatible checkpoint, CUDA runtime, one authorized image, and independent Track B prompt.
-- Verify forced accept/reject outputs and restoration evidence; unit tests cannot replace actual runtime.
+- Run [the single Kaggle demo notebook](../notebooks/SAMTTA_MEETING_DEMO.ipynb) with the authorized image and human box; verify forced accept/reject outputs and restoration evidence. Unit tests cannot replace actual runtime.
 - If ingredients are absent, record the blocker; never substitute test GT.
 
 ## 3 → Supervisor package

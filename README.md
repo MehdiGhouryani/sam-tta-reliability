@@ -12,6 +12,7 @@ Research prototype investigating reliability-aware, risk-controlled test-time ad
 | [Research log](docs/RESEARCH_LOG.md) | One compact record of verified findings, actions, decisions, and open checks |
 | [Supervisor meeting preparation](docs/SUPERVISOR_MEETING_PLAN.md) | Exact immediate deliverables and scope boundaries |
 | [Related-work matrix](docs/RELATED_WORK_MATRIX.md) | Prior-art comparison and open verification tasks |
+| [Kaggle GPU demo](notebooks/SAMTTA_MEETING_DEMO.ipynb) | Single-case forced accept/reject notebook; real execution pending |
 | [Meeting demo runbook](docs/MEETING_DEMO_RUNBOOK.md) | Existing prototype, prerequisites, commands, and limitations |
 | [Supervisor report template](docs/MEETING_REPORT_TEMPLATE.md) | Structure for the meeting report |
 | [Documentation index](docs/README.md) | Document ownership, reading order, and research evidence map |
@@ -76,7 +77,7 @@ The current suite has 133 unit tests, with 133 passing locally on Python 3.12. C
 - `scripts/` — audit and execution tools
 - `tests/` — automated tests
 - `results/` — compact derived results only
-- `notebooks/` — baseline notebook inventory and future experiments
+- `notebooks/` — one meeting demo notebook and pristine baseline inventory
 
 ## Run unit tests
 
