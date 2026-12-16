@@ -89,7 +89,8 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 - **2026-12-16:** Phase 1 source review started; this file established as the single compact record.
 - **2026-12-16:** Added and audited COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA+, SAM-TTA, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, and Reliability-Gated TTA, ToCoTTA, and RMemSafe.
 - **2026-12-16:** Corrected COQR interpretation using the ICLR 2027 review / author-response discussion; confirmed SAM-TTA oracle prompt path; recorded TACT parameter-only reset and incomplete optimizer/memory rollback.
-- **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh), ca5e286 (compact log), 0f15124 (ToCoTTA / RMemSafe), ee5db77 (review-plan refresh), latest commit to record after this update.
+- **2026-12-16:** Completed PEOA-CTA code/protocol follow-up: dual-reliability objective, two trainable adapters, persistent optimizer/memory, mask-read vs label-free-update distinction, and missing Brain Tumor implementation.
+- **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh), ca5e286 (compact log), 0f15124 (ToCoTTA / RMemSafe), ee5db77 (review-plan refresh), 3d324e4 (PEOA-CTA code and Brain Tumor protocol audit).
 
 **Next within Phase 1:**
 1. Obtain the full PEOA-CTA article/supplement or author clarification for the Brain Tumor dataset, split, modalities, stream, and +6.3% metric; do not infer these from the BraTS citation or the separate STTA repo.
