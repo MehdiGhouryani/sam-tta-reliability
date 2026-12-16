@@ -29,7 +29,7 @@
 ## 3 → Supervisor package
 
 - Use [meeting report](MEETING_REPORT.md), [report template](MEETING_REPORT_TEMPLATE.md), and the runbook.
-- Repository structure reviewed; CI passed at c076c8c. Final documentation CI pending; raw demo artifacts not independently inspected.
+- Repository structure reviewed; CI passed at c076c8c. CI passed at e38aac5 (run 49878500050); raw demo artifacts not independently inspected. Supervisor approval is the next gate.
 - At the meeting request a decision on the research gap, optional Evidence Sufficiency, prompt protocol and later five-arm study.
 
 ## Guardrails / paused work
