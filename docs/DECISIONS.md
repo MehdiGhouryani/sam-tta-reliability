@@ -70,7 +70,7 @@ All 15 CVC sequence groups have already been included in per-case outcome and lo
 ## D-014 — Novelty must be narrowed against direct prior art
 Status: ACCEPTED
 
-TEGDA/TEGDA+, AETTA, MORPHEUS, COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA. COQR's target is HA rather than global paired benefit, but its episodic per-case routing remains direct prior art.
+TEGDA/TEGDA+, AETTA, MORPHEUS, COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, GAIN, Forecasting When TTA Will Fail, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA. COQR's target is HA rather than global paired benefit, but its episodic per-case routing remains direct prior art.
 
 
 ## D-015 — Predict incremental action benefit
@@ -107,3 +107,14 @@ The repository contains a fail-closed two-gate decision policy, named-component 
 Status: VERIFIED FROM PINNED SOURCE CODE
 
 At SAM-TTA revision `f69bcdb`, the default BraTS config selects box prompts and the base config has `get_prompt=False`. The test runner passes test boxes and masks into `get_prompts`; the NIfTI test loader derives boxes from the test GT mask, and the point-prompt path samples points from that mask. Therefore the inspected default box and point runs are Track A oracle-prompt evaluations. Track B must use an image-only test loader and an independent prompt source. See [Research log](RESEARCH_LOG.md).
+
+
+## D-019 — Evidence Sufficiency is not a standalone novelty claim
+Status: ACCEPTED AS A RESEARCH CONSTRAINT
+
+Feature-Space Consistency (IJCNN 2026) explicitly uses trusted updates, conditional hard-sample refinement, and early termination when evidence is insufficient. EviATTA adds evidential uncertainty-based sample/pixel selection for medical SAM, and PEOA-CTA combines prototype and uncertainty reliability. Stage 1 remains only if it adds predictive value beyond these methods and simple coverage / support baselines; otherwise simplify or remove it.
+
+## D-020 — Gain-guided intervention is prior art
+Status: ACCEPTED AS A RESEARCH CONSTRAINT
+
+GAIN (arXiv:2609.36655; ICLR 2027 under review) estimates source-relative gain for a history-derived prediction correction and chooses a sample-wise intervention strength. Forecasting When TTA Will Fail predicts whether to skip a BN-based batch update. The project must target the incremental benefit of an actual candidate SAM-TTA model update and compare against both concepts; “gain-aware gate” alone is not a contribution.

@@ -24,7 +24,7 @@ Use [RESEARCH_LOG.md](RESEARCH_LOG.md) as the single compact record of source-ve
 
 For every central paper, record exact title, authors, year, venue / preprint status, version, primary paper and supplement links, official code, problem setting, decision unit, method, unlabeled signals, label use, calibration, episodic versus stateful setting, reported limitations, relation to our problem, and what still needs verification.
 
-**Priority:** COQR / *Should This Case Be Adapted?* (including ICLR 2027 review), HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, TTA action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and the SAM-TTA primary paper/code.
+**Priority:** COQR, GAIN, Forecasting When TTA Will Fail, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, TTA action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and the SAM-TTA primary paper/code.
 
 **Acceptance:** no novelty statement may rely on a title or abstract alone. Every central comparison must link to a primary source; implementation-specific claims must link to inspected code and a pinned revision.
 
@@ -36,7 +36,7 @@ Test the narrower candidate distinction:
 
 > In a stateful online SAM-TTA stream, can we predict the **incremental per-case segmentation-quality change** caused by a candidate update, and use calibrated risk bounds to commit or transactionally rollback the complete update state?
 
-Compare it explicitly with episodic routing / fragmentation (COQR), safe logit refinement (HD-TTA), reliability-guided continual TTA (ReGA, TEGDA), frozen-SAM consensus distillation (ReDi-FM), prototype/uncertainty dual reliability (PEOA-CTA), label-free quality estimation and recovery (AETTA), post-adaptation accuracy / TTA-method selection (MORPHEUS), evidence identifiability, calibrated local adoption (RALC), uncertainty-calibrated adaptation (EATA-C), and continual medical sample selection (SicTTA).
+Compare it explicitly with episodic routing (COQR), source-relative correction gain (GAIN), pre-update skip forecasting (Forecasting), two-stage evidence gating (Feature-Space Consistency), temporary per-sample reset (TACT), evidential active medical-SAM adaptation (EviATTA), pixel reliability gating, safe logit refinement (HD-TTA), reliability-guided continual TTA (ReGA, TEGDA), frozen-SAM consensus distillation (ReDi-FM), prototype/uncertainty dual reliability (PEOA-CTA), label-free quality estimation and recovery (AETTA), post-adaptation accuracy / TTA-method selection (MORPHEUS), evidence identifiability, calibrated local adoption (RALC), uncertainty-calibrated adaptation (EATA-C), and continual medical sample selection (SicTTA).
 
 This distinction remains a **hypothesis**, not an established novelty claim. If direct prior art already covers it, narrow or change the question before implementing more code.
 
@@ -60,7 +60,7 @@ The report must contain: problem and motivation; closest prior work and comparis
 
 ## Ordered work sequence
 
-1. **Source verification:** inspect the full papers and supplements for COQR (including its ICLR 2027 discussion), HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and SAM-TTA. Record exact bibliographic details, task setting, decision unit, evidence signals, label use, calibration, results, limitations, and official-code revision. Mark claims unverified until checked.
+1. **Source verification:** inspect the full papers and supplements for COQR, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and SAM-TTA. Record exact bibliographic details, task setting, decision unit, evidence signals, label use, calibration, results, limitations, and official-code revision. Mark claims unverified until checked.
 2. **Comparison and gap:** update [RELATED_WORK_MATRIX.md](RELATED_WORK_MATRIX.md) from primary-source evidence; classify direct versus adjacent work; compare what each method predicts and what it can accept / reject / restore. Write one falsifiable gap statement and explicitly state what would disprove it.
 3. **Method specification:** define the paired per-case benefit target, test-time-only features, evidence-support test, calibration data and grouping assumptions, transaction state, and rollback semantics. Treat Evidence Sufficiency as optional until its added value is demonstrated.
 4. **Prototype readiness:** pin and verify the upstream environment and checkpoint; check install and all tests; prepare one authorized development image with a genuinely independent Track B prompt; run forced reject and forced accept separately only when prerequisites exist; inspect artifacts and full-state restoration. If a valid Track B case is unavailable, record the blocker rather than substituting Ground Truth.
@@ -93,7 +93,7 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 | Deliverable | Existing state | Status |
 |---|---|---|
 | Literature review | Second source pass includes COQR review/rebuttal, HD-TTA, ReGA, ReDi-FM, PEOA-CTA code, and SAM-TTA prompt audit | PEOA brain-tumour paper protocol and remaining supplement/version checks open; public code is optic-disc only |
-| Comparison matrix | Updated with COQR caveats, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, TEGDA+, and SAM-TTA prompt provenance | Further matched comparisons and PEOA brain-tumour paper/supplement verification open |
+| Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
 | Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |

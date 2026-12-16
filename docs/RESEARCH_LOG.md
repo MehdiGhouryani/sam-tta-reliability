@@ -165,9 +165,9 @@ Rules:
 
 **Next, still within Phase 1:**
 1. Verify the PEOA-CTA brain-tumour paper protocol / supplement; the public repository has no brain-tumour code path.
-2. Finish exact supplement/version checks for COQR, ReDi-FM, ReGA, and HD-TTA; keep peer-review status explicit.
-3. Compare ReDi-FM and PEOA-CTA against the proposed method component by component.
-4. Cross-check the completed TEGDA+ 3D-path and AETTA reset audits against their paper supplements and exact experimental settings.
+2. Complete exact supplement/version checks for COQR, GAIN, Forecasting, ReDi-FM, ReGA, TACT, Feature-Space Consistency, and EviATTA; keep peer-review status explicit.
+3. Compare GAIN-style prediction correction, Feature-Space early termination, TACT temporary reset, and EviATTA active annotation against the proposed method component by component.
+4. Cross-check TEGDA+ and AETTA source audits against paper supplements and exact experimental settings.
 5. Freeze one falsifiable gap statement with explicit disconfirming outcomes; do not start the five-arm study or train the benefit predictor yet.
 
 
@@ -175,8 +175,8 @@ Rules:
 
 | Work | Verified mechanism | Exact overlap / boundary |
 |---|---|---|
-| [GAIN](https://arxiv.org/abs/2609.36655), ICLR 2027 under review | History-derived target correction; posterior-predictive source-relative gain; per-sample intervention coefficient `lambda∈[0,1]); frozen ViT-B/16, no parameter updates | **Strongest conceptual gain comparator.** It controls a prediction correction from target statistics, not a candidate SAM weight update. Reviewers question class-imbalance assumptions and evaluator bias; no official code found. |
-| [Forecasting When TTA Will Fail](https://openreview.net/forum?id=...), ICLR 2027 under review | Pre-batch gate from predicted class composition and response to BN statistics; source-calibrated linear forecast; also reports a label-free `ΔH≤0` rule | **Strong pre-update gate comparator.** BN-specific and batch-level; requires source calibration for the full gate; not a SAM / promptable segmentation update. No public code yet. |
+| [GAIN](https://arxiv.org/abs/2609.36655), ICLR 2027 under review | History-derived target correction; posterior-predictive source-relative gain; per-sample intervention coefficient `lambda∈[0,1]`; frozen ViT-B/16, no parameter updates | **Strongest conceptual gain comparator.** It controls a prediction correction from target statistics, not a candidate SAM weight update. Reviewers question class-imbalance assumptions and evaluator bias; no official code found. |
+| [Forecasting When TTA Will Fail](https://acceptodds.com/papers/iclr2027-20848), ICLR 2027 under review | Pre-batch gate from predicted class composition and response to BN statistics; source-calibrated linear forecast; also reports a label-free `ΔH≤0` rule | **Strong pre-update gate comparator.** BN-specific and batch-level; requires source calibration for the full gate; not a SAM / promptable segmentation update. No public code yet. |
 | [Feature-Space Consistency](https://doi.org/10.1109/IJCNN69854.2026.11728790), IJCNN 2026 | Feature-space consistency, entropy-guided gradient alignment, trusted updates first, hard-sample refinement, early termination if evidence is insufficient; BN-affine only, batch size 1 | **Direct Evidence-Sufficiency overlap.** The generic two-stage/early-stop concept is prior art. Public code repo revision `07b758a` contains README only. |
 | [TACT](https://openaccess.thecvf.com/content/CVPR2026F/papers/Ji_Wake_the_Sleeping_Weights_Sparsely-Activated_Continual_Test-Time_Adaptation_for_Medical_CVPRF_2026_paper.pdf), CVPR Findings 2026 | Persistent sparse domain alignment plus per-sample refinement on inactive weights; per-sample weights are reloaded from persistent target model before the next case | **Direct temporary-update/reset overlap.** It does not estimate update benefit or selectively accept the temporary step. Code revision `90d15bc`; model parameters reset, but optimizer moments and the frequency memory persist. |
 | [EviATTA](https://arxiv.org/abs/2603.14666), arXiv v2 14 Dec 2026; README labels AAAI 2027 | Dirichlet uncertainty decomposition; image/pixel active sampling; sparse point annotations; SAM-Med2D image-encoder LoRA and replay | **Direct medical-SAM/evidence overlap.** Requires sparse test annotations and GT-derived initial box prompts, so not fully label-free / Track B. Code revision `d3ae0d1` says release forthcoming; no implementation yet. |

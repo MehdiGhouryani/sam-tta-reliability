@@ -103,7 +103,7 @@ A rollback that restores only model weights is insufficient. The generic snapsho
 4. Calibrated Benefit Prediction only.
 5. Full method (both stages).
 
-Additional comparisons: prediction-fragmentation / COQR router, simple disagreement / predicted-IoU threshold, AETTA / TEGDA-style quality estimation where compatible, random matched-coverage routing, and no-adaptation. PATS is a prompt-refinement comparator only under a shared Track A oracle-box protocol.
+Additional comparisons: COQR fragmentation router; GAIN-style source-relative prediction correction; Forecasting-style pre-update gate where BN-compatible; Feature-Space early-stop; TACT temporary refinement; EviATTA only as an active-label comparator; AETTA / TEGDA / ReGA / PEOA reliability baselines; simple disagreement / predicted-IoU threshold; random matched-coverage routing; and no-adaptation. PATS is a prompt-refinement comparator only under a shared Track A oracle-box protocol.
 
 ## 7. Evaluation
 
@@ -127,7 +127,7 @@ A zero harmful-accepted rate achieved by rejecting every update is not success. 
 - The entire CVC cohort has already been explored, so it is development evidence, not an untouched confirmatory test.
 - The archived prompt is GT-derived oracle box. Track B is not yet implemented. The pinned upstream loaders also construct box / point prompts from test GT and derive instance counts from test masks; the Track B inference loader must remove these paths entirely.
 - The ZIP has step-loss logs but no prediction masks. Re-run / instrument the pipeline to export unlabeled features before decision and prediction masks or derived fragmentation features.
-- Direct prior art also includes HD-TTA, ReGA, ReDi-FM, and PEOA-CTA, in addition to COQR, AETTA, TEGDA/TEGDA+, MORPHEUS, RALC, and TTA action-identifiability. The two-stage combination is not itself a novelty claim.
+- Direct prior art also includes GAIN (source-relative prediction gain), Forecasting When TTA Will Fail (pre-update skip gate), Feature-Space Consistency (two-stage evidence gate), TACT (temporary per-sample parameter reset), EviATTA (evidential active medical-SAM TTA), Reliability-Gated TTA, HD-TTA, ReGA, ReDi-FM, and PEOA-CTA, in addition to COQR, AETTA, TEGDA/TEGDA+, MORPHEUS, RALC, and TTA action-identifiability. The two-stage combination is not itself a novelty claim.
 
 ## 9. Go / no-go logic
 
@@ -139,3 +139,15 @@ Proceed only if:
 5. full state rollback is exact and computationally feasible.
 
 If any component fails, simplify the method and report the negative result.
+
+
+## Prior-art constraint added after the third search pass
+
+The following components are already explicit in recent work:
+- **Evidence sufficiency / early termination:** Feature-Space Consistency (IJCNN 2026).
+- **Source-relative gain / intervention strength:** GAIN (ICLR 2027 under review), but for prediction correction from target statistics rather than model-weight updates.
+- **Pre-update skip gate:** Forecasting When TTA Will Fail (ICLR 2027 under review), but BN-specific and batch-level.
+- **Temporary per-sample update / reset:** TACT (CVPR Findings 2026), without a benefit-based accept/reject gate.
+- **Evidential uncertainty for medical SAM:** EviATTA, but with sparse test annotations and GT-derived initial boxes.
+
+Therefore Stage 1 is optional: retain Evidence Sufficiency only if it adds measurable value beyond these signals and a simple support/coverage baseline. Stage 2 must predict the benefit of an **actual candidate SAM-TTA model update**, not merely the value of a prediction correction. Full state rollback must include optimizer moments and persistent memory, not only model weights.

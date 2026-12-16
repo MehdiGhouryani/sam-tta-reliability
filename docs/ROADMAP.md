@@ -5,7 +5,7 @@
 ## Current snapshot
 
 - **Research record:** [RESEARCH_LOG.md](RESEARCH_LOG.md) is the single compact record of verified findings, actions, decisions, and open checks.
-- **Phase 1:** second source/code pass completed for COQR, HD-TTA, ReGA, ReDi-FM, and SAM-TTA prompt provenance; PEOA-CTA optic-disc code audited; public repo has no brain-tumour implementation, paper protocol check pending. The research gap is not established.
+- **Phase 1:** third search pass added GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, and Reliability-Gated TTA to the comparator map. Core code audits for ReGA, ReDi-FM, PEOA-CTA optic-disc, AETTA, TEGDA+, and SAM-TTA prompt provenance are recorded. The research gap is not established.
 
 - **Branch:** `main`
 - **Active milestone:** supervisor meeting preparation.
@@ -21,7 +21,7 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 - [x] Initial literature screening and a detailed related-work gap analysis exist.
 - [x] Candidate two-gate method and transactional decision flow are documented.
-- [x] Comparison matrix updated with COQR review caveats, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, TEGDA+, and SAM-TTA prompt provenance; matched baseline comparisons remain open.
+- [x] Comparison matrix updated with COQR review caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, and previous direct comparators; matched baseline comparisons remain open.
 - [x] Created [research log](RESEARCH_LOG.md) as the compact running record for findings and actions.
 - [x] Controller decision interface, transaction / rollback primitives, SAM-TTA state registry, image-only Track B manifest adapter, prediction-only features, and one-case runner are implemented.
 - [x] A one-device real-runtime smoke script exists with forced accept / reject branches.
@@ -34,7 +34,7 @@ Follow [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md). Do not star
 
 Record every completed finding and action in [RESEARCH_LOG.md](RESEARCH_LOG.md); do not maintain parallel progress logs.
 
-- Verify PEOA-CTA brain-tumour paper protocol, TEGDA+ publication metadata, and AETTA / TEGDA+ supplement parity; complete remaining supplement/version checks for COQR, ReDi-FM, ReGA, HD-TTA, and other direct comparators.
+- Verify PEOA-CTA brain-tumour paper protocol; complete remaining supplement/version checks for COQR, GAIN, Forecasting, TACT, EviATTA, ReDi-FM, ReGA, HD-TTA, TEGDA+, and AETTA.
 - For each work, record setting, decision unit, signals, label use, calibration, statefulness, reported results, limitations, and code evidence in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 - Update the existing [related-work matrix](RELATED_WORK_MATRIX.md); classify direct overlap versus adjacent work and keep unverified claims visibly open.
 
