@@ -92,8 +92,8 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 
 | Deliverable | Existing state | Status |
 |---|---|---|
-| Literature review | Second source pass includes COQR review/rebuttal, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, and SAM-TTA prompt audit | PEOA code and remaining supplement/version checks open |
-| Comparison matrix | Updated with COQR caveats, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, TEGDA+, and SAM-TTA prompt provenance | Further matched comparison and PEOA code audit open |
+| Literature review | Second source pass includes COQR review/rebuttal, HD-TTA, ReGA, ReDi-FM, PEOA-CTA code, and SAM-TTA prompt audit | PEOA brain-tumour path and remaining supplement/version checks open |
+| Comparison matrix | Updated with COQR caveats, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, TEGDA+, and SAM-TTA prompt provenance | Further matched comparisons and PEOA brain-tumour audit open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
 | Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |
@@ -103,5 +103,5 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
-- **2026-12-16 — Research:** continued Phase 1 source/code review; see [RESEARCH_LOG.md](RESEARCH_LOG.md) for COQR review caveats, ReDi-FM / PEOA-CTA / ReGA comparisons, and SAM-TTA prompt provenance.
+- **2026-12-16 — Research:** continued Phase 1 source/code review; PEOA-CTA optic-disc implementation pinned at `33044be`; see [RESEARCH_LOG.md](RESEARCH_LOG.md) for code findings and remaining checks.
 - **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.
