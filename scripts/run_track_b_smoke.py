@@ -42,8 +42,9 @@ def _verify_upstream(root: Path) -> str:
         revision = git("rev-parse", "HEAD")
         if revision != PINNED_UPSTREAM:
             raise ValueError(f"unexpected upstream revision: {revision}")
-        if git("status", "--porcelain", "--untracked-files=no"):
-            raise ValueError("upstream tracked files have local changes")
+        dirty = git("status", "--porcelain", "--untracked-files=no")
+        if dirty:
+            raise ValueError(f"upstream tracked files have local changes: {dirty}")
     except (OSError, subprocess.CalledProcessError) as exc:
         raise ValueError("cannot verify upstream git checkout") from exc
     return revision
@@ -184,6 +185,8 @@ def main() -> None:
         parser.error("this smoke test is single-device only; provide one numeric GPU ID")
     if args.max_cases < 1:
         parser.error("--max-cases must be positive")
+    sys.dont_write_bytecode = True
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     os.chdir(upstream_root)
     os.environ["CUDA_VISIBLE_DEVICES"] = gpu_ids[0]
     sys.path.insert(0, str(upstream_root))
