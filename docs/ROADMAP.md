@@ -9,8 +9,7 @@ Prove whether a leakage-safe controller can prevent harmful **incremental SAM-TT
 ## Current snapshot
 
 - **Branch:** `main`
-- **Last reviewed commit:** `092db559`
-- **Latest CI:** run [#343](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/runs/49435503112) — success; 129 tests recorded.
+- **CI:** 129-test suite; [live GitHub Actions status](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml).
 - **Research state:** CVC exploratory analysis complete; controller foundations implemented; real runtime integration and experimental effectiveness are not yet verified.
 - **Active phase:** single-case integration proof-of-concept.
 
@@ -34,7 +33,7 @@ Source of requirements: [Professor requirements](PROFESSOR_REQUIREMENTS.md) · [
 - [x] Confirmed archived CVC prompts are GT-derived oracle boxes; separated Track A from Track B.
 - [x] Implemented controller, transaction / rollback primitives, SAM-TTA state registry, mask-blind input contract, Track B manifest / image adapter, prediction-only features, and single-case runner.
 - [x] Added CVC analysis artifacts, audit tools, experiment specifications, and related-work review.
-- [x] Latest recorded GitHub Actions run passed (129 tests).
+- [x] Latest verified CI run passed all 129 tests.
 
 ## Open blockers
 

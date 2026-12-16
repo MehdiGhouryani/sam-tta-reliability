@@ -49,7 +49,7 @@ Implemented and unit-tested foundations include transactional state capture / ro
 
 **Not yet verified:** execution against the real pinned Fabric / checkpoint / dataset, replacement of the upstream `train_sam` stream loop, a trained benefit predictor, project-data calibration, and the five-arm experiment. Passing unit tests is not evidence of research effectiveness.
 
-Latest recorded CI: [run #343](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/runs/49435503112) — successful. The current roadmap records the verified test count and commit.
+CI runs the current unit-test suite (129 tests at this review). Check [GitHub Actions](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml) for the live status.
 
 ## Non-negotiable rules
 
