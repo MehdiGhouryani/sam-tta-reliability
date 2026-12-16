@@ -2,7 +2,7 @@
 
 ## Supervisor meeting demo
 
-[**SAMTTA_MEETING_DEMO.ipynb**](SAMTTA_MEETING_DEMO.ipynb) is the single Kaggle GPU entry point for one authorized development case. It pins both Git revisions and the SAM ViT-B checkpoint, accepts an optional human box chosen from the image alone (default full-image box is smoke-only), runs forced reject/accept separately, verifies artifacts and exports a private ZIP. Python syntax and synthetic artifact verification passed; Kaggle run 3 verified CVC download, Python 3.12.12 and dependency installation; import failed on inherited Matplotlib backend. Fix `b2b2ac9` sets Agg for child processes; model execution remains pending. Enable GPU and Internet; after confirming data terms, set `CONFIRM_AUTHORIZED_IMAGE_AND_NO_GT=True` in the first code cell (also enables download), or attach authorized data. No dataset-wide evaluation is performed. See the [runbook](../docs/MEETING_DEMO_RUNBOOK.md).
+[**SAMTTA_MEETING_DEMO.ipynb**](SAMTTA_MEETING_DEMO.ipynb) is the single Kaggle GPU entry point for one authorized development case. It pins both Git revisions and the SAM ViT-B checkpoint, accepts an optional human box chosen from the image alone (default full-image box is smoke-only), runs forced reject/accept separately, verifies artifacts and exports a private ZIP. Kaggle r8 completed successfully; see [recorded summary](../results/meeting_demo_r8_summary.json). Enable GPU and Internet; after confirming data terms, set `CONFIRM_AUTHORIZED_IMAGE_AND_NO_GT=True` in the first code cell (also enables download), or attach authorized data. No dataset-wide evaluation is performed. See the [runbook](../docs/MEETING_DEMO_RUNBOOK.md).
 
 ## Baseline notebooks
 
@@ -29,6 +29,3 @@ The historical Kaggle output `samtta_v1_cvc_outputs.zip` was recovered and analy
 5. Keep datasets, checkpoints, raw archives, and large runtime outputs outside Git.
 
 See [the project roadmap](../docs/ROADMAP.md) for the current task and status.
-
-
-**Run 7 / r8 (2026-12-16):** CVC, Python 3.12, CUDA imports, checkpoint SHA-256 and manifest passed. Reject stopped at dirty upstream tracked files. Pinned upstream contains tracked `.pyc` files; import rewriting is the suspected cause, not proven by the run log. r8 disables bytecode writes, logs dirty paths, checks integrity after imports and around both branches, and moves runtime/checkpoint to `/tmp` to avoid exporting the 6.94 GB environment. No integrity bypass. Real branch execution and latest CI remain pending.
