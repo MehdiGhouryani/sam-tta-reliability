@@ -1,6 +1,6 @@
 # Supervisor meeting brief — 15 December 2026
 
-> Historical meeting snapshot. For the live project state, blockers, and next action, see [the project roadmap](ROADMAP.md).
+> Historical meeting snapshot from 15 December 2026. The latest supervisor request and current deliverables are tracked in [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md); live execution order is in [the project roadmap](ROADMAP.md).
 
 ## Objective
 

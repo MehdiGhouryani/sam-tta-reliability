@@ -2,7 +2,7 @@
 
 > Prior-art evidence and open literature checks. This document does not set the implementation sequence; see the [project roadmap](ROADMAP.md).
 
-**Status: primary-source screening completed for the works below; full novelty review remains open.**
+**Status: preliminary overlap analysis; full source/version verification and novelty review remain open.** See [Related-work matrix](RELATED_WORK_MATRIX.md) and the active [supervisor meeting plan](SUPERVISOR_MEETING_PLAN.md).
 
 The initial idea—deciding whether a particular test case should keep a TTA update—is already directly addressed by recent work. The project must not claim this broad idea as novel.
 

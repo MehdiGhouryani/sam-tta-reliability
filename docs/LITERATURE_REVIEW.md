@@ -1,6 +1,6 @@
 # Literature review and novelty tracking
 
-**Status: focused primary-source screening completed for the works below.** This is not yet a complete systematic review. Verify the latest versions, supplements, venue status, and official implementations before manuscript submission.
+**Status: first-pass primary-source screening for the works below; not a completed systematic review.** The current meeting-preparation sequence and deliverables are in [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md), with a compact comparison in [Related-work matrix](RELATED_WORK_MATRIX.md). Verify the latest versions, supplements, venue status, and official implementations before finalizing the supervisor report or making novelty claims.
 
 ## Core questions
 

@@ -2,13 +2,17 @@
 
 Research prototype investigating reliability-aware, risk-controlled test-time adaptation for SAM-based medical image segmentation.
 
-**Live status and execution order:** [Project roadmap](docs/ROADMAP.md). Research implementation is currently paused; this repository is in review and maintenance mode.
+**Current milestone:** [Supervisor meeting preparation](docs/SUPERVISOR_MEETING_PLAN.md). Prepare the related-work report, research gap, proposed solution, and code demonstration for the supervisor meeting; the five-arm feasibility study remains a later gate.
 
 ## Start here
 
 | Document | Purpose |
 |---|---|
-| [Project roadmap](docs/ROADMAP.md) | Current status, blockers, ordered actions, compact change log |
+| [Project roadmap](docs/ROADMAP.md) | Current status and the single active work queue |
+| [Supervisor meeting preparation](docs/SUPERVISOR_MEETING_PLAN.md) | Exact immediate deliverables and scope boundaries |
+| [Related-work matrix](docs/RELATED_WORK_MATRIX.md) | Prior-art comparison and open verification tasks |
+| [Meeting demo runbook](docs/MEETING_DEMO_RUNBOOK.md) | Existing prototype, prerequisites, commands, and limitations |
+| [Supervisor report template](docs/MEETING_REPORT_TEMPLATE.md) | Structure for the meeting report |
 | [Documentation index](docs/README.md) | Document ownership, reading order, and research evidence map |
 | [Contribution rules](CONTRIBUTING.md) | Repository workflow, validation, and data-safety rules |
 | [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md) | Fixed research scope and mandatory five-arm study |

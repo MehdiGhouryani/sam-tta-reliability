@@ -2,11 +2,11 @@
 
 ## Current operating mode
 
-Research execution is paused while the repository is audited and organized. Until the roadmap is explicitly resumed, limit work to repository hygiene, documentation consistency, configuration accuracy, and maintenance validation. Do not start model training, dataset runs, upstream integration, or new research experiments.
+The active milestone is supervisor meeting preparation. Work is limited to primary-source verification, related-work synthesis, research-gap and method documentation, and packaging the existing prototype for an in-person demonstration. Do not start the five-arm feasibility experiment, train the benefit predictor, calibrate thresholds, run the four datasets, or integrate the full upstream stream before the meeting milestone is reviewed.
 
 ## Before changing anything
 
-1. Read [README](README.md), [project roadmap](docs/ROADMAP.md), and [research decisions](docs/DECISIONS.md).
+1. Read [README](README.md), [supervisor meeting plan](docs/SUPERVISOR_MEETING_PLAN.md), [project roadmap](docs/ROADMAP.md), and [research decisions](docs/DECISIONS.md).
 2. Read the relevant specialist document before changing code, protocol, or results.
 3. Check whether the requested work conflicts with an accepted decision or an unresolved research question.
 4. Keep the change within one coherent scope.
@@ -14,6 +14,7 @@ Research execution is paused while the repository is audited and organized. Unti
 ## Source-of-truth rules
 
 - `docs/ROADMAP.md` is the only execution queue and current-status record.
+- `docs/SUPERVISOR_MEETING_PLAN.md` defines the immediate meeting-preparation milestone.
 - `docs/DECISIONS.md` records accepted, provisional, and open research decisions.
 - `docs/PROFESSOR_REQUIREMENTS.md` records fixed external requirements.
 - Specialist documents hold evidence and technical detail; their follow-up lists do not override the roadmap.
@@ -27,6 +28,7 @@ Research execution is paused while the repository is audited and organized. Unti
 - Prefer small, reviewable commits with one purpose.
 - Use concise prefixes such as `docs:`, `fix:`, `test:`, `refactor:`, or `chore:`.
 - Never mix research-method changes with unrelated documentation cleanup.
+- Do not turn a forced smoke-test decision into a claimed learned-controller result.
 
 ## Validation
 

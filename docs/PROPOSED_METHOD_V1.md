@@ -1,6 +1,6 @@
 # Proposed method v1 — evidence support and calibrated update benefit
 
-**Status: design hypothesis for discussion and pilot implementation; not yet validated or claimed as novel.**
+**Status: provisional design hypothesis for the supervisor discussion; not validated or claimed as novel.** The current deliverable sequence is defined in [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md).
 
 ## 1. Objective
 

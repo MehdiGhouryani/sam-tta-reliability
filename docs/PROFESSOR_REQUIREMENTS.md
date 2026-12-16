@@ -73,3 +73,18 @@ The Evidence Sufficiency component is not sacred. If its standalone arm and abla
 ## Additional research comparisons — not replacements for the five arms
 
 The repository also proposes comparisons with prediction-fragmentation / COQR-style routing, simple disagreement gates, PATS where the prompt protocol is compatible, no-update controls, and random matched-quota selection. These are useful to assess prior art and establish stronger baselines, but they do **not** replace the five arms explicitly requested above.
+
+
+## Latest supervisor follow-up — immediate meeting-preparation request
+
+The supervisor's latest message adds a near-term deliverable before the previously specified feasibility study:
+
+1. First investigate whether similar work has already been done.
+2. If so, explain how those methods work and how they address the problem.
+3. Critically examine their weaknesses and unresolved limitations.
+4. Prepare a report explaining our proposed solution and recommendations.
+5. Prepare the code so it can be run, inspected, and improved collaboratively during an in-person meeting; the supervisor wants to see the code and its outputs.
+
+AI tools may assist the investigation, but source claims must be checked against the papers, supplements, and official implementations.
+
+**Ordering clarification:** this latest request defines the immediate milestone. It does not cancel the earlier requirement for a leakage-safe five-arm feasibility experiment. That experiment remains a later stage, after the research positioning and meeting discussion. See [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md) and [the roadmap](ROADMAP.md).
