@@ -17,6 +17,8 @@
 
 ## 2. Prerequisites for a real one-case smoke test
 
+Use [the Track B manifest example](../configs/track_b_manifest.example.jsonl) as a schema template only; replace the case ID, image path, dimensions, group ID, and prompt coordinates with verified values from a permitted development case. The file is not a real dataset manifest.
+
 Keep these outside this repository:
 
 - upstream `JianghaoWu/SAM-TTA` checkout pinned to commit `f69bcdbade016dd2508352ea7e247a82aaa74c7f`;

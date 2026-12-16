@@ -1,0 +1,1 @@
+{"case_id":"replace_me_case_001","image_path":"replace_me.png","image_size":{"width":512,"height":512},"group_id":"replace_me_group_001","prompt":{"kind":"box","coordinates":[80,80,430,430],"source":"human_provided_development_prompt","coordinate_space":"original_image_pixels"}}
