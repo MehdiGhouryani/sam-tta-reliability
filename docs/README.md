@@ -11,7 +11,7 @@ This index defines document ownership and the recommended reading path. Only [RO
 5. [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) — detailed overlap, limitations, and provisional contribution.
 6. [Proposed method v1](PROPOSED_METHOD_V1.md) — candidate technical design; not validated.
 7. [Meeting demo runbook](MEETING_DEMO_RUNBOOK.md) — existing code, prerequisites, exact smoke commands, outputs, and limitations.
-8. [Supervisor report template](MEETING_REPORT_TEMPLATE.md) — structure for the report to present.
+8. [Supervisor meeting report](MEETING_REPORT.md) — current draft; real-model run pending. [Template](MEETING_REPORT_TEMPLATE.md) — reusable report structure.
 
 ## Source of truth
 
@@ -61,7 +61,7 @@ This index defines document ownership and the recommended reading path. Only [RO
 
 ## Historical records
 
-- [Supervisor meeting brief — 15 December 2026](MEETING_REPORT.md)
+- [Supervisor meeting brief — 15 December 2026](https://github.com/MehdiGhouryani/sam-tta-reliability/blob/11f1cdc4dcaa9d415d2bbcc133ebbc9cd712b3e8/docs/MEETING_REPORT.md)
 
 ## Machine-readable evidence
 

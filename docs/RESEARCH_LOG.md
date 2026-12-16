@@ -140,3 +140,9 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 - ReGA remains blocked; do not attempt full training/reproduction for this milestone. ReDi-FM is a conceptual/feature-level comparison only. Unresolved sources, EATA-C full segmentation parity and future prior art remain explicitly open in the evidence matrix.
 - The [method note](PROPOSED_METHOD_V1.md) now defines falsifying outcomes, matched controls, and uncertainty boundaries. Proceed to limited prototype readiness without treating the proposed gap as a proven contribution.
 - Consolidated the execution queue into three stages for the supervisor milestone; preserved specialist evidence and original baseline records.
+
+### Prototype readiness and report (2026-12-16)
+
+- Pinned upstream source check: `load_config` imports a relative Python module and checkpoint paths are working-directory relative. Fixed absolute/relative config handling and upstream working-directory resolution; added revision/dirty-tree check, external checkpoint directory and SHA-256, selected branch/counter consistency checks, compact provenance, elapsed time and reject-state hashes.
+- Local Python 3.12.16: package installed editable, source and tests compiled, **133/133** tests passed (four new preflight tests), CLI help and example manifest schema verified. No real run: current workspace has no PyTorch/CUDA, pinned upstream checkout, checkpoint or authorized independent-prompt development image.
+- Updated meeting report in its existing path; prior snapshot remains in Git history. Research positioning is provisional, report is draft until actual smoke outputs or acceptance of the documented blocker. No changes to baseline results or scientific architecture.

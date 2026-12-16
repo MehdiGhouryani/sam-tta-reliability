@@ -9,8 +9,8 @@
 | Stage | Acceptance evidence | Status |
 |---|---|---|
 | 1. Research and solution | Source-backed comparison, explicitly unresolved references, falsifiable gap and method / rejection criteria | Provisional research positioning ready for discussion; unresolved sources are documented, not verified |
-| 2. Runnable prototype | Install/compile/tests; pinned upstream, checkpoint and independent development prompt; separate forced accept/reject and artifact checks | Unit checks passed; real runtime blocked pending prerequisites |
-| 3. Supervisor package | Concise report, reproducible demo instructions, actual outputs or transparent blockers; repo/CI review | Draft; not yet meeting-ready without real demo or supervisor acceptance of blocker |
+| 2. Runnable prototype | Install/compile/tests; pinned upstream, checkpoint and independent development prompt; separate forced accept/reject and artifact checks | 133/133 local tests plus install/compile/schema passed; real runtime blocked pending prerequisites |
+| 3. Supervisor package | Concise report, reproducible demo instructions, actual outputs or transparent blockers; repo/CI review | Report draft and runbook updated; real demo and final supervisor gate pending |
 
 ## 1 → Research and solution
 

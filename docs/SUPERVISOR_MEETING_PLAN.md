@@ -93,9 +93,9 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 | Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
-| Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |
+| Prototype code | Core controller and one-case adapter implemented; 133 tests passed locally (prior CI: 129) | Unit-tested; real runtime unverified |
 | Meeting demo | Smoke script exists; requires external pinned runtime, checkpoint, and Track B manifest | Not yet run |
-| Supervisor report | Historical brief and new report template exist | Actual meeting report not yet written |
+| Supervisor report | Current meeting report and reusable template exist | Current report draft prepared; actual runtime outputs pending |
 
 ## Compact action log
 

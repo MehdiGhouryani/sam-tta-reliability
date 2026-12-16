@@ -18,7 +18,7 @@ The active milestone is supervisor meeting preparation. Work is limited to prima
 - `docs/DECISIONS.md` records accepted, provisional, and open research decisions.
 - `docs/PROFESSOR_REQUIREMENTS.md` records fixed external requirements.
 - Specialist documents hold evidence and technical detail; their follow-up lists do not override the roadmap.
-- Update the roadmap with one compact dated line after each meaningful completed action.
+- Record actions and verified findings in `docs/RESEARCH_LOG.md`; update only the live stage status in the roadmap. Keep the three-stage plan compact.
 - Never mark an item complete without a committed artifact and validation evidence.
 
 ## Branches and commits

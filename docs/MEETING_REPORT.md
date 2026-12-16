@@ -1,88 +1,86 @@
-# Supervisor meeting brief — 15 December 2026
+# Supervisor meeting report — SAM-TTA Reliability
 
-> Historical meeting snapshot from 15 December 2026. The latest supervisor request and current deliverables are tracked in [Supervisor meeting preparation](SUPERVISOR_MEETING_PLAN.md); live execution order is in [the project roadmap](ROADMAP.md).
+**Date:** 2026-12-16  
+**Status:** Research discussion draft; real-model demonstration pending.  
+**Scope:** Latest supervisor request. The earlier five-arm feasibility study remains a later approval gate.
 
-## Objective
+Previous meeting snapshot: [15 December brief at the pre-update revision](https://github.com/MehdiGhouryani/sam-tta-reliability/blob/11f1cdc4dcaa9d415d2bbcc133ebbc9cd712b3e8/docs/MEETING_REPORT.md).
 
-Test whether a controller can reject harmful SAM-TTA updates without discarding too many useful updates. The required method remains:
+## 1. Executive summary
 
-1. Evidence Sufficiency.
-2. Calibrated Benefit Prediction.
+Standard SAM-TTA can improve mean segmentation scores while harming individual cases. The relevant question is not whether generic reliable TTA is new: existing studies already cover uncertainty-based gating, per-case routing, quality estimation and recovery. We propose investigating whether the **paired local benefit of an actual stateful SAM update** can be predicted without test labels and used to commit or restore the full mutable state. Evidence Sufficiency is optional pending its incremental benefit. The prototype is unit-tested but has not completed a real pinned-runtime smoke run. We seek the supervisor's decision on this narrowed question, prompt protocol and the later controlled feasibility study.
 
-The five required arms are Source SAM, standard SAM-TTA, Evidence-only, Benefit-only, and Full method. The two-stage combination is a hypothesis, not an established novelty claim.
+## 2. Motivation and existing evidence
 
-## What the archived CVC run shows
+The archived CVC-ColonDB analysis (three seeds, 266 cases, 15 video groups) reports:
 
-The recovered Kaggle output contains four aligned 266-case CSVs (source SAM and SAM-TTA seeds 0/1/2).
-
-| Result | Archived CVC outcome |
+| Metric | Archived result |
 |---|---:|
-| Source Dice | 86.61 |
-| SAM-TTA Dice, mean ± SD | 89.12 ± 0.15 |
-| Mean Dice gain | +2.51 points |
-| Cases with negative mean Dice change | 57 / 266 (21.4%) |
-| Cases worse in all three seeds | 49 / 266 (18.4%) |
+| Source SAM Dice | 86.61 |
+| SAM-TTA Dice | 89.12 |
+| Mean gain | +2.51 percentage points |
+| Negative mean Dice change | 57/266 (21.4%) |
+| Worse in all three seeds | 49/266 (18.4%) |
 
-All 266 cases map to 15 documented video sequences. A sequence-cluster bootstrap gives a 95% interval of 14.7%–32.3% for the harmful-case rate. Harm is highly heterogeneous: sequence 13 has 12/14 harmful cases; sequence 15 has 1/17.
+Source: [per-case audit](CVC_PER_CASE_RESULTS.md) and [group audit](CVC_SEQUENCE_GROUP_AUDIT.md). All CVC groups were explored and prompts were derived from GT masks (Track A). These results indicate the motivation, not effectiveness of the proposed controller or an untouched Track B test.
 
-**Interpretation:** the archived run confirms that aggregate improvement coexists with per-case degradation under the paper's oracle-box protocol. This does not prove that a controller can predict or prevent harm.
+## 3. Closest research and boundaries
 
-## Critical limitations
+Detailed citations, settings, reviewer caveats, official code revisions and other comparators are in the [comparison matrix](RELATED_WORK_MATRIX.md) and [gap analysis](RELATED_WORK_GAP_ANALYSIS.md).
 
-- The archived CVC prompts are boxes derived from test GT masks. This is Track A reproduction, not prompt-independent inference.
-- The original SAM-TTA loader also reads test masks to build prompts and derive instance counts. Track B requires a new mask-blind inference loader.
-- All 15 CVC sequences have already been used in exploratory analysis. CVC is development evidence, not an untouched final test.
-- With only 15 independent CVC sequences, a 9/3/3 group split leaves three benefit-calibration groups; group-conformal 90% intervals are then infinite. CVC cannot support a strong finite-sample risk-control claim with that split.
-- REFUGE's prior EviATTA notebook used 400 training and 400 validation cases, not T. The official challenge page documents GT for training; authorized GT access for the 400-case T subset remains unverified.
+| Method | Existing result / mechanism | Remaining distinction to test |
+|---|---|---|
+| [COQR](https://arxiv.org/abs/2609.20700) (under review) | Episodic post-probe fragmentation routing. Paper reports HA ranking AUROC 0.62–0.72 vs case Dice degradation 0.37–0.56. Labeled holdout and domain-specific cutoffs; random matched-quota comparison matters. | Paired case Dice/HD95 change from current state, rather than local edited-area harm; continual full-state transaction |
+| [AETTA](https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_AETTA_Label-Free_Accuracy_Estimation_for_Test-Time_Adaptation_CVPR_2024_paper.pdf) | CVPR 2024 classification batch absolute-accuracy estimate and model recovery; inspected reset restores model/optimizer, not all mutable state | Paired effect of one actual SAM update |
+| [TEGDA](https://doi.org/10.1007/978-3-032-04978-0_60) / [TEGDA+ code](https://github.com/HiLab-git/TEGDAplus) | Dropout agreement/confidence guides medical feature fusion, teacher and loss; extended code adds partial EMA encoder restoration | Candidate-effect estimate and full transactional rollback; extended journal citation unverified |
+| [MORPHEUS](https://openreview.net/forum?id=YfyApJH1Rj) | Workshop method selection via predicted post-adaptation performance | Same-case paired benefit and transaction rather than selecting methods |
+| [GAIN](https://arxiv.org/abs/2609.36655) (under review) | Source-relative interpolation gain for frozen-model predictions | Actual parameter update rather than output correction |
+| [TACT](https://doi.org/10.1109/CVPRF71909.2026.00749) | Temporary per-sample refinement, parameter reset; optimizer and memory can persist | Benefit-based decision with complete restored state |
+| [ReGA](https://doi.org/10.1007/978-3-032-38072-2_53) / [PEOA-CTA](https://doi.org/10.1016/j.inffus.2026.104256) | Medical reliability-guided pseudo-label/adaptation weighting | Candidate-update accept/reject; ReGA code assets/parity block reproduction and PEOA brain-tumor protocol unavailable |
+| [ReDi-FM](https://doi.org/10.24963/ijcai.2026/140) / [EviATTA](https://arxiv.org/abs/2603.14666) / [PATS](https://github.com/AIPMLab/PATS) | Frozen SAM teacher, active-label SAM adaptation, and prompt refinement respectively | Adapt SAM itself without test masks or active labels; identical independent initial prompts |
 
-## Implementation progress
+Evidence sufficiency, selective restoration and risk calibration are also established by adjacent work (Feature-Space Consistency, action identifiability, EATA-C, RALC, Monitoring Risks, ToCoTTA). HD-TTA refines outputs without model-weight update. See primary-source links and limitations in the matrix; not a systematic-review claim. PEOA's publisher reports relative +6.3% Dice for brain tumors; full protocol remains unavailable. TEGDA+ journal metadata, PATS paper identity and additional source checks remain open.
 
-- Two-gate decision policy interface implemented.
-- Generic transactional snapshot / restore now preserves state-dict metadata, submodule train/eval modes, non-persistent buffers, parameter gradients / requires-grad flags, and Python / NumPy / PyTorch RNG state.
-- SAM-TTA registry adapter implemented for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; it normalizes the upstream tensor-valued `w_max` into a rollback-safe scalar and protects the zero-weight denominator.
-- Package is editable-installable; exact upstream insertion points and synthetic rollback requirements are documented in `SAMTTA_RUNNER_INTEGRATION.md`.
-- Group-level split-conformal calibration utility implemented; it explicitly fails closed when independent calibration groups are insufficient.
-- Mask-blind inference input contract rejects nested GT / label / mask paths, oracle prompt provenance, and missing group / prompt provenance.
-- Transactional prediction controller added: the trial retains both pre-update and candidate predictions, decision callbacks receive only validated scalar unlabeled features, and rejection deploys the pre-update prediction.
-- Strict image-only Track B JSONL manifest loader and validation CLI added; it checks prompt geometry / provenance, unique case IDs, group IDs, forbidden GT fields, and optional image-path existence.
-- Prediction-only feature builder added for pre-update / candidate disagreement, fragmentation, optional disagreement entropy, trajectory deltas, and predicted-IoU changes. Binary mask inputs are now validated explicitly.
-- Track B now has strict image-size metadata, safe relative paths, original-pixel prompt coordinates, exact resize / pad conversion, and an image-only RGB dataset adapter that verifies actual image dimensions.
-- A single-case runner adapter now implements the pinned SAM-TTA loss, both optimizer steps, scheduler, EMA, post-update inference, and transactional prediction selection. It moves images to the Fabric device and rejects non-finite predictions / losses. Its outcome retains pre-update / candidate masks and the validated feature vector for separate offline scoring.
-- A one-device Track B smoke script was added; it can force accept / reject and compare complete state / RNG hashes after rollback. It now refuses to overwrite prior artifacts unless `--overwrite` is explicit. The script has not yet been run against the user's local checkpoint and dataset.
-- The runner now validates image dtype / dimensions / finite pixels, box / point prompt shapes and labels, and callback contracts before adapting. Pre-update and candidate masks are both generated in evaluation mode; the adaptation-loss forward remains in the upstream training mode. The smoke script infers one prompt kind per manifest and rejects mixed-kind streams.
-- **129 automated tests pass** on GitHub Actions (Python 3.11).
-- The single-case adapter and Track B loader are implemented, but **the upstream `train_sam` loop has not yet been switched over**; real Fabric / model rollback remains unverified until the smoke script is run in the pinned environment.
-- No benefit predictor has been trained; no five-arm experiment has been run.
+## 4. Narrow candidate research gap and solution
 
-## Research-positioning
+**Hypothesis:** paired pre/candidate predictions and update dynamics can predict local Dice and boundary-quality changes of actual continual SAM-TTA weight updates, enabling a useful empirical risk–coverage trade-off with full-state commit/rollback relative to simple selection baselines.
 
-Direct overlap exists with:
-- COQR / prediction-fragmentation case routing;
-- AETTA and TEGDA label-free segmentation quality estimation;
-- MORPHEUS post-adaptation accuracy prediction / TTA method selection;
-- TTA action-identifiability work;
-- RALC calibrated local adoption of segmentation updates;
-- SicTTA (MedIA 2026) single-image continual medical TTA;
-- CertainTTA and uncertainty-guided longitudinal stopping (Medical Physics 2026);
-- parameter-frozen multi-view inference as a strong non-adaptive reference.
+1. Freeze an independent prompt and acquire a prediction from the current state.
+2. Snapshot student/LoRA/prompt encoder, teacher, Bezier transform, optimizers, scheduler, buffers, gradients, RNG, and counters.
+3. Run a temporary standard candidate update; extract only prediction/model/image-derived features.
+4. Optional evidence-support check, followed by calibrated paired benefit prediction: lower Dice-gain bound and upper HD95-change bound versus fixed margins.
+5. Accept candidate or restore the complete prior state. Score with labels offline, never during online selection.
 
-A generic evidence gate plus calibrated benefit prediction is not a sufficient novelty claim. The testable distinction is incremental per-case benefit prediction for a stateful SAM-TTA update, calibrated commit / rollback, and exact restoration of the full SAM-TTA state. This must be compared against the direct baselines.
+Training and calibration must use separate independent patient/volume/acquisition groups. No test-driven threshold, feature or model selection. A disjoint split alone does not guarantee exchangeability of a stateful stream. Group-level interval coverage is not conditional risk among accepted cases.
 
-## Decisions / next actions
+**Falsification:** no meaningful advantage over fragmentation/disagreement/simple quality or matched-random routing at nonzero coverage, no net benefit relative to frozen source, excessive overhead or insufficient calibration evidence defeats or narrows the hypothesis. Remove Gate 1 if it adds no measurable value over benefit-only. See [method and measurable criteria](PROPOSED_METHOD_V1.md#10-falsifiable-decision-criteria-for-supervisor-approval).
 
-1. Verify a labelled, authorized, untouched evaluation set among the four existing datasets; do not assume REFUGE T masks are available.
-2. Freeze a prompt-independent source shared by all five arms (train-only prompt proposer or documented user-supplied prompt).
-3. Wire the implemented Track B loader and paired pre-commit feature / prediction export into the upstream `train_sam` loop.
-4. Replace the pinned `train_sam` per-case loop with the Track B dataset and single-case adapter; verify exact rollback against real Fabric modules / optimizers / scheduler, including non-persistent buffers and parameter gradients.
-5. Train the benefit predictor on training groups; freeze Stage 1 on support-calibration groups; calibrate Stage 2 on separate eligible groups.
-6. Run the five required arms and report harm prevented, useful updates retained, coverage, Dice / HD95, calibration, and compute.
-7. Remove Evidence Sufficiency if it adds no measurable value over Benefit-only and direct routing baselines.
+## 5. Implementation and run record
 
-## Key repository documents
+| Component | Status |
+|---|---|
+| Transaction/controller and mutable state registry | Implemented; unit-tested |
+| Image-only Track B manifest, loader, coordinate transform | Implemented; schema and unit tests passed |
+| Single-case SAM-TTA adapter and forced decisions | Implemented; real upstream execution pending |
+| Upstream/config/checkpoint checks and compact smoke audit output | Implemented; unit-tested |
+| Evidence thresholds, benefit predictor, project-data calibration | Not trained/fitted |
+| Full upstream continual stream and five-arm study | Paused |
 
-- [Professor requirements](PROFESSOR_REQUIREMENTS.md)
-- [CVC per-case results](CVC_PER_CASE_RESULTS.md)
-- [Controller execution specification](CONTROLLER_EXECUTION_SPEC.md)
-- [Calibration design](CALIBRATION_DESIGN.md)
-- [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md)
-- [Roadmap](ROADMAP.md)
+| Verification | Result | Meaning |
+|---|---|---|
+| Local Python 3.12.16 editable install / compile | Passed | Package integrity |
+| Unit suite | 133/133 passed | Software contracts, synthetic state tests and new preflight tests |
+| Example manifest + CLI | Schema valid; help passed | Example is not a real case |
+| Real forced reject / accept | Not run: PyTorch/CUDA, compatible checkpoint and actual authorized Track B image/prompt not available in workspace | No model predictions or real rollback digest claimed |
+
+Reproduce via [meeting demo runbook](MEETING_DEMO_RUNBOOK.md). Run forced reject and accept in separate output directories, with one authorized independent-prompt development image. Examine pre/candidate/selected masks and cases.jsonl; reject must match prior state digest and selected prior prediction. Acceptance checks candidate selection. Forced modes only validate plumbing, not learned decisions.
+
+## 6. Limitations and meeting decisions
+
+- Research distinction is not proven; never claim novelty from a generic gate or rollback.
+- Full-state real Fabric behavior, subsequent-case equivalence and overhead remain unknown.
+- CVC has few independent sequence groups; a three-group calibration split cannot yield finite 90% group-conformal radius. REFUGE test masks / grouping authorization unresolved.
+- Dataset metric geometry (especially HD95), source baseline parity and SBCT learning-rate sensitivity remain later checks.
+- Decide whether the narrow hypothesis is worthwhile, retain Evidence Sufficiency only as an ablation, agree on independent prompt provenance and choose sufficient authorized groups for the later five-arm feasibility study.
+
+**Recommended next step:** supply one authorized development image and independently documented prompt, plus compatible SAM checkpoint and GPU environment. Execute the two forced smoke branches from the runbook and record actual state/output evidence before requesting the five-arm approval.
