@@ -1,0 +1,41 @@
+{
+  "source": "User-supplied Kaggle execution log, 2026-12-16; summary transcribed, raw artifacts not inspected",
+  "notebook_revision": "r8",
+  "notebook_commit": "a8ed5050fabba0d868b5c72f4a5de50c4fbb8d84",
+  "project": "c960ec2bba5347a7ed15bf66bcc9adc032c34150",
+  "upstream": "f69bcdbade016dd2508352ea7e247a82aaa74c7f",
+  "scope": "forced_one_case_integration_only",
+  "status": "PASS",
+  "gpu": "Tesla T4",
+  "python": "3.12.12",
+  "torch": "2.5.1+cu124",
+  "lightning": "2.4.0",
+  "wall_seconds": 279.7,
+  "output_mb": 1.49,
+  "prompt_source": "fixed_full_image_box_smoke_only",
+  "image_sha256": "856823f31461deb429b47db31d5f394b9500271df21767ffb54e2bf82985d4b7",
+  "checkpoint_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+  "branches": {
+    "accept": {
+      "accepted": true,
+      "rolled_back": false,
+      "selected_prediction_match": true,
+      "rollback_state_match": null,
+      "elapsed_seconds": 6.419,
+      "candidate_changed_pixels": 103455,
+      "stream_step": 1
+    },
+    "reject": {
+      "accepted": false,
+      "rolled_back": true,
+      "selected_prediction_match": true,
+      "rollback_state_match": true,
+      "before_state_sha256": "3ce22177be7c2662a7046dfa6d752ec5b53455f2c3d591a722c844a184f0f62b",
+      "after_state_sha256": "3ce22177be7c2662a7046dfa6d752ec5b53455f2c3d591a722c844a184f0f62b",
+      "elapsed_seconds": 12.519,
+      "candidate_changed_pixels": 103455,
+      "stream_step": 1
+    }
+  },
+  "upstream_clean": true
+}
