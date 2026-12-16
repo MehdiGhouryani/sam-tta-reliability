@@ -16,14 +16,14 @@ The primary research question is:
 
 ## Candidate method
 
-The initial proposal contains two separable components.
+The current proposal contains two separable components; Gate 1 is optional pending its incremental value.
 
 ### Gate 1 — Evidence sufficiency
 
 Estimate whether the unlabeled evidence for a case is sufficiently reliable and lies within a validated operating region. Candidate signals include:
 
 - uncertainty of the pre- and post-adaptation predictions;
-- disagreement between the source SAM and the adapted SAM;
+- disagreement between the current pre-update and candidate SAM predictions;
 - prediction sensitivity to small, controlled prompt perturbations;
 - distance to the evaluator/calibration feature distribution, e.g. a KNN score.
 
@@ -31,7 +31,7 @@ The exact signal set must be selected on development data only.
 
 ### Gate 2 — Calibrated benefit/risk prediction
 
-A small evaluator, trained on a permitted labeled development partition, predicts the per-case change in segmentation quality relative to the source SAM. The target can initially be `delta_dice = dice_tta - dice_source`; HD95 change may be a secondary target.
+A small evaluator, trained on a permitted labeled development partition, predicts the per-case change in segmentation quality relative to the current pre-update state. The target can initially be `delta_dice = dice_candidate - dice_pre_update`; HD95 change may be a secondary target.
 
 A calibrated lower prediction bound or another pre-specified risk-control rule may govern acceptance. The calibration method, coverage target, and decision threshold must be fixed before final testing.
 
