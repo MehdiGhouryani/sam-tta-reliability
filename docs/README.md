@@ -11,7 +11,7 @@ This index defines document ownership and the recommended reading path. Only [RO
 5. [Related-work gap analysis](RELATED_WORK_GAP_ANALYSIS.md) — detailed overlap, limitations, and provisional contribution.
 6. [Proposed method v1](PROPOSED_METHOD_V1.md) — candidate technical design; not validated.
 7. [Meeting demo runbook](MEETING_DEMO_RUNBOOK.md) — existing code, prerequisites, exact smoke commands, outputs, and limitations.
-8. [Supervisor meeting report](MEETING_REPORT.md) — current draft; real-model run pending. [Template](MEETING_REPORT_TEMPLATE.md) — reusable report structure.
+8. [Supervisor meeting report](MEETING_REPORT.md) — current report; real one-case smoke passed. [Template](MEETING_REPORT_TEMPLATE.md) — reusable report structure.
 
 ## Source of truth
 
@@ -65,6 +65,8 @@ This index defines document ownership and the recommended reading path. Only [RO
 
 ## Machine-readable evidence
 
+- [Meeting demo r8 summary](../results/meeting_demo_r8_summary.json) (supplied log, not raw artifact audit)
+
 - `results/cvc_colondb_case_effects.csv`
 - `results/cvc_colondb_initial_feasibility_summary.json`
 - `results/cvc_sequence_group_summary.csv`
@@ -76,6 +78,6 @@ This index defines document ownership and the recommended reading path. Only [RO
 - The novelty claim remains provisional; generic per-case routing, uncertainty, calibration, and rollback are prior art.
 - CVC's 266 cases map to 15 explored video sequences and are development evidence only.
 - Track A uses oracle prompts; Track B needs a genuinely independent prompt source.
-- The single-case adapter and smoke script exist, but real pinned-runtime execution and upstream stream integration are not verified.
+- The single-case pinned-runtime smoke passed in Kaggle r8; full stream integration and scientific validation remain open.
 - No benefit predictor has been trained, no project-data calibration has been performed, and no five-arm experiment has been run.
 - No repository license is declared; do not infer reuse rights.
