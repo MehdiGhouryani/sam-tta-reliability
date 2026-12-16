@@ -70,7 +70,7 @@ All 15 CVC sequence groups have already been included in per-case outcome and lo
 ## D-014 — Novelty must be narrowed against direct prior art
 Status: ACCEPTED
 
-TEGDA/TEGDA+, AETTA, MORPHEUS, COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, GAIN, Forecasting When TTA Will Fail, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA. COQR's target is HA rather than global paired benefit, but its episodic per-case routing remains direct prior art.
+TEGDA/TEGDA+, AETTA, MORPHEUS, COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, GAIN, Forecasting When TTA Will Fail, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, RALC, and sequential risk monitoring overlap with one or more elements of the proposed idea. A generic evidence gate plus calibrated quality prediction is not a novelty claim. The candidate must be tested as paired per-case benefit prediction, evidence-support filtering, calibrated commit/rollback, and full state restoration in SAM-TTA. COQR's target is HA rather than global paired benefit, but its episodic per-case routing remains direct prior art.
 
 
 ## D-015 — Predict incremental action benefit

@@ -24,7 +24,7 @@ Use [RESEARCH_LOG.md](RESEARCH_LOG.md) as the single compact record of source-ve
 
 For every central paper, record exact title, authors, year, venue / preprint status, version, primary paper and supplement links, official code, problem setting, decision unit, method, unlabeled signals, label use, calibration, episodic versus stateful setting, reported limitations, relation to our problem, and what still needs verification.
 
-**Priority:** COQR, GAIN, Forecasting When TTA Will Fail, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, TTA action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and the SAM-TTA primary paper/code.
+**Priority:** COQR, GAIN, Forecasting When TTA Will Fail, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, TTA action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and the SAM-TTA primary paper/code.
 
 **Acceptance:** no novelty statement may rely on a title or abstract alone. Every central comparison must link to a primary source; implementation-specific claims must link to inspected code and a pinned revision.
 
@@ -36,7 +36,7 @@ Test the narrower candidate distinction:
 
 > In a stateful online SAM-TTA stream, can we predict the **incremental per-case segmentation-quality change** caused by a candidate update, and use calibrated risk bounds to commit or transactionally rollback the complete update state?
 
-Compare it explicitly with episodic routing (COQR), source-relative correction gain (GAIN), pre-update skip forecasting (Forecasting), two-stage evidence gating (Feature-Space Consistency), temporary per-sample reset (TACT), evidential active medical-SAM adaptation (EviATTA), pixel reliability gating, safe logit refinement (HD-TTA), reliability-guided continual TTA (ReGA, TEGDA), frozen-SAM consensus distillation (ReDi-FM), prototype/uncertainty dual reliability (PEOA-CTA), label-free quality estimation and recovery (AETTA), post-adaptation accuracy / TTA-method selection (MORPHEUS), evidence identifiability, calibrated local adoption (RALC), uncertainty-calibrated adaptation (EATA-C), and continual medical sample selection (SicTTA).
+Compare it explicitly with episodic routing (COQR), source-relative correction gain (GAIN), pre-update skip forecasting (Forecasting), two-stage evidence gating (Feature-Space Consistency), temporary per-sample reset (TACT), evidential active medical-SAM adaptation (EviATTA), topology prior/monitor/repair (ToCoTTA), source-reliability anchoring (RMemSafe), pixel reliability gating, safe logit refinement (HD-TTA), reliability-guided continual TTA (ReGA, TEGDA), frozen-SAM consensus distillation (ReDi-FM), prototype/uncertainty dual reliability (PEOA-CTA), label-free quality estimation and recovery (AETTA), post-adaptation accuracy / TTA-method selection (MORPHEUS), evidence identifiability, calibrated local adoption (RALC), uncertainty-calibrated adaptation (EATA-C), and continual medical sample selection (SicTTA).
 
 This distinction remains a **hypothesis**, not an established novelty claim. If direct prior art already covers it, narrow or change the question before implementing more code.
 
@@ -93,7 +93,7 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 | Deliverable | Existing state | Status |
 |---|---|---|
 | Literature review | Second source pass includes COQR review/rebuttal, HD-TTA, ReGA, ReDi-FM, PEOA-CTA code, and SAM-TTA prompt audit | PEOA brain-tumour paper protocol and remaining supplement/version checks open; public code is optic-disc only |
-| Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, and prior comparators | Further matched comparisons and source verification remain open |
+| Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
 | Prototype code | Core controller and one-case adapter implemented; 129 tests previously passed | Unit-tested; real runtime unverified |

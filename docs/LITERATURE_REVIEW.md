@@ -34,6 +34,8 @@
 | [TACT](https://openaccess.thecvf.com/content/CVPR2026F/papers/Ji_Wake_the_Sleeping_Weights_Sparsely-Activated_Continual_Test-Time_Adaptation_for_Medical_CVPRF_2026_paper.pdf), CVPR Findings 2026 | Temporary per-sample inactive-weight update/reset | Direct per-sample parameter reset, no benefit gate |
 | [EviATTA](https://arxiv.org/abs/2603.14666), arXiv 2026 | Evidential active TTA for medical SAM with sparse annotations | Direct SAM/evidence overlap; active-label and GT-box setting |
 | [Reliability-Gated TTA](https://acceptodds.com/papers/iclr2027-16515), ICLR 2027 under review | Pixel-level reliability mask and source anchoring | Direct medical reliability gate; reported gains limited |
+| [ToCoTTA](https://acceptodds.com/papers/iclr2027-7236), ICLR 2027 under review | Topology prior / monitor / repair with adaptive parameter restoration | Adjacent CTTA reliability monitoring and repair; 3D point-cloud classification |
+| [RMemSafe](https://acceptodds.com/papers/iclr2027-45384), ICLR 2027 under review | Source-entropy gate for source anchoring and source-expert agreement | Adjacent source-reliability gate; not candidate-update benefit prediction |
 | [SAM-TTA](https://doi.org/10.1109/TIP.2026.3732647), IEEE Transactions on Image Processing 35 (2026) | SBCT and IoU-guided multi-scale adaptation for SAM | Primary baseline method; journal article is the canonical citation |
 
 ## Closest overlap: “Should This Case Be Adapted?”
