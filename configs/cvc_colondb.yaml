@@ -32,7 +32,11 @@ hyperparameters:
 data:
   data_root_env: CVC_COLONDB_ROOT
   split_manifest: pending
-  grouping_unit: patient_procedure_or_video_pending_audit
+  grouping_unit: verified_video_sequence_15_groups_patient_identity_unverified
+  video_sequence_count: 15
+  all_sequence_groups_explored: true
+  patient_identity_verified: false
+  confirmatory_use: false
   evaluator_train_split: pending
   calibration_split: pending
   final_test_split: pending

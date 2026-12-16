@@ -9,9 +9,15 @@ Prove whether a leakage-safe controller can prevent harmful **incremental SAM-TT
 ## Current snapshot
 
 - **Branch:** `main`
-- **CI:** 129-test suite; [live GitHub Actions status](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml).
+- **CI:** 129-test suite across Python 3.10–3.12; [live GitHub Actions status](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml).
 - **Research state:** CVC exploratory analysis complete; controller foundations implemented; real runtime integration and experimental effectiveness are not yet verified.
-- **Active phase:** single-case integration proof-of-concept.
+- **Current work mode:** repository audit and maintenance only; research implementation is paused.
+
+## Current operating rule
+
+- Do not start a smoke run, upstream integration, dataset run, model training, or new research experiment during this repository-review pass.
+- Resume research execution only after the repository audit is closed and the user explicitly asks to continue.
+- This file remains the only source of truth for execution order; specialist documents may contain technical follow-ups but do not set priority.
 
 ## Fixed research constraints
 
@@ -46,9 +52,9 @@ Source of requirements: [Professor requirements](PROFESSOR_REQUIREMENTS.md) · [
 - [ ] Source-only metric parity and the SBCT learning-rate sensitivity remain open.
 - [ ] Original baseline notebooks and a reproducibility manifest are not yet committed.
 
-## Execution order — do not skip gates
+## Research execution plan — paused; do not start during repository review
 
-### 1. Validate the real single-case transaction — **NEXT**
+### Gate 1. Validate the real single-case transaction — not started
 
 - Freeze one Track B case with an independently supplied / generated prompt (never from its mask).
 - Run `scripts/run_track_b_smoke.py` in the pinned upstream environment (SAM-TTA commit `f69bcdb`, Fabric 2.4.0).
@@ -96,7 +102,8 @@ Source of requirements: [Professor requirements](PROFESSOR_REQUIREMENTS.md) · [
 
 ## Compact action log
 
-- **2026-12-16 — Repo:** centralized project control, clarified the next gate, and reconciled entry-point documentation.
+- **2026-12-16 — Repo:** centralized project control and entry-point documentation; 129 tests passed.
+- **2026-12-16 — Audit:** second repository review underway; research execution remains paused.
 - **2026-12-15 — Runner:** added the single-case adapter and Track B image path; real Fabric / checkpoint execution remains unverified.
 - **2026-12-15 — CVC:** validated 266 archived cases, quantified per-case harm, and mapped 15 video sequences.
 - **2026-12-15 — Research:** documented direct prior-art overlap; the novelty claim remains provisional.

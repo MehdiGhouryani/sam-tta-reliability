@@ -1,5 +1,7 @@
 # Archived baseline audit
 
+> Evidence record, not an execution queue. Current priority and sequencing live in the [project roadmap](ROADMAP.md).
+
 ## Source artifact
 
 The supplied `BASELINE-.rar` archive was extracted and inspected. It contains:
@@ -116,16 +118,16 @@ The notebook records:
 ## Interpretation
 
 1. CVC is a valid candidate for **paper-faithful oracle-box reproduction**, but not for a strict prompt-independent test.
-2. The archived CVC aggregate results show average improvement; they do not provide the per-case harm distribution in the summary output inspected here.
+2. The notebook's aggregate summary alone did not provide the per-case harm distribution; the separately recovered aligned exports now do. See [CVC per-case results](CVC_PER_CASE_RESULTS.md).
 3. The Pancreas CSV-order output contains a per-case harm count (258/1,000), but it is a different dataset and stream.
 4. The EviATTA notebook exposes split-duplicate and GT-derived-prompt / annotation concerns that must be resolved before strict unlabeled-TTA claims.
 5. All numbers above are archived notebook outputs, not fresh runs from this repository.
 
-## Next audit actions
+## Open baseline-audit items (not execution order)
 
-- Import the original notebooks unchanged and preserve their hashes.
-- Export aligned per-case CVC source and post-update predictions / metrics.
-- Run a separate SBCT LR 0.01 sensitivity experiment without changing the pinned-code result.
-- Reconcile the source-only Dice gap and the exact paper metric geometry.
-- Determine CVC patient / procedure / video grouping.
-- Decide whether to run a separate prompt-independent track; do not change the paper-faithful oracle-box track.
+- [ ] Import the original notebooks byte-for-byte and verify the recorded hashes before committing them.
+- [x] Recover aligned per-case CVC source / SAM-TTA metric exports; prediction masks were not retained in the archive.
+- [ ] Run the SBCT LR 0.01 sensitivity separately; preserve the pinned-code LR 0.1 result.
+- [ ] Reconcile the source-only Dice gap and exact paper metric geometry.
+- [x] Map all 266 selected CVC frames to 15 documented video sequences; patient / procedure identity remains unverified.
+- [x] Separate Track A oracle-box reproduction from Track B prompt-independent evaluation; the Track B prompt source is still not frozen.

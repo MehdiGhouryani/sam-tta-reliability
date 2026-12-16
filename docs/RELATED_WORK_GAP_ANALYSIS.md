@@ -1,5 +1,7 @@
 # Related-work gap analysis
 
+> Prior-art evidence and open literature checks. This document does not set the implementation sequence; see the [project roadmap](ROADMAP.md).
+
 **Status: primary-source screening completed for the works below; full novelty review remains open.**
 
 The initial idea—deciding whether a particular test case should keep a TTA update—is already directly addressed by recent work. The project must not claim this broad idea as novel.
@@ -236,7 +238,7 @@ This remains a hypothesis, not an approved novelty claim. It must survive:
 
 If a learned `delta_dice` predictor does not outperform simple disagreement / fragmentation signals, simplify the method and report the negative result.
 
-## Required next literature actions
+## Open literature checks (not current execution order)
 
 - [x] Read the main method, signal definitions, controller, and limitations of arXiv:2609.20700.
 - [x] Inspect its supplement sections on design provenance and frozen-design transfer.

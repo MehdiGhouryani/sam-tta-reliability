@@ -1,5 +1,7 @@
 # CVC-ColonDB — archived per-case feasibility results
 
+> Archived evidence only. Current project status and task order are maintained in the [roadmap](ROADMAP.md).
+
 **Status: exploratory baseline analysis complete. This is not the professor's leakage-safe five-arm evaluation.**
 
 ## 1. Input and integrity checks
@@ -108,13 +110,13 @@ Interpretation: IoU / total loss are possible weak candidate signals, but their 
 6. **No five-arm controller experiment:** this archive contains Source SAM and standard SAM-TTA only. Evidence Sufficiency, Calibrated Benefit Prediction, and the full method have not been run.
 7. **Dependence and test-set reuse:** images may be adjacent frames / repeated content. Use sequence-level clusters, not naive image-level inference. All 15 sequences have already been used in this exploratory outcome / loss screen, so no part of this 266-case cohort is an untouched confirmatory test.
 
-## 8. Decision and next actions
+## 8. Decision and open follow-ups
 
 **Feasibility decision: GO for continued method development; NO-GO for claiming validated risk control or starting the final five-arm test.**
 
 The archived run confirms that aggregate SAM-TTA improvement coexists with per-case degradation (57/266 image cases by mean Dice, 49/266 consistently across all three seeds). This is enough to justify continuing the research question.
 
-Next:
+Open items (their execution order is controlled by the roadmap):
 
 1. Review the two identical-image / different-mask pairs (108/139 and 276/289) using the original Kaggle input data.
 2. Audit REFUGE as the next untouched confirmatory dataset, including patient/eye grouping and prompt provenance.

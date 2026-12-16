@@ -1,10 +1,12 @@
 # Data protocol
 
+> Protocol reference only. Live status and execution order are maintained in the [project roadmap](ROADMAP.md).
+
 ## Datasets in the existing project
 
 | Dataset | Modality | Existing method | Current role |
 |---|---|---|---|
-| CVC-ColonDB | Endoscopy | SAM-TTA | Paper-faithful oracle-box baseline; prompt-independent track requires a new protocol |
+| CVC-ColonDB | Endoscopy | SAM-TTA | Track A oracle-box exploratory baseline; 15 video groups mapped and explored; Track B prompt source not frozen |
 | Pancreas | MRI | SAM-TTA | Prior evidence / secondary validation candidate |
 | FHPsAOP | Fetal ultrasound | EviATTA | Prior experiment; prompt / annotation protocol audit required |
 | REFUGE | Fundus | EviATTA | Prior experiment; prompt / annotation protocol audit required |
@@ -78,7 +80,7 @@ Final-test labels may be used only for the final offline evaluation. They must n
 
 The archived notebook stages 266 official pairs from a larger local mirror (380 images and 380 masks). Its `box` prompts are derived from the ground-truth masks by the official `ISIC_test.py` loader at commit `f69bcdbade016dd2508352ea7e247a82aaa74c7f`. The paper explicitly specifies oracle boxes. Thus CVC is approved for the paper-faithful oracle-box track, not yet for Track B.
 
-Determine whether CVC frames can be grouped by patient / procedure / video before creating evaluator, calibration, and final-test splits.
+All 266 selected frames are mapped to 15 documented video sequences. Use `sequence_id` as the strongest verified grouping unit; patient / procedure identity is not independently verified. All 15 groups have already been explored, so CVC is development-only, not an untouched confirmatory set. See [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
 
 ### Pancreas MRI
 

@@ -1,5 +1,7 @@
 # REFUGE prior-run audit and confirmatory-test opportunity
 
+> Dataset evidence only. The [project roadmap](ROADMAP.md) controls whether and when any follow-up is started.
+
 **Status: the archived REFUGE notebook is an EviATTA active-annotation experiment, not a SAM-TTA reliability run. Its 800 loaded cases are train + validation; the official 400-case T split is not loaded. Whether authorized T-split masks are available for a scored confirmatory experiment remains unresolved.**
 
 ## 1. Exact prior artifact inspected
@@ -64,11 +66,12 @@ The earlier EviATTA experiment used the 800 training + validation images with or
 - A prompt-independent prompt proposer must be frozen and shared across all five SAM-TTA arms. A train-only optic-disc detector / segmenter that outputs boxes on validation and test images is a candidate; evaluate its prompt recall and box quality offline, without exposing test masks to the model.
 - Report the official oracle-box track separately if reproducing the historical SAM-TTA protocol; it is not the prompt-independent primary result.
 
-## 6. Immediate actions
+## 6. Open verification items (not execution order)
 
 1. Obtain the official REFUGE 400-case `T` test images and verify whether authorized T masks are available; record the source, license / terms, and checksums.
 2. Audit case IDs / duplicates and whether subject identifiers or one-image-per-subject evidence are available.
 3. Implement and test a REFUGE adapter for the pinned SAM-TTA code, keeping native-resolution geometry and metric conventions explicit.
 4. Freeze the optic-disc target and train-only prompt-generation method.
 5. Use the official 400 training / 400 validation / 400 test partition for train / calibration / final test only after split provenance is confirmed.
-6. Do not treat the prior EviATTA metrics as SAM-TTA results.
+
+**Guardrail:** do not treat the prior EviATTA metrics as SAM-TTA results.

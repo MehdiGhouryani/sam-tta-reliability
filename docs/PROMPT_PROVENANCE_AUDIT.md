@@ -1,5 +1,7 @@
 # Prompt provenance audit
 
+> Evidence record and protocol guardrails. Live execution priority is controlled by the [project roadmap](ROADMAP.md).
+
 **Audit status: VERIFIED for the archived CVC protocol and PATS's shared-box protocol.**
 
 ## Executive finding
@@ -75,10 +77,10 @@ Do not mix Track A and Track B numbers in one headline comparison.
 
 The archived EviATTA notebook explicitly calls `Oracle.box(i)` for initial prompts and uses `Oracle.label_at` for annotated pixels. Its existing FHPsAOP / REFUGE runs therefore also require a separate prompt / annotation protocol before they can support a strict unlabeled-prompt claim.
 
-## Remaining checks
+## Open prompt-protocol checks (not execution order)
 
 - [x] Map CVC-ColonDB frame IDs to 15 documented video-sequence groups; patient IDs remain unverified. See [CVC sequence-group audit](CVC_SEQUENCE_GROUP_AUDIT.md).
 - [ ] Confirm the exact upstream code and paper version used for every baseline notebook.
 - [ ] Choose and freeze a Track B prompt policy with the supervisor before implementing a non-oracle prompt experiment.
-- [ ] Build a Track B test loader that never exposes target masks, mask-derived prompts, or mask-derived instance counts to the model / controller.
+- [x] Implement a reusable image-only Track B manifest dataset adapter and validation contract. Upstream `train_sam` integration and a real frozen manifest remain open.
 - [ ] Verify PATS's paper identifier / publication status and reproduce its prompt-refinement method before using it as a formal comparator.

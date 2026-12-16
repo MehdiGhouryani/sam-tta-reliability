@@ -2,13 +2,15 @@
 
 Reliability-aware, risk-controlled test-time adaptation for SAM-based medical image segmentation.
 
-**Current project state and the single next action:** [Project roadmap](docs/ROADMAP.md).
+**Live status and execution order:** [Project roadmap](docs/ROADMAP.md). Research implementation is currently paused; this repository is in review and maintenance mode.
 
 ## Start here
 
 | Document | Purpose |
 |---|---|
 | [Project roadmap](docs/ROADMAP.md) | Current status, blockers, ordered actions, compact change log |
+| [Documentation index](docs/README.md) | Document ownership, reading order, and research evidence map |
+| [Contribution rules](CONTRIBUTING.md) | Repository workflow, validation, and data-safety rules |
 | [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md) | Fixed research scope and mandatory five-arm study |
 | [Experiment protocol](docs/EXPERIMENT_PROTOCOL.md) | Leakage-safe data roles, prompts, arms, and metrics |
 | [Research decisions](docs/DECISIONS.md) | Accepted decisions and unresolved questions |
@@ -49,7 +51,7 @@ Implemented and unit-tested foundations include transactional state capture / ro
 
 **Not yet verified:** execution against the real pinned Fabric / checkpoint / dataset, replacement of the upstream `train_sam` stream loop, a trained benefit predictor, project-data calibration, and the five-arm experiment. Passing unit tests is not evidence of research effectiveness.
 
-CI runs the current unit-test suite (129 tests at this review). Check [GitHub Actions](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml) for the live status.
+CI runs 129 unit tests across Python 3.10, 3.11, and 3.12. Check [GitHub Actions](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/workflows/tests.yml) for the live status.
 
 ## Non-negotiable rules
 

@@ -1,5 +1,7 @@
 # CVC-ColonDB feasibility audit — initial findings
 
+> Technical evidence record. The [project roadmap](ROADMAP.md) controls live status and execution order.
+
 **Status: archived output recovered; per-case harm quantified; all selected frames mapped to 15 documented video sequences. Prompt-independent evaluation and an untouched confirmatory test remain open.**
 
 ## 1. Exact archived artifacts inspected
@@ -77,14 +79,14 @@ Two separate requirements remain:
 
 Fifteen sequence groups are a small effective sample for a three-way train/calibration/test design. Report sequence counts and sizes, and avoid overconfident calibration claims from only a few calibration sequences.
 
-## 7. Immediate actions
+## 7. Open CVC / confirmatory follow-ups (not execution order)
 
-1. Visually review the two identical-image / different-mask pairs (108/139 and 276/289) using the original Kaggle input data.
-2. Preserve the recovered CVC 266-case results as exploratory development evidence; do not claim an untouched CVC test set.
-3. Audit REFUGE patient/eye grouping and prompt provenance for a confirmatory evaluation.
-4. Freeze a prompt-independent Track B source, preferably a train-only prompt proposer or documented human prompts.
-5. Replace the upstream `train_sam` loop with the implemented single-case Track B adapter. Extend its current prediction / fragmentation / predicted-IoU export with uncertainty and prompt-perturbation sensitivity; the recovered ZIP still does not retain historical prediction masks.
-6. Freeze the train/calibration/test protocol before running the five required arms on the confirmatory split.
+- [ ] Visually review the two identical-image / different-mask pairs (108/139 and 276/289) using the original Kaggle input data.
+- [x] Preserve the recovered CVC 266-case results as exploratory development evidence; do not claim an untouched CVC test set.
+- [ ] Audit REFUGE patient/eye grouping and prompt provenance before considering it as a confirmatory evaluation.
+- [ ] Freeze a prompt-independent Track B source, preferably a train-only prompt proposer or documented human prompts.
+- [ ] After the separate single-case validation gate, integrate the adapter into the upstream `train_sam` loop. Extend the feature export only when the protocol requires it; the archived ZIP contains no prediction masks.
+- [ ] Freeze the train/calibration/test protocol before any five-arm confirmatory study.
 
 ## 8. External dataset evidence reviewed
 
