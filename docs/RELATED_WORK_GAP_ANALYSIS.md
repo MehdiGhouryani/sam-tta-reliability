@@ -159,15 +159,12 @@ TEGDA proposes ADIC (Agreement with Dropout Inferences calibrated by Confidence)
 
 ### AETTA: Label-Free Accuracy Estimation for Test-Time Adaptation
 
-- Lee et al., CVPR 2024, pp. 28643–28652.
 - Paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_AETTA_Label-Free_Accuracy_Estimation_for_Test-Time_Adaptation_CVPR_2024_paper.pdf
-- arXiv: https://arxiv.org/abs/2404.01351
-
-AETTA estimates the accuracy of an adapted model from prediction disagreement between the adapted model and multiple dropout inferences. It also proposes a model-recovery case study that resets the model after estimated accuracy degradation or a sudden drop.
-
-**Overlap:** direct prior art for label-free post-adaptation quality estimation and recovery / rollback. Therefore, neither “estimate quality without GT” nor “reset after estimated degradation” is novel on its own.
-
-**Difference to test:** AETTA's primary experiments are classification benchmarks and its target is adapted-model accuracy. Our proposed target is a paired segmentation benefit, `delta_dice` / `delta_hd95`, relative to the same case's source SAM prediction, with a calibrated decision interval and SAM-TTA's complete state restoration. This distinction needs an implementation-level comparison, not only wording.
+- Official code: https://github.com/taeckyung/AETTA, revision `8a19f2d`.
+- The code runs 10 dropout passes and measures agreement between the current predicted class and dropout predictions. It normalizes the disagreement-derived error by average entropy, smooths the estimate with an EMA (0.6 previous / 0.4 current), and calls the result estimated accuracy.
+- The reset rule is stream-level: hard reset if estimated accuracy falls below 20%, or if the recent five-sample mean is more than 2 points below the preceding five-sample mean in a 10-sample window.
+- `hard_reset` restores model and optimizer snapshots. A memory snapshot is created at initialization, but the inspected reset path does not reload it.
+- **Difference to test:** AETTA estimates smoothed absolute accuracy on classification streams. Our candidate target is paired per-case segmentation benefit, `delta_dice` / `delta_hd95`, relative to the same case's pre-update state, with a calibrated decision interval and complete SAM-TTA state restoration. This is a target/unit distinction to test, not an automatic novelty claim.
 
 ### MORPHEUS: Meta Test-Time Adaptation via Neural Collapse Geometry
 
