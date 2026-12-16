@@ -92,7 +92,7 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 
 | Deliverable | Existing state | Status |
 |---|---|---|
-| Literature review | PEOA code/protocol, AETTA parity, TEGDA/TEGDA+ code, and ToCoTTA/RMemSafe/GAIN/Forecasting follow-up completed | PEOA Brain Tumor protocol and TEGDA+ publication identity remain open; TEGDA MICCAI supplement was not submitted |
+| Literature review | PEOA/COQR audits, AETTA parity, TEGDA/TEGDA+, ToCoTTA/RMemSafe/GAIN/Forecasting, and ReGA/ReDi-FM/TACT/HD-TTA/EviATTA source-code checks completed | PEOA Brain Tumor protocol and TEGDA+ publication identity remain open; TEGDA and ReGA/HD-TTA MICCAI supplements were not submitted; EviATTA code is forthcoming |
 | Comparison matrix | Updated with COQR caveats, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, ToCoTTA, RMemSafe, and prior comparators | Further matched comparisons and source verification remain open |
 | Research gap | Narrow candidate distinction documented | Provisional; not established |
 | Method proposal | Two-gate design and transactional semantics documented | Draft; unvalidated |
@@ -103,5 +103,5 @@ The earlier five-arm feasibility request remains recorded in [Professor requirem
 ## Compact action log
 
 - **2026-12-16 — Scope:** translated the supervisor's latest message into one meeting-preparation milestone and separated it from the later five-arm feasibility study.
-- **2026-12-16 — Research:** completed PEOA-CTA and AETTA audits, TEGDA/TEGDA+ code checks, and deeper ToCoTTA/RMemSafe/GAIN/Forecasting paper-review checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for the TEGDA+ metadata gap and the exact boundary between structural/source reliability signals and candidate-update benefit.
+- **2026-12-16 — Research:** completed PEOA/COQR audits, AETTA and TEGDA/TEGDA+ checks, ToCoTTA/RMemSafe/GAIN/Forecasting follow-up, and ReGA/ReDi-FM/TACT/HD-TTA/EviATTA paper-code checks. See [RESEARCH_LOG.md](RESEARCH_LOG.md) for ReGA's M=10 vs code max=1 mismatch, ReDi-FM's frozen-SAM teacher role, and the active-label/no-code boundary for EviATTA.
 - **2026-12-16 — Repository prep:** added a consolidated comparison matrix, meeting runbook, report template, and Track B manifest example; CI passed on the updated main branch.

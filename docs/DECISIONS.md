@@ -142,3 +142,9 @@ ToCoTTA uses source-classifier topology as a prior, structural monitor, and repa
 Status: VERIFIED FROM PRIMARY PAPER
 
 The COQR paper uses post-step-1 prediction-fragmentation features to route episodic cases and predicts edited-area harmful accepted area (HA). It explicitly reports no tested signal predicts case-level Dice degradation (AUROC 0.37–0.56), despite stronger HA-harm ranking (AUROC 0.62–0.72). Because HA's denominator depends on the deployed edit set, the paper cannot directly conformally certify deployed HA and instead uses a fixed-denominator surrogate with a 1.7×–4.0× gap. The project target remains paired per-case delta Dice / delta HD95 relative to the current pre-update state. This distinction is testable, not a novelty claim by itself; a matched fragmentation baseline is mandatory.
+
+
+## D-025 — ReGA and ReDi-FM establish medical reliability and SAM-teacher priors, not candidate-update acceptance
+Status: VERIFIED FROM PRIMARY PAPERS AND PINNED CODE
+
+ReGA uses SICE (dropout volume agreement, boundary HD95 consistency, entropy calibration), trusted feature memory, region-level contrastive learning, and SICE-weighted EMA teacher updates; its code pool capacity is 1 while the paper specifies M=10. ReDi-FM uses frozen SAM ViT-H as an external teacher, source-pseudo-label prompts, and a consensus-aware distillation gate, while adapting a ResUNet/SegFormer target. These works establish medical reliability weighting and SAM-guided teacher consensus as prior art. Neither estimates the paired benefit of a completed SAM-TTA model update or performs complete candidate-state commit/rollback.

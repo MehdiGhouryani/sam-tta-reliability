@@ -199,24 +199,26 @@ The public repository describes a SAM-based wrapper with prediction-derived box 
 
 ### HD-TTA — per-case safe output refinement
 
-- Paper: https://papers.miccai.org/miccai-2026/0449-Paper3549.html
-- Code: https://github.com/kartikvi01091896/HD-TTA (revision `5b61a8f`; notebook-based release).
-- A Gatekeeper skips confident predictions; uncertain cases undergo compact/diffuse logit refinement and an unsupervised representation-based selector. The nnU-Net backbone weights remain frozen; only per-case logits are optimized.
+- Paper: https://papers.miccai.org/miccai-2026/0449-Paper3549.html (MICCAI 2026; Supplementary Material: Not Submitted).
+- Code: https://github.com/kartikvi01091896/HD-TTA (revision `5b61a8f`; notebook-only release without checkpoints or data).
+- A Gatekeeper skips cases using fixed geometric thresholds; uncertain cases undergo compact/diffuse logit refinement and an unsupervised representation-based selector. The nnU-Net backbone weights remain frozen; only per-case logits are optimized. Authors state thresholds were fixed across PED/MEN without target-specific tuning; the Gatekeeper uses an uncertainty ratio rather than max-logit confidence, so crisp confidently-wrong predictions can still be skipped.
 - **Difference:** no candidate model-weight update and no full-state rollback. Include as a per-case safe-output baseline, not as a direct model-update transaction comparator.
 
 ### ReGA — reliability-guided continual medical TTA
 
-- Paper: https://papers.miccai.org/miccai-2026/1043-Paper1573.html
-- Code: https://github.com/Ren-ling/ReGA (revision `a8f7254`).
-- SICE combines MC-dropout volumetric agreement, boundary consistency, and confidence; TAFR retrieves trusted features from a memory bank; RCL and mean-teacher losses update the target model online.
-- **Difference:** reliability controls feature / pseudo-label / loss weighting, not whether to commit a completed update. The public code uses a feature-pool capacity of 1 although the paper reports M=10, writes dropout predictions to a hard-coded Windows path, and includes a dataset-specific feature reshape. These are reproducibility caveats.
+- Paper: https://doi.org/10.1007/978-3-032-38072-2_53 (MICCAI 2026, LNCS 16881, pp. 556–566); official page: https://papers.miccai.org/miccai-2026/1043-Paper1573.html.
+- Code: https://github.com/Ren-ling/ReGA, revision `a8f7254`.
+- SICE combines MC-dropout volumetric Dice agreement, boundary HD95 consistency, and entropy calibration. TAFR stores high-SICE features; RCL enforces region-level anatomical consistency; SICE weights refined pseudo-label loss and adaptive EMA. Paper settings: batch 1, K=5, M=10, gamma=95, tau=70, beta=0.01.
+- **Code parity:** official code instantiates the prototype pool with max=1, not M=10. `TA_eval.py` / CSCS contain hard-coded Windows paths and dataset-specific feature reshape. The runner reads target masks, but the adaptation call receives image/low-res input; GT is used for post-adaptation evaluation.
+- **Difference:** reliability controls feature / pseudo-label / loss weighting, not whether to commit a completed update. MICCAI page says no supplement was submitted; reviewers questioned overlap with TEGDA and limited novelty, while the author response argues SICE boundary scoring and RCL are task-specific additions. This is direct medical reliability prior art, not a candidate-update benefit gate.
 
 ### ReDi-FM — frozen foundation model as external teacher
 
-- Paper: https://ijcai.org/proceedings/2026/140
+- Paper: https://doi.org/10.24963/ijcai.2026/140 (IJCAI 2026 Main Track, pp. 1252–1260).
 - Code: https://github.com/M4cheal/ReDi-FM (revision `f91ad7d`).
-- The adapted target is ResUNet-34 or SegFormer-B0; SAM ViT-H is frozen. Source-model pseudo-labels generate structure-aware prompts; SAM outputs are selected by agreement with the source pseudo-label; uncertainty-driven hard distillation, class-balanced soft distillation, and a consensus-aware gate guide online updates.
-- **Difference:** this is SAM-guided adaptation of another model, not adaptation of SAM itself; its gate weights distillation rather than accepting / rejecting a completed update. It makes generic consensus-gating language insufficient as a novelty claim.
+- The adapted target is ResUNet-34 or SegFormer-B0; SAM ViT-H is frozen. Source pseudo-labels generate center/hard-point prompts; SAM candidates are selected by agreement with source predictions; uncertainty-driven hard distillation, class-balanced soft distillation, and a consensus-aware gate guide one online update per image.
+- **Label-access nuance:** the runner loads target masks for metrics, but the inspected prompt selection and distillation losses use source/SAM predictions, not GT. A label parameter is passed into one prompt helper but is unused. Thus the objective is label-free, but the public runner is not mask-blind.
+- **Difference:** this is SAM-guided adaptation of another model, not adaptation of SAM itself; its gate weights distillation rather than accepting/rejecting a completed update. Generic consensus-gating language is not novel.
 
 ### PEOA-CTA — dual reliability for parameter-efficient continual adaptation
 
