@@ -40,7 +40,7 @@ Record every completed finding and action in [RESEARCH_LOG.md](RESEARCH_LOG.md);
 
 ### 2. Lock the research gap
 
-- Compare the proposed claim clause-by-clause against direct prior art.
+- Compare the proposed claim clause-by-clause against direct prior art, with COQR fragmentation tested against both HA and paired per-case delta Dice/HD95.
 - Do not claim novelty for per-case selection, label-free quality estimation, uncertainty, calibration, or rollback alone.
 - Test whether paired per-case incremental `delta_dice` / `delta_hd95` prediction in a stateful SAM-TTA stream is materially distinct.
 - Keep the Evidence Sufficiency gate optional unless its incremental value is defensible.

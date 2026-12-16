@@ -18,7 +18,7 @@
 
 | Work | Main idea | Relation to this project |
 |---|---|---|
-| [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), arXiv:2609.20700 (2026; ICLR 2027 under review) | Prediction-fragmentation signal and episodic case-level router | Very high overlap; strongest direct comparator. HA is not global benefit, and review/rebuttal exposes transfer, calibration, and matched-random limits |
+| [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), arXiv:2609.20700 (2026; ICLR 2027 under review) | Post-step-1 fragmentation features route an episodic case to rollback, curtailed, or fuller adaptation | Very high overlap; strongest direct comparator. Predicts HA-level harm, not paired whole-case delta Dice/HD95; paper reports no signal predicts case-level Dice degradation (AUROC 0.37–0.56) |
 | [RALC](https://arxiv.org/abs/2611.28122), arXiv:2611.28122 (2026) | Calibration-based risk-controlled local adoption of segmentation updates | Relevant if we adopt local mask changes; different unit and application |
 | [EATA-C](https://doi.org/10.1109/TPAMI.2025.3560696), IEEE TPAMI 2025 | Sample selection, anti-forgetting, and uncertainty-calibrated TTA objective | Relevant calibrated-TTA baseline; changes adaptation objective rather than post-update quality gating |
 | [PATS: Prompt-Adaptive Test-Time Segmentation](https://github.com/AIPMLab/PATS) | SAM-based prompt refinement from predicted masks and predicted IoU | Relevant to prompt robustness; public protocol starts from perturbed GT-derived boxes |

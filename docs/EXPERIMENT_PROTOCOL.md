@@ -55,7 +55,7 @@ For each case, collect only signals available without its ground-truth mask at d
 
 The paired ground-truth `delta_dice` / `delta_hd95` may be used as a development target for analysis and evaluator training, but must not enter the online feature vector or final-test decision.
 
-Directly compare candidate signals against prediction-fragmentation statistics from [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700). Do not assume a learned evaluator is better than simple disagreement features.
+Directly compare candidate signals against the primary-paper prediction-fragmentation features from [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700): component count/change, disagreement ratio/change, and disagreement-region entropy. Evaluate prediction of both HA and paired per-case delta Dice/HD95 separately; the paper reports HA ranking but no useful case-level Dice-degradation prediction. Do not assume a learned evaluator is better than simple disagreement features.
 
 ## Phase D — Leakage-safe development
 

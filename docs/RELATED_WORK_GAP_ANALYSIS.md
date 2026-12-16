@@ -17,7 +17,7 @@ The initial idea—deciding whether a particular test case should keep a TTA upd
 
 **Setting and method:** episodic TTA resets to source weights on each case, performs an adaptation step, then uses prediction-fragmentation features (connected-component count, change in count, disagreement ratio, change in ratio, and disagreement-region entropy) to route the case to rollback, curtailed adaptation, or less restricted adaptation. Cut-points are fitted on a labeled holdout; the online decision itself uses predictions and no backward pass.
 
-**Target:** harmful accepted area (HA), the fraction of edited area whose error worsens. HA is a local edit-risk measure, not global per-case Dice / HD95 benefit. The paper's own conclusion is that risky adaptation is easier to identify than beneficial adaptation.
+**Target:** harmful accepted area (HA), the fraction of edited area whose error worsens. HA is a local edit-risk measure, not the paired whole-case change in Dice / HD95 relative to the pre-update state. Crucially, the primary paper reports that none of its tested signals predicts case-level Dice degradation (AUROC 0.37–0.56), while the signals rank HA-level harm (AUROC 0.62–0.72). This is the most important target distinction for our comparison.
 
 **What the primary paper reports:**
 - On the M&Ms design benchmark, the router reduces HA from 0.129 to 0.013 at a matched Dice / update budget; however, the evaluation split was visible during the design process, so the 90% headline is not an unbiased estimate of transfer.
@@ -25,6 +25,7 @@ The initial idea—deciding whether a particular test case should keep a TTA upd
 - The M&Ms calibration split has only 20 cases; bootstrap perturbation changes the assigned bucket for a median 15.2% of evaluation cases.
 - Under other adaptation objectives, matched-quota random routing reproduces 69–86% of the HA reduction; the incremental value of ranking is therefore limited in those settings.
 - The signal is sensitive to the geometry and scale of model edits. The paper reports a roughly 40× disagreement-scale difference between cardiac and fundus settings and states that absolute thresholds do not transfer without recalibration.
+- The primary paper reports no signal with useful AUROC for case-level Dice degradation (0.37–0.56); its stronger ranking result is for HA-level harm (0.62–0.72). At decision time the signal is label-free, but the thresholds and routing cut-points are fitted on labeled, per-domain holdouts. A rejected case still incurs the first probe update.
 
 **Review / author-response caveat:** the public ICLR 2027 discussion questions whether the signal ranks clinically meaningful voxel-level harm and whether the router improves over no adaptation in the cardiac setting. The author response does not establish a positive ranking advantage on the scorable voxel-level metric or a clear improvement over simply not adapting there. Treat these as scoped evidence limitations, not a universal disproof of the method.
 
@@ -35,11 +36,11 @@ The initial idea—deciding whether a particular test case should keep a TTA upd
 **Potentially differentiating dimensions to test—not novelty claims:**
 1. **Foundation-model target:** apply the controller to SAM-TTA itself; the paper explicitly lists keep-or-revert on test-time-adapted foundation segmenters as open. This alone is only an application extension.
 2. **Stateful online adaptation:** SAM-TTA carries LoRA, prompt-encoder, EMA-anchor, optimizer, scheduler, learnable input-transform, and running loss-normalization state across cases, unlike episodic source reset.
-3. **Paired global benefit:** predict per-case incremental `delta_dice` / `delta_hd95` relative to the current pre-case state, not only HA or absolute post-update accuracy.
+3. **Paired whole-case benefit:** predict per-case incremental `delta_dice_local` / `delta_hd95_local` relative to the current pre-case state, not only edited-area HA or absolute post-update accuracy.
 4. **Complete transactional rollback:** restore every mutable component and verify that rejected cases do not change later predictions.
 5. **Prompt-conditioned evaluation:** report oracle-prompt and genuinely prompt-independent protocols separately.
 
-A faithful fragmentation baseline remains mandatory. Compare at matched coverage, update count, and compute; include random matched-quota and no-adaptation controls. Report HA, Dice, HD95, coverage, and retained useful updates separately. HA=0 can be achieved by rejecting all updates.
+A faithful fragmentation baseline remains mandatory. Implement the source-vs-candidate features (component count/change, disagreement ratio/change, disagreement entropy) and compare them against the learned paired-benefit predictor at matched coverage, update count, and compute. Include random matched-quota and no-adaptation controls. Report HA, per-case paired delta Dice/HD95, global Dice/HD95, coverage, and retained useful updates separately. HA=0 can be achieved by rejecting all updates.
 
 ## Risk-controlled local adoption
 

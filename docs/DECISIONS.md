@@ -25,7 +25,7 @@ Keep paper-faithful oracle-box reproduction separate from any prompt-independent
 ## D-005 — Direct selective-TTA prior art
 Status: ACCEPTED
 
-Per-case TTA routing and rollback are already addressed by [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700). A generic per-case accept / reject gate is not a novelty claim. Prediction fragmentation must be implemented or reproduced as a direct comparator before proposing a learned evaluator.
+Per-case TTA routing and rollback are already addressed by [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700). Its primary paper predicts edited-area HA from post-step-1 fragmentation, but reports no signal predicts case-level Dice degradation (AUROC 0.37–0.56). A generic per-case accept / reject gate is not a novelty claim. Reproduce its fragmentation features as a direct comparator before proposing a learned evaluator.
 
 ## D-006 — Candidate contribution remains provisional
 Status: PROVISIONAL
@@ -136,3 +136,9 @@ AETTA estimates batch-level absolute accuracy of the current adapted classifier 
 Status: ACCEPTED AS A RESEARCH CONSTRAINT
 
 ToCoTTA uses source-classifier topology as a prior, structural monitor, and repair signal; its authors explicitly distinguish this from identifying harmful individual gradient updates and retain optimizer state during restoration. RMemSafe uses frozen-source normalized entropy to gate source anchoring and source-expert agreement, but cannot detect confidently wrong low-entropy sources. These works rule out novelty claims based only on topology monitoring, source-reliability gating, adaptive throttling, or parameter repair. The remaining candidate must be evaluated against the paired effect of an actual candidate SAM-TTA update and a complete state transaction.
+
+
+## D-024 — COQR's harm target is not paired whole-case benefit
+Status: VERIFIED FROM PRIMARY PAPER
+
+The COQR paper uses post-step-1 prediction-fragmentation features to route episodic cases and predicts edited-area harmful accepted area (HA). It explicitly reports no tested signal predicts case-level Dice degradation (AUROC 0.37–0.56), despite stronger HA-harm ranking (AUROC 0.62–0.72). The project target remains paired per-case delta Dice / delta HD95 relative to the current pre-update state. This distinction is testable, not a novelty claim by itself; a matched fragmentation baseline is mandatory.
