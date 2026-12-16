@@ -78,7 +78,7 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 - **2026-12-16:** Phase 1 source review started; this file established as the single compact record.
 - **2026-12-16:** Added and audited COQR, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA+, SAM-TTA, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, and Reliability-Gated TTA, ToCoTTA, and RMemSafe.
 - **2026-12-16:** Corrected COQR interpretation using the ICLR 2027 review / author-response discussion; confirmed SAM-TTA oracle prompt path; recorded TACT parameter-only reset and incomplete optimizer/memory rollback.
-- **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh).
+- **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh), ca5e286 (compact log), 0f15124 (ToCoTTA / RMemSafe), ee5db77 (review-plan refresh).
 
 **Next within Phase 1:**
 1. Verify PEOA-CTA brain-tumour paper protocol / supplement; public code only covers OPTIC.
