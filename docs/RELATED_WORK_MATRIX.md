@@ -91,3 +91,14 @@ This is **not a novelty claim**. It is a working hypothesis to test against full
 | [MedSAM latent-refinement TTA](https://openaccess.thecvf.com/content/ICCV2025/papers/Chen_Test-time_Adaptation_for_Foundation_Medical_Segmentation_Model_Without_Parametric_Updates_ICCV_2025_paper.pdf) | Foundation medical segmentation; prompt-conditioned | Refines latent embeddings with latent-CRF and entropy losses while model weights remain frozen | Foundation-model TTA and prompt perturbation evaluation | No per-case reliability controller or weight-update transaction. | **Foundation-model comparator** |
 | [PTEA](https://openaccess.thecvf.com/content/ICCV2025/papers/Zhang_Progressive_Test_Time_Energy_Adaptation_for_Medical_Image_Segmentation_ICCV_2025_paper.pdf) | Progressive medical segmentation TTA | Source-trained patch-level shape-energy model identifies implausible regions and drives adaptation | Shape/OOD signal as a test-time quality cue | Not a calibrated per-case update-benefit predictor. | **Adjacent** |
 | [Uncertainty as Risk](https://doi.org/10.1016/j.media.2026.104291) · [code](https://github.com/Xingchao003/EviRisk-Seg) | Medical segmentation; pixel / region | Evidential prediction head, error-aligned uncertainty calibration, validation-set high-risk threshold | Calibrated uncertainty aligned to segmentation error and reference-free high-risk prompts | Uses labeled masks for training and validation; not a TTA adaptation-selection method. | **Risk-calibration adjacent** |
+
+## Final bounded-source follow-up (2026-12-16)
+
+| Work | Verified / limitation | Meeting use |
+|---|---|---|
+| PEOA-CTA | [Publisher preview](https://www.sciencedirect.com/science/article/abs/pii/S1566253526001351): +6.3% is a relative Dice gain; full brain-tumor protocol not accessible | Cite adapter/pseudo-label mechanism; do not claim a reproduced brain-tumor result |
+| TEGDA vs TEGDA+ | [MICCAI 2025 DOI](https://doi.org/10.1007/978-3-032-04978-0_60) applies to TEGDA only; [TEGDA+ code](https://github.com/HiLab-git/TEGDAplus) still lacks a verified independent journal citation | Separate citations; no invented venue |
+| PATS | [Official code/README](https://github.com/AIPMLab/PATS) documents shared perturbed box protocol; primary paper identity unresolved | Oracle-prompt comparator only until independent prompts verified |
+| OASIS-TTA | [Publisher search preview](https://www.sciencedirect.com/science/article/pii/S1566253526008985) describes multimodal recovery, regional adaptation, and source-informed fusion for brain tumor segmentation; full article unavailable in this pass | Adjacent screening only, not a fully audited comparator |
+
+Full PEOA/TEGDA+ author follow-ups and unresolved EATA-C/PATS parity remain open; neither failed access nor missing code proves novelty. See [research log](RESEARCH_LOG.md).

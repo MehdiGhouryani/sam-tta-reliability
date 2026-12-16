@@ -3,8 +3,8 @@
 > **Single compact record** of verified findings, code audits, decisions, and next actions. Detailed comparisons live in [RELATED_WORK_MATRIX](RELATED_WORK_MATRIX.md) and [RELATED_WORK_GAP_ANALYSIS](RELATED_WORK_GAP_ANALYSIS.md).
 
 **Updated:** 2026-12-16  
-**Phase:** 1 — prior-art investigation  
-**Status:** In progress. No defensible novelty claim is established.
+**Phase:** 1 — research and solution (three-stage roadmap)  
+**Status:** Research positioning prepared for discussion; source and empirical limitations remain. No validated novelty claim.
 
 ## 1. Scope and rules
 
@@ -130,10 +130,13 @@ This must outperform COQR fragmentation, GAIN-style prediction correction, TACT-
 - **2026-12-16:** ReGA reproduction feasibility check found the README run path is wrong and its advertised source/adapted checkpoints are absent from the public tree; reproduction is blocked pending assets or source retraining.
 - **Commits:** 4a0a1b9 (initial log), bd97919 (third-pass comparator map), 830acd8 (proposal / decision refresh), ca5e286 (compact log), 0f15124 (ToCoTTA / RMemSafe), ee5db77 (review-plan refresh), 3d324e4 (PEOA-CTA code and Brain Tumor protocol audit), 85b44b6 (ToCoTTA / RMemSafe / GAIN / Forecasting audit), 6dd28ec (AETTA citation fix), f2d7202 (source-link polish), 6d1971e (COQR full-text target audit), e1b6a6e (COQR HA calibration boundary), 2f5ea30 (ReGA/ReDi-FM/TACT/HD-TTA/EviATTA source-code audit), 11e3e2a (ReGA reproduction blockers), 675b949 (ReGA comparator matrix update).
 
-**Next within Phase 1:**
-1. Obtain the full PEOA-CTA article/supplement or author clarification for the Brain Tumor dataset, split, modalities, stream, and +6.3% metric; do not infer these from the BraTS citation or the separate STTA repo.
-2. ReGA reproduction is blocked until its missing source/adapted checkpoints are obtained or the source model is retrained; fix the README path and pool M=10 mismatch before any reproduction claim. Keep ReDi-FM as a scoped comparator rather than a full reproduction because SAM is a frozen teacher and the adapted target is ResUNet/SegFormer.
-3. Ask the TEGDA+ authors for the journal DOI/citation or a public manuscript; the official README and targeted title searches do not establish a citable journal record. The MICCAI 2025 TEGDA supplement was explicitly not submitted and AETTA paper/code reset parity is complete.
-4. Freeze one falsifiable gap statement and disconfirming outcomes.
 
-**Phase 1 exit:** source-backed comparison of all direct comparators, explicit counter-evidence, a defensible gap (or a decision to change it), and a supervisor-ready summary. No five-arm experiment or benefit-model training before this gate.
+### Bounded research closure / handover (2026-12-16)
+
+- PEOA-CTA: [publisher preview](https://www.sciencedirect.com/science/article/abs/pii/S1566253526001351) explicitly reports **relative** +6.3% Dice for brain tumor, not a +6.3 percentage-point change. Full text is restricted to organization access/purchase; accessible dataset snippet only covers OD/OC. Protocol and denominator remain unresolved. Request full paper / author reply; no further speculative searches required for the meeting.
+- TEGDA: [Springer primary record](https://link.springer.com/chapter/10.1007/978-3-032-04978-0_60) confirms DOI **10.1007/978-3-032-04978-0_60**, MICCAI 2025, LNCS 15965, pp. 628–637. This DOI is **not** TEGDA+. Exact-title search and [extended code](https://github.com/HiLab-git/TEGDAplus) do not resolve the extended-version citation. Request DOI or manuscript from authors; code remains a separate cited artifact.
+- PATS: [official README](https://github.com/AIPMLab/PATS) confirms PAL/E-SBCT and shared perturbed boxes; independent paper record remains unverified. Do not present it as a Track B solution.
+- Additional screening: [OASIS-TTA](https://www.sciencedirect.com/science/article/pii/S1566253526008985) studies missing-modality continual brain tumor segmentation using modality recovery, region-weighted adaptation and source-informed output fusion. Search preview only; full page could not be opened. Adjacent prior art, not evidence of an identical controller or absence thereof.
+- ReGA remains blocked; do not attempt full training/reproduction for this milestone. ReDi-FM is a conceptual/feature-level comparison only. Unresolved sources, EATA-C full segmentation parity and future prior art remain explicitly open in the evidence matrix.
+- The [method note](PROPOSED_METHOD_V1.md) now defines falsifying outcomes, matched controls, and uncertainty boundaries. Proceed to limited prototype readiness without treating the proposed gap as a proven contribution.
+- Consolidated the execution queue into three stages for the supervisor milestone; preserved specialist evidence and original baseline records.

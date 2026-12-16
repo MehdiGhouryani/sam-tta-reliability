@@ -151,3 +151,17 @@ The following components are already explicit in recent work:
 - **Evidential uncertainty for medical SAM:** EviATTA, but with sparse test annotations and GT-derived initial boxes.
 
 Therefore Stage 1 is optional: retain Evidence Sufficiency only if it adds measurable value beyond these signals and a simple support/coverage baseline. Stage 2 must predict the benefit of an **actual candidate SAM-TTA model update**, not merely the value of a prediction correction. Full state rollback must include optimizer moments and persistent memory, not only model weights.
+
+## 10. Falsifiable decision criteria for supervisor approval
+
+**Candidate hypothesis:** information from paired pre-update and candidate SAM-TTA predictions and update dynamics can distinguish beneficial from harmful actual model updates relative to the current stream state, sufficiently to improve the empirical risk–coverage trade-off of complete commit/rollback over simple controllers. This is a testable objective, not a first-ever claim.
+
+| Question | Pre-specified later comparison | Disconfirming outcome |
+|---|---|---|
+| Can the evidence rank actual paired benefit? | Held-out independent-group sign-of-local-Dice-change AUROC plus paired Dice/HD95 prediction error against fragmentation, predicted-IoU/disagreement and absolute-quality estimates | No improvement over simple baselines; no meaningful ranking beyond chance |
+| Does accepting updates improve safety at useful coverage? | Compare harmful-accepted fraction among accepted cases, useful-retained fraction among useful trials, net Dice/HD95 and runtime at the same nonzero acceptance quotas (proposed 25/50/75%) with random matched-quota, COQR-style, standard adaptation and frozen source | No reliable gain over matched-quota controls, or worse segmentation/compute without a defensible trade-off; reject-all is trivial |
+| Does support gating add value? | Full versus benefit-only and evidence-only; compare matched coverage, compute and group-paired intervals | No reproducible incremental improvement: remove Gate 1 |
+| Does rollback work? | Forced reject vs no-trial control, full state digest and subsequent prediction; force accept and verify candidate selection | Any unexplained state or subsequent output mismatch: no deployment claim |
+| Is a risk bound valid? | Frozen group calibration, joint metric coverage and risk–coverage on untouched groups | Too few groups, exchangeability failure, closed-loop shift, or poor empirical coverage: report descriptive results only |
+
+These operating points and failure conditions are proposed for the meeting, not tuned on CVC or approved thresholds. Final statistical margins, seeds, resampling units, and sample-size targets must be fixed with supervisor approval before any held-out evaluation. Simultaneous group interval coverage is not conditional risk among selected updates; stateful cross-group adaptation may invalidate group exchangeability even with disjoint images. Evaluate under an explicit group-reset or pre-specified independent-stream protocol, or justify the sequential statistical assumptions; never equate nominal coverage with clinical safety.

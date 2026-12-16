@@ -1,6 +1,6 @@
 # Supervisor meeting preparation
 
-> **Active milestone:** prepare exactly the deliverables requested in the supervisor's latest message. This plan is the current work queue; the main roadmap links here.
+> **Active milestone:** prepare exactly the deliverables requested in the supervisor's latest message. The [roadmap](ROADMAP.md) is the only execution queue. This document defines scope and acceptance criteria.
 
 ## Immediate objective
 
@@ -60,14 +60,11 @@ The report must contain: problem and motivation; closest prior work and comparis
 
 ## Ordered work sequence
 
-1. **Source verification:** inspect the full papers and supplements for COQR, GAIN, Forecasting, Feature-Space Consistency, TACT, EviATTA, Reliability-Gated TTA, HD-TTA, ReGA, ReDi-FM, PEOA-CTA, AETTA, TEGDA/TEGDA+, MORPHEUS, action-identifiability, RALC, EATA-C, SicTTA, CertainTTA, Monitoring Risks in TTA, PATS, and SAM-TTA. Record exact bibliographic details, task setting, decision unit, evidence signals, label use, calibration, results, limitations, and official-code revision. Mark claims unverified until checked.
-2. **Comparison and gap:** update [RELATED_WORK_MATRIX.md](RELATED_WORK_MATRIX.md) from primary-source evidence; classify direct versus adjacent work; compare what each method predicts and what it can accept / reject / restore. Write one falsifiable gap statement and explicitly state what would disprove it.
-3. **Method specification:** define the paired per-case benefit target, test-time-only features, evidence-support test, calibration data and grouping assumptions, transaction state, and rollback semantics. Treat Evidence Sufficiency as optional until its added value is demonstrated.
-4. **Prototype readiness:** pin and verify the upstream environment and checkpoint; check install and all tests; prepare one authorized development image with a genuinely independent Track B prompt; run forced reject and forced accept separately only when prerequisites exist; inspect artifacts and full-state restoration. If a valid Track B case is unavailable, record the blocker rather than substituting Ground Truth.
-5. **Meeting report:** fill [MEETING_REPORT_TEMPLATE.md](MEETING_REPORT_TEMPLATE.md) using only verified source claims and actual run records. Include the comparison, provisional gap, proposed method, current code status, limitations, and concise questions for the supervisor.
-6. **Meeting gate:** present the report and demo; request the supervisor's decision on the gap, the role of Evidence Sufficiency, prompt protocol, and whether to proceed to the earlier five-arm feasibility study.
+1. **Research and solution:** source verification, matched comparator analysis, falsifiable gap and method specification (deliverables A–C).
+2. **Runnable prototype:** pinned-runtime prerequisites, unit checks, authorized independent-prompt case, separate forced accept/reject, output and restoration checks (D).
+3. **Supervisor package:** final report, demo instructions, evidence and limitations, repository review; obtain supervisor decision before the later feasibility study (E).
 
-**Completion rule:** each phase closes only when its document or code artifact is committed and its acceptance evidence is recorded.
+See [ROADMAP.md](ROADMAP.md) for live status. Completion requires committed artifacts and validation evidence; unavailable sources/runtimes are blockers, not passed checks.
 
 ## Explicitly out of scope for this milestone
 
