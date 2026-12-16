@@ -1,88 +1,81 @@
 # SAM-TTA Reliability
 
-Research project on reliability-aware and risk-controlled test-time adaptation (TTA) for SAM-based medical image segmentation.
+Reliability-aware, risk-controlled test-time adaptation for SAM-based medical image segmentation.
 
-**Repository status:** research setup / feasibility study. A tested transactional controller foundation exists; live runner integration, predictor training, and experimental effectiveness remain unverified.
+**Current project state and the single next action:** [Project roadmap](docs/ROADMAP.md).
+
+## Start here
+
+| Document | Purpose |
+|---|---|
+| [Project roadmap](docs/ROADMAP.md) | Current status, blockers, ordered actions, compact change log |
+| [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md) | Fixed research scope and mandatory five-arm study |
+| [Experiment protocol](docs/EXPERIMENT_PROTOCOL.md) | Leakage-safe data roles, prompts, arms, and metrics |
+| [Research decisions](docs/DECISIONS.md) | Accepted decisions and unresolved questions |
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Research question and candidate method |
+| [Related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md) | Prior art and provisional research gap |
+| [Supervisor meeting brief](docs/MEETING_REPORT.md) | Historical snapshot from 15 December 2026 |
 
 ## Research question
 
-Can a controller for a **stateful online SAM-TTA stream** estimate the per-case change in segmentation quality and selectively commit or rollback an adaptation update, with calibrated risk–coverage behaviour?
+Can a controller predict the **incremental per-case effect** of a stateful SAM-TTA update and safely commit or roll it back, using only test-time information?
 
-The target outcomes under study are paired per-case `delta_dice` and `delta_hd95`. This is a hypothesis to test, not an established capability.
+The candidate method has two independently testable components:
 
-## Important protocol distinction
+1. **Evidence Sufficiency:** reject cases outside a validated evidence region.
+2. **Calibrated Benefit Prediction:** accept an update only when its predicted incremental benefit is sufficiently reliable.
 
-The archived CVC-ColonDB benchmark uses **oracle bounding boxes derived from the test ground-truth masks**. This is explicitly stated in the SAM-TTA paper and confirmed in its official code. The adaptation losses are unsupervised with respect to the target mask, but the prompt is not label-independent.
+The value of the first gate and the novelty of the combined method remain hypotheses.
 
-We therefore keep two tracks separate:
+## Existing CVC evidence — exploratory only
 
-1. **Paper-faithful oracle-box reproduction:** reproduce the published benchmark and study adaptation reliability conditional on an oracle target-location prompt.
-2. **Prompt-independent evaluation:** use a separately specified image-only or user-supplied prompt protocol that does not derive prompts from test masks. This is a different experiment and requires all methods to share the same prompt source.
+Recovered outputs from the archived Kaggle run (not a fresh execution):
 
-See [Prompt provenance audit](docs/PROMPT_PROVENANCE_AUDIT.md).
+| Measure | Result |
+|---|---:|
+| Cases | 266 |
+| Source SAM Dice | 86.61 |
+| SAM-TTA Dice, mean across 3 seeds | 89.12 |
+| Mean gain | +2.51 points |
+| Cases with negative mean Dice change | 57 (21.4%) |
+| Cases worse in all 3 seeds | 49 (18.4%) |
+| Documented video-sequence groups | 15 |
 
-## Research novelty status
+**Critical caveats:** the archived run uses Ground-Truth-derived oracle boxes (Track A); all 15 CVC sequences were used in exploratory analysis. CVC is development evidence, not an untouched confirmatory test. See [CVC results](docs/CVC_PER_CASE_RESULTS.md), [prompt audit](docs/PROMPT_PROVENANCE_AUDIT.md), and [sequence audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md).
 
-Recent work, especially [Should This Case Be Adapted?](https://arxiv.org/abs/2609.20700), already studies per-case TTA routing, rollback, and label-free decision-time signals. A generic per-case accept/reject gate is therefore not a sufficient novelty claim.
+## Implementation boundary
 
-The current candidate distinction is **quality-change prediction and transactional rollback in a stateful online SAM-TTA stream**, evaluated against prediction-fragmentation routing and other selective-TTA baselines. This is still unproven. See [Related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md).
+Implemented and unit-tested foundations include transactional state capture / rollback, the two-gate decision interface, mask-blind manifest validation, Track B image loading and prompt-coordinate conversion, prediction-only features, and a single-case SAM-TTA adapter.
 
-## Existing baseline evidence
+**Not yet verified:** execution against the real pinned Fabric / checkpoint / dataset, replacement of the upstream `train_sam` stream loop, a trained benefit predictor, project-data calibration, and the five-arm experiment. Passing unit tests is not evidence of research effectiveness.
 
-The supplied `BASELINE-.rar` archive was inspected. Its recorded outputs are summarized in [Baseline audit](docs/BASELINE_AUDIT.md); these are **archived notebook outputs**, not fresh runs from this repository.
+Latest recorded CI: [run #343](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/runs/49435503112) — successful. The current roadmap records the verified test count and commit.
 
-- CVC-ColonDB: 266 official image-mask pairs; three SAM-TTA seeds (0, 1, 2). Archived native 2-D Dice: Source 86.6106; SAM-TTA 89.1237 ± 0.1484. The recovered output shows 57/266 cases (21.4%) worsened by mean Dice across three seeds. The upstream CSV has no group column, but the published CVC README maps all 266 numeric frame IDs to 15 video sequences; sequence IDs are now attached to the per-case CSV. Patient IDs are not independently verified. The oracle-box prompt is GT-derived. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md) and [sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md). The separate 1024-padded metric path must not be mixed with native 2-D metrics.
-- Pancreas: one archived 1,000-case CSV-order run reports 742 improved and 258 worsened Dice cases after adaptation. This is motivation, not evidence of the CVC harm rate.
+## Non-negotiable rules
 
-The archived SAM ViT-B checkpoint hash is independently corroborated against multiple copies of the official `sam_vit_b_01ec64.pth` file. A separate code–paper audit identified an SBCT learning-rate discrepancy (pinned code 0.1 versus paper 0.01); see [Code–paper parity audit](docs/CODE_PAPER_PARITY.md).
+- No test Ground Truth in prompts, online features, calibration decisions, thresholds, or model selection.
+- Keep oracle-prompt reproduction (Track A) separate from prompt-independent evaluation (Track B).
+- All five required arms must share cases, prompts, preprocessing, initialization, and stream order.
+- Split by independent patient / volume / acquisition / video-sequence groups.
+- CVC remains exploratory; verify authorized labels and grouping before choosing a confirmatory set.
+- Report per-case harm, useful updates retained, coverage, calibration, Dice / HD95, and compute—not aggregate Dice alone.
+- Do not claim validated risk control or novelty before the controlled experiment.
 
-## CVC feasibility status
+## Repository layout
 
-CVC-ColonDB sequence grouping is now mapped from the published 380-frame README to 15 video sequences. The current 266-case cohort has already been used for exploratory per-case and loss-signal analysis across all 15 groups, so it is development evidence, not an untouched confirmatory test. The paper-faithful baseline uses GT-derived oracle boxes and remains a separate Track A diagnostic; a prompt-independent Track B is still required. REFUGE T is only a conditional confirmatory candidate: the official challenge page does not establish public T-mask access, and third-party listings of Test-GT archives need provenance verification. The prior EviATTA notebook did not load T, but its labels must be verified before any scored confirmatory claim. See [CVC feasibility audit](docs/CVC_FEASIBILITY_AUDIT.md), [sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), and [grouping tool](scripts/audit_cvc_grouping.py).
+- `docs/` — research specifications, audits, decisions, and reports
+- `src/samtta_reliability/` — reusable controller and inference code
+- `configs/` — experiment configurations
+- `scripts/` — audit and execution tools
+- `tests/` — automated tests
+- `results/` — compact derived results only
+- `notebooks/` — baseline notebook inventory and future experiments
 
-## Implemented research utilities
+## Run unit tests
 
-- [Per-case CVC export merger](docs/BASELINE_EXPORT.md): combines E0 and seed CSVs while enforcing exact case order and complete metrics.
-- [Controller execution specification](docs/CONTROLLER_EXECUTION_SPEC.md): defines temporary trial updates, incremental benefit targets, two-stage decisions, and exact rollback requirements.
-- [Pinned SAM-TTA runner integration map](docs/SAMTTA_RUNNER_INTEGRATION.md): records the exact upstream insertion points and mandatory synthetic rollback checks.
-- [Group-level calibration design](docs/CALIBRATION_DESIGN.md): implements finite-sample group-conformal bounds and documents why the small CVC sequence count cannot support a finite 90% interval with only three calibration groups.
-- **Mask-blind inference contract:** `src/samtta_reliability/inference.py` rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance; scalar feature vectors are checked for GT / target / oracle aliases. `load_unlabeled_manifest()` validates the strict image-only Track B JSONL schema, including safe relative image paths, image dimensions, and original-pixel prompt coordinates; `transform_prompt_to_sam_canvas()` maps prompts to the pinned SAM resize-and-pad canvas. `TrackBManifestDataset` loads only RGB images, verifies their dimensions, and emits SAM-ready box / point prompts. The CLI can verify image existence and dimensions.
-- **Transactional prediction controller:** `src/samtta_reliability/controller.py` keeps pre-update and candidate predictions inside the trial, gives the decision callback only validated unlabeled features, and deploys the correct prediction after commit / rollback.
-- **Prediction-only feature builder:** `src/samtta_reliability/features.py` derives disagreement, fragmentation, entropy, and predicted-IoU deltas from prediction pairs without accepting Ground Truth.
-- **SAM-TTA transaction adapter:** `src/samtta_reliability/samtta_adapter.py` enforces a complete registry for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; it also normalizes the upstream running `w_max` tensor and guards its zero denominator.
-- **Single-case runner adapter:** `src/samtta_reliability/runner.py` executes the pinned unsupervised loss / optimizer / EMA sequence inside the transaction and returns the selected mask plus matched evaluation-mode pre-update / candidate predictions and validated unlabeled features for separate offline scoring. `scripts/run_track_b_smoke.py` runs a one-case accept / reject check against the real upstream model and verifies rollback state hashes; it protects previous outputs unless `--overwrite` is explicit. The upstream `train_sam` loop is not yet replaced.
-- **Installable package:** `pip install -e .` exposes the controller foundations to the separate pinned SAM-TTA environment.
-- [Prediction-fragmentation extractor](docs/FRAGMENTATION_BASELINE.md): computes disagreement ratio, component statistics, trajectory deltas, and optional disagreement-region entropy.
-- **Offline HA evaluator:** computes harmful accepted area from source / adapted masks and ground truth. HA is strictly an offline outcome, never an online feature.
-- [Per-case analysis CLI](docs/ANALYSIS_SCHEMA.md): computes paired Dice / HD95 effects and case-level harmful / useful / neutral summaries.
+```bash
+python -m pip install -e . --no-deps
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
 
-The fragmentation extractor is a transparent reference implementation; exact parity with the COQR paper's component conventions is not yet claimed. The two-gate decision policy, expanded transaction snapshot / restore, SAM-TTA state registry adapter, single-case runner, transactional prediction selector, prediction-only feature builder, and group-conformal calibrator are implemented and unit-tested. These components are connected in the single-case adapter but the upstream `train_sam` stream loop has not yet been replaced; live Fabric rollback, predictor training, and experimental effectiveness remain unverified.
-
-## Repository map
-
-- `docs/`: research question, protocol, literature review, decisions, and reports.
-- `notebooks/`: original baselines and new experiment notebooks.
-- `src/`: reusable implementation.
-- `configs/`: versioned experiment configurations.
-- `scripts/`: reproducible command-line entry points.
-- `tests/`: unit and protocol tests.
-- `results/`: small, reproducible summaries and figures only.
-
-## Non-negotiable evaluation rules
-
-- No test mask may enter controller features, calibration, thresholds, model selection, or online decisions.
-- Mark oracle-prompt and prompt-independent results separately; never call the oracle-box track fully annotation-free.
-- Split evaluator-training, calibration, and final-test groups by patient / volume / acquisition group wherever identifiers permit.
-- Keep baselines, checkpoints, preprocessing, stream order, and metric definitions traceable and frozen.
-- Report per-case effects, risk–coverage, calibration, accepted harmful updates, retained useful updates, and runtime—not only aggregate Dice.
-- Preserve original baseline artifacts and never commit datasets, patient images, model weights, or credentials.
-
-## Current milestone
-
-**M3 — CVC exploratory feasibility complete.** The archived baseline shows aggregate improvement alongside 21.4% image-level Dice degradation. All 266 cases map to 15 video sequences. The primary confirmatory experiment remains blocked by GT-derived oracle prompts, reuse of the full CVC cohort for exploration, and the need to audit an untouched dataset.
-
-See [controller execution specification](docs/CONTROLLER_EXECUTION_SPEC.md), [dataset readiness matrix](docs/DATASET_READINESS_MATRIX.md), [REFUGE prior-run audit](docs/REFUGE_PRIOR_RUN_AUDIT.md), [proposed method v1](docs/PROPOSED_METHOD_V1.md), [related-work gap analysis](docs/RELATED_WORK_GAP_ANALYSIS.md), [CVC per-case results](docs/CVC_PER_CASE_RESULTS.md), [CVC sequence-group audit](docs/CVC_SEQUENCE_GROUP_AUDIT.md), [sequence-level outcomes](results/cvc_sequence_group_summary.csv), [Professor requirements](docs/PROFESSOR_REQUIREMENTS.md), [Project roadmap](docs/ROADMAP.md), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), and [decisions](docs/DECISIONS.md).
-
-## Status language
-
-Use **observed in archived notebook output**, **reproduced**, **verified**, and **hypothesis** precisely. A result is not reproduced merely because it appears in a saved notebook.
+Datasets, patient images, checkpoints, raw run archives, and credentials must remain outside Git.

@@ -1,5 +1,7 @@
 # Supervisor meeting brief — 15 December 2026
 
+> Historical meeting snapshot. For the live project state, blockers, and next action, see [the project roadmap](ROADMAP.md).
+
 ## Objective
 
 Test whether a controller can reject harmful SAM-TTA updates without discarding too many useful updates. The required method remains:

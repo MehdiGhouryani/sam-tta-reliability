@@ -1,135 +1,103 @@
-# Project roadmap
+# Project control & roadmap
 
-Status labels: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `DONE`. A stage is not complete until its outputs and validation evidence are committed.
+> **Single source of truth for execution.** Update this file after each meaningful action. Keep the log to one line per action; keep technical detail in the linked specialist documents.
 
-## M0 — Repository and evidence preservation
-Status: IN PROGRESS
+## Objective
 
-- [x] Create the GitHub repository.
-- [x] Initialize research scope and protocol documents.
-- [x] Add minimal package metadata for editable installation into the pinned SAM-TTA environment.
-- [x] Inspect the supplied baseline archive and record its file inventory / hashes.
-- [ ] Import the three original notebooks byte-for-byte into `notebooks/baselines/`.
-- [ ] Add a reproducibility manifest for checkpoint hashes, source revisions, runtime, and data-list hashes.
+Prove whether a leakage-safe controller can prevent harmful **incremental SAM-TTA updates** while retaining useful updates, with measurable calibration and acceptable overhead.
 
-Exit condition: all original artifacts needed to reproduce prior runs are preserved or explicitly listed as unavailable.
+## Current snapshot
 
-## M1 — Baseline and prompt-provenance audit
-Status: IN PROGRESS
+- **Branch:** `main`
+- **Last reviewed commit:** `092db559`
+- **Latest CI:** run [#343](https://github.com/MehdiGhouryani/sam-tta-reliability/actions/runs/49435503112) — success; 129 tests recorded.
+- **Research state:** CVC exploratory analysis complete; controller foundations implemented; real runtime integration and experimental effectiveness are not yet verified.
+- **Active phase:** single-case integration proof-of-concept.
 
-- [x] Verify CVC prompt provenance against the pinned upstream loader and paper.
-- [x] Confirm that both upstream box and point prompts are GT-derived in the archived protocol.
-- [x] Separate oracle-box reproduction from prompt-independent evaluation.
-- [x] Corroborate the recorded SAM ViT-B checkpoint SHA-256 against independent copies of the official checkpoint.
-- [x] Audit the selected config and identify the SBCT learning-rate discrepancy with the paper.
-- [x] Add a strict per-case export / merge path for the archived notebook outputs.
-- [ ] Reconcile source-only Dice and HD95 metric-definition gaps against the paper.
-- [ ] Re-run or independently validate source SAM and SAM-TTA on the frozen CVC stream.
-- [ ] Export aligned per-case source and post-adaptation predictions / metrics.
-- [x] Map all 266 CVC frame IDs to 15 documented video-sequence groups; keep sequence IDs distinct from unverified patient IDs.
+## Fixed research constraints
 
-Exit condition: trusted per-case CVC tables with protocol, metric, and independence caveats resolved or documented.
+1. The controller and online inference path must never read test masks or GT-derived prompts.
+2. Keep paper-faithful oracle-box reproduction (**Track A**) separate from prompt-independent inference (**Track B**).
+3. All five arms must use the same cases, prompt source, preprocessing, initialization, and stream order.
+4. Split Train / Calibration / Test by independent patient, volume, or acquisition groups. Keep support-gate and benefit calibration groups separate where required by the sequential calibration design.
+5. Required arms: **SAM**, **SAM-TTA**, **Evidence-only**, **Benefit-only**, **Full method**.
+6. Gate 1 is optional: remove it if it adds no measurable value over Gate 2 and direct baselines.
+7. No claim of validated risk control or novelty without held-out experimental evidence.
 
-## M2 — Literature review and novelty analysis
-Status: IN PROGRESS
+Source of requirements: [Professor requirements](PROFESSOR_REQUIREMENTS.md) · [Experiment protocol](EXPERIMENT_PROTOCOL.md) · [Research decisions](DECISIONS.md).
 
-- [x] Read the SAM-TTA paper's prompt, CVC results, and implementation-details sections.
-- [x] Screen EATA-C and direct selective-TTA / risk-control prior art.
-- [x] Read the main method, signal definitions, controller, and limitations of prediction-fragmentation routing.
-- [x] Identify prediction-fragmentation routing as a direct overlap and required comparator.
-- [x] Inspect PATS's public PAL and box-generation code; verify its initial oracle-box dependency.
-- [ ] Verify latest versions / venue status and complete remaining full supplements.
-- [ ] Complete a source-backed comparison matrix and revise the research question if needed.
+## Verified work
 
-Exit condition: a defensible, narrowly stated research hypothesis with direct baselines and explicit limits.
+- [x] Recovered and validated the archived CVC source + three-seed per-case exports (266 aligned cases).
+- [x] Measured 57/266 cases with negative mean Dice change; 49/266 worsened in all three seeds.
+- [x] Mapped all 266 cases to 15 documented video sequences; patient identity is not independently verified.
+- [x] Confirmed archived CVC prompts are GT-derived oracle boxes; separated Track A from Track B.
+- [x] Implemented controller, transaction / rollback primitives, SAM-TTA state registry, mask-blind input contract, Track B manifest / image adapter, prediction-only features, and single-case runner.
+- [x] Added CVC analysis artifacts, audit tools, experiment specifications, and related-work review.
+- [x] Latest recorded GitHub Actions run passed (129 tests).
 
-## M3 — CVC-ColonDB exploratory feasibility / confirmatory protocol
-Status: EXPLORATORY BASELINE COMPLETE; confirmatory five-arm study blocked by prompt and untouched-test requirements
+## Open blockers
 
-- [x] Select CVC-ColonDB as the first feasibility candidate.
-- [x] Inspect the archived CVC notebook and confirm its historical E0 + three-seed run completed.
-- [x] Recover the Kaggle output ZIP and validate all four aligned 266-row per-case CSVs.
-- [x] Quantify image-level harm / benefit: 57/266 cases (21.4%) have negative mean Dice change across three seeds; 49/266 worsen in all three.
-- [x] Screen logged adaptation losses as exploratory candidate signals; no threshold or calibration selected.
-- [x] Add per-case effects CSV, aggregate JSON, and [CVC per-case report](CVC_PER_CASE_RESULTS.md).
-- [x] Extend the grouping auditor to detect exact duplicate image-mask pairs and identical-image / different-mask cases.
-- [ ] Review repeated image-mask pairs and resolve same-image / different-mask cases (108/139 and 276/289).
-- [x] Recover documented frame-number-to-video-sequence mapping for the 380-image CVC release and assign all 266 cases to 15 groups.
-- [x] Record sequence-level outcome counts and identify the small effective group count (15 sequences).
-- [x] Mark all 266 CVC cases as exploratory development evidence because every sequence was included in the full-cohort outcome / signal screen.
-- [x] Implement a strict image-only Track B JSONL manifest loader with safe relative paths, image dimensions, and original-pixel prompt coordinates.
-- [x] Add exact ResizeLongestSide + center-pad prompt coordinate conversion and CLI checks for image existence / dimensions.
-- [x] Add an image-only Track B dataset adapter that checks actual RGB image dimensions and emits SAM-compatible box / point prompt tensors.
-- [ ] Freeze a prompt source independent of test Ground Truth; retain the oracle-box experiment as Track A only. The pinned test loaders currently derive boxes / points from GT masks.
-- [x] Implement the single-case runner export of pre-update / candidate predictions and validated unlabeled features; historical baseline output still has no prediction masks (`keep_predictions=false`).
-- [x] Inspect the archived REFUGE EviATTA notebook: it used 400 Zeiss + 400 Canon validation cases, not the official T test subset; document the prior-run limitation.
-- [ ] Verify whether authorized ground-truth masks exist for the official REFUGE 400-case T subset; third-party archive listings alone are insufficient. Audit subject / paired-eye split provenance.
-- [ ] Implement a SAM-TTA REFUGE data adapter; the pinned upstream SAM-TTA repo has no REFUGE loader.
-- [ ] Freeze the prompt-independent source shared by all five methods.
-- [ ] Freeze a group-disjoint Train / Calibration / Test protocol on an untouched dataset before inspecting its final-test labels.
-- [ ] Run the five required arms: SAM, SAM-TTA, Evidence Sufficiency only, Calibrated Benefit Prediction only, and Full method.
-- [ ] Compare harmful updates prevented, useful updates retained, acceptance rate, net improvement, calibration, and computation cost.
-- [ ] Remove Evidence Sufficiency if it adds no meaningful value.
-- [ ] Report a go / no-go recommendation.
+- [ ] Real pinned-runtime smoke test has not been run against the upstream SAM-TTA model, checkpoint, and Lightning Fabric 2.4.0.
+- [ ] The upstream `train_sam` stream loop is not yet replaced by the single-case adapter / Track B loader.
+- [ ] A prompt-independent Track B prompt source and real inference manifest are not frozen.
+- [ ] REFUGE T-mask access and subject / paired-eye grouping remain unverified; CVC cannot be an untouched final test.
+- [ ] CVC same-image / different-mask pairs 108/139 and 276/289 need review.
+- [ ] Benefit predictor, project-data calibration, and the five-arm experiment have not been run.
+- [ ] Source-only metric parity and the SBCT learning-rate sensitivity remain open.
+- [ ] Original baseline notebooks and a reproducibility manifest are not yet committed.
 
-Exit condition: a leakage-safe five-arm feasibility report with per-case distributions, group-level protocol, and explicit prompt provenance.
+## Execution order — do not skip gates
 
-## M4 — Proof of concept
-Status: IN PROGRESS
+### 1. Validate the real single-case transaction — **NEXT**
 
-- [x] Implement a transparent 2-D prediction-fragmentation signal extractor (disagreement ratio, components, trajectory deltas, optional entropy).
-- [x] Add a prediction-only feature builder that combines fragmentation, disagreement entropy, and pre/post predicted-IoU deltas into validated scalar features.
-- [x] Implement offline harmful accepted area (HA) evaluation, explicitly separated from online features.
-- [x] Add unit tests for connectivity, area filtering, entropy, trajectory signals, and HA.
-- [x] Add a strict merger for E0 and per-seed CVC exports, preserving case order and rejecting missing / non-finite rows.
-- [ ] Match the exact COQR component connectivity / filtering conventions before claiming faithful reproduction.
-- [ ] Integrate fragmentation features and HA with exported CVC per-case metrics.
-- [ ] Implement the benefit / risk evaluator only if development results justify it.
-- [ ] Add calibration and risk–coverage evaluation.
-- [x] Implement generic named-component state snapshots / rollback, scalar state storage, atomic trial commit / rollback, RNG restoration, per-submodule modes, non-persistent buffers, parameter gradients / requires-grad flags, and state-dict metadata preservation.
-- [x] Add a SAM-TTA-specific state registry adapter for student, anchor, SBCT, both optimizers, scheduler, and mutable counters; pinned-runner integration remains open.
-- [x] Add a per-case SAM-TTA transaction wrapper that advances stream_step once after either commit or rollback and preserves it on failure.
-- [x] Implement a single-case adapter for the pinned unsupervised loss, optimizer, scheduler, EMA, candidate inference, and prediction-only feature sequence.
-- [x] Match pre-update / candidate deployment predictions in evaluation mode while preserving the upstream training mode for adaptation losses.
-- [x] Require a single prompt kind per Track B smoke stream and infer it from the manifest.
-- [x] Add a one-device Track B smoke runner that can force accept / reject and compare real-model state hashes after rollback; output overwrite is now opt-in.
-- [x] Audit exact insertion points and document the pinned runner integration / synthetic rollback test plan.
-- [x] Implement a fail-closed two-gate decision policy interface for evidence support and calibrated benefit bounds.
-- [x] Implement a mask-blind inference record contract that rejects GT / label fields, GT-derived prompts, and missing group / prompt provenance.
-- [x] Implement transactional prediction selection: decision callbacks receive only validated scalar unlabeled features; rejection deploys the retained pre-update prediction.
-- [x] Preserve both paired predictions and validated features in the post-decision outcome for isolated offline scoring / predictor training.
-- [x] Add unit tests for decision arms, missing evidence / bounds, state restoration, training modes, and RNG restoration.
-- [ ] Run the smoke runner in the pinned Fabric 2.4.0 environment on one real case; then replace the pinned upstream per-case loop and verify full-stream behavior.
-- [x] Implement group-level split-conformal interval calibration and tests for small calibration-group counts.
-- [ ] Fit the calibrator on permitted, untouched group-level calibration data after a benefit predictor exists.
-- [x] Add unit tests for the mask-blind inference contract.
-- [x] Add unit tests for the SAM-TTA registry, alias rejection, and all-component rollback using stateful test doubles.
-- [ ] Add end-to-end leakage tests and exact rollback in the pinned SAM-TTA runtime.
+- Freeze one Track B case with an independently supplied / generated prompt (never from its mask).
+- Run `scripts/run_track_b_smoke.py` in the pinned upstream environment (SAM-TTA commit `f69bcdb`, Fabric 2.4.0).
+- Force **reject** and verify exact restoration of model, anchor, SBCT, optimizers, scheduler, buffers, gradients, modes, and RNG; force **accept** and verify the commit path.
+- Save the manifest, environment, command, hashes, and outputs. Do not score with GT inside the runner.
 
-Exit condition: deterministic, testable proof of concept with a reproducible report.
+### 2. Integrate the full stream
 
-## M5 — Generalization and ablations
-Status: NOT STARTED
+- Replace the upstream `train_sam` per-case path with the image-only Track B loader and single-case adapter.
+- Remove GT-dependent prompt / instance-count paths from inference.
+- Verify mask-blind execution and export paired pre-update / candidate predictions plus unlabeled features.
 
-- [ ] Test transfer to other archived datasets only after their prompt and split protocols are audited.
-- [ ] Run component ablations and sensitivity analysis.
-- [ ] Evaluate calibration under domain / prompt shift.
-- [ ] Quantify runtime, memory, and state-snapshot overhead.
+### 3. Freeze data and prompts
 
-Exit condition: evidence of scope beyond one stream, or a clear limitation statement.
+- Keep CVC as development / pilot evidence only.
+- Verify authorized labels and grouping for REFUGE T; if unavailable, assess only the other already-available datasets.
+- Freeze one prompt source shared by all arms and a group-disjoint Train / Calibration / Test protocol before final-test labels are inspected.
 
-## M6 — Paper-ready package
-Status: NOT STARTED
+### 4. Train and calibrate
 
-- [ ] Freeze final code, configs, and environment.
-- [ ] Generate tables and figures from machine-readable results.
-- [ ] Document limitations, statistical methods, and reproducibility.
-- [ ] Prepare the supervisor report and manuscript artifacts.
+- Build targets from the incremental change relative to the **current pre-update state** (`delta_dice_local`, secondary `delta_hd95_local`).
+- Train the benefit predictor on Train groups.
+- Freeze Evidence Sufficiency on its designated support-calibration groups; calibrate benefit bounds on separate eligible groups.
+- Confirm that the number of independent calibration groups supports the intended risk claim.
 
-## Working rules
+### 5. Run the required feasibility study
 
-- Prefer small, reviewable commits.
-- Never overwrite original baseline artifacts.
-- Never commit datasets, patient-level images, model weights, API keys, or private credentials.
-- Every reported result must point to a run manifest and source commit.
-- If a proposed component fails its feasibility test, simplify rather than retaining it for complexity's sake.
+- Run all five arms under identical conditions.
+- Compare harmful updates prevented, useful updates retained, acceptance / coverage, net Dice / HD95 change, calibration, and compute.
+- Include direct selective-TTA / prediction-fragmentation baselines where a fair protocol is feasible.
+- Remove Gate 1 if it has no measurable incremental value.
+
+### 6. Report and decide
+
+- Produce per-case tables, group-aware uncertainty, risk–coverage plots, runtime, and a concise Go / No-Go report for the supervisor.
+- Only after a positive feasibility result proceed to additional datasets and paper-ready work.
+
+## Scope guardrails
+
+- No new datasets or relabeling; use only the four datasets already identified in the project.
+- No architecture expansion or extra features unless required by a stated experiment.
+- Never use CVC's explored cohort as an untouched final test.
+- Never mark a task DONE without a committed artifact and validation evidence.
+- Prefer small, focused commits; preserve original baseline artifacts.
+
+## Compact action log
+
+- **2026-12-16 — Repo:** centralized project control, clarified the next gate, and reconciled entry-point documentation.
+- **2026-12-15 — Runner:** added the single-case adapter and Track B image path; real Fabric / checkpoint execution remains unverified.
+- **2026-12-15 — CVC:** validated 266 archived cases, quantified per-case harm, and mapped 15 video sequences.
+- **2026-12-15 — Research:** documented direct prior-art overlap; the novelty claim remains provisional.

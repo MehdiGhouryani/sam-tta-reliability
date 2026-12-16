@@ -1,6 +1,6 @@
 # Baseline notebooks
 
-The original notebooks are preserved in the supplied archive `BASELINE-.rar`. They were extracted and inspected, but the original notebook files have **not yet been committed** to this repository. The CVC notebook was reopened and its embedded execution outputs were audited again during the feasibility phase. The extracted byte-identical CVC notebook is available in the current working session; do not recreate or edit the pristine baseline from summaries.
+The original notebooks were inspected from the supplied `BASELINE-.rar` archive, but the pristine notebook files have **not yet been committed** to this repository. Do not recreate them from summaries or edit the originals in place.
 
 | Original filename | SHA-256 |
 |---|---|
@@ -10,13 +10,16 @@ The original notebooks are preserved in the supplied archive `BASELINE-.rar`. Th
 
 The original archive SHA-256 is recorded in [the baseline audit](../docs/BASELINE_AUDIT.md).
 
-When importing the notebooks:
-1. Copy byte-for-byte into `notebooks/baselines/`.
-2. Verify the SHA-256 values above.
-3. Do not clear outputs or reformat the JSON.
-4. Put new feasibility / controller notebooks outside `baselines/`.
-5. Keep datasets, checkpoints, and large runtime outputs outside Git.
+## Recovered CVC outputs
 
-## CVC feasibility status
+The historical Kaggle output `samtta_v1_cvc_outputs.zip` was recovered and analyzed. Its four aligned 266-row per-case exports are represented by the derived files in `results/`. The raw ZIP, datasets, and model weights are intentionally not tracked in Git.
 
-The historical CVC notebook already writes `E0_per_case.csv` and `seed0/1/2_per_case.csv` into its Kaggle output ZIP. See [CVC feasibility audit](../docs/CVC_FEASIBILITY_AUDIT.md). The current Library does not contain that output ZIP. Do not treat the per-case metrics as recovered until the ZIP is attached or regenerated.
+## Import rules
+
+1. Copy original notebooks byte-for-byte into `notebooks/baselines/`.
+2. Verify each SHA-256 above before committing.
+3. Do not clear outputs, reformat JSON, or edit a pristine baseline.
+4. Store new feasibility / controller notebooks outside `baselines/`.
+5. Keep datasets, checkpoints, raw archives, and large runtime outputs outside Git.
+
+See [the project roadmap](../docs/ROADMAP.md) for the current task and status.
